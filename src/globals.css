@@ -234,3 +234,21 @@ input[type="password"]::placeholder {
   animation: skeleton-pulse 1.8s ease-in-out infinite;
   border-radius: var(--radius-input);
 }
+
+/* ── Mobile Popup Bounce Animation ───────────────── */
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.85) translateY(-8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@utility animate-pop {
+  /* Using your existing --ease-spring curve for the bouncy overshoot */
+  animation: pop-in 0.25s var(--ease-spring) both;
+}
