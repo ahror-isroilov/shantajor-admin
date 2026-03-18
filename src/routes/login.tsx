@@ -65,32 +65,17 @@ function LoginPage() {
       */}
       <div className="relative min-h-dvh overflow-y-auto px-8 pt-[28vh] pb-12">
         <div className="flex flex-col items-center">
-          {/* App icon */}
+          {/* Avatar photo */}
           <div
-            className="w-[72px] h-[72px] rounded-[22px] bg-primary-500 flex items-center justify-center shadow-lg shadow-primary-500/25 mb-8"
+            className="w-[80px] h-[80px] rounded-[24px] overflow-hidden shadow-lg shadow-black/15 mb-8 ring-2 ring-white/60"
             style={{ animation: "login-fade-in 0.5s ease both" }}
           >
-            <svg
-              viewBox="0 0 32 32"
-              className="w-11 h-11"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M16 6C12 10 10 14 10 17a6 6 0 0012 0c0-3-2-7-6-11z"
-                fill="white"
-                opacity="0.95"
-              />
-              <circle cx="14" cy="17" r="1.2" fill="#F97316" />
-              <circle cx="18" cy="17" r="1.2" fill="#F97316" />
-              <path
-                d="M13.5 20.5Q16 22 18.5 20.5"
-                stroke="#F97316"
-                strokeWidth="1"
-                strokeLinecap="round"
-                fill="none"
-              />
-            </svg>
+            <img
+              src="/login-avatar.jpg"
+              alt="Shantajor"
+              className="w-full h-full object-cover"
+              draggable={false}
+            />
           </div>
 
           {/* Title */}

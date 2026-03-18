@@ -16,28 +16,8 @@ export function MobileHeader() {
         <div className="flex items-center justify-between px-4 h-14 max-w-[640px] mx-auto">
           {/* Logo */}
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-primary-500 flex items-center justify-center">
-              <svg
-                viewBox="0 0 32 32"
-                className="w-4.5 h-4.5"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M16 6C12 10 10 14 10 17a6 6 0 0012 0c0-3-2-7-6-11z"
-                  fill="white"
-                  opacity="0.95"
-                />
-                <circle cx="14" cy="17" r="1.2" fill="#F97316" />
-                <circle cx="18" cy="17" r="1.2" fill="#F97316" />
-                <path
-                  d="M13.5 20.5Q16 22 18.5 20.5"
-                  stroke="#F97316"
-                  strokeWidth="1"
-                  strokeLinecap="round"
-                  fill="none"
-                />
-              </svg>
+            <div className="w-7 h-7 rounded-lg overflow-hidden shrink-0">
+              <img src="/login-avatar.jpg" alt="Shantajor" className="w-full h-full object-cover" draggable={false} />
             </div>
             <span className="text-sm font-semibold tracking-tight font-display">
               Shantajor
