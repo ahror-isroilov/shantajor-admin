@@ -66,6 +66,10 @@
 html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+  overflow: hidden;
+  height: 100%;
 }
 
 body {
@@ -73,6 +77,49 @@ body {
   background-color: var(--color-surface);
   color: var(--color-text-primary);
   min-height: 100dvh;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+
+  /* Prevent text selection globally */
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+
+  /* Prevent tap highlight and callout */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+
+  /* Prevent overscroll bounce */
+  overscroll-behavior: none;
+}
+
+/* Allow text selection only inside inputs and textareas */
+input,
+textarea,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  user-select: text;
+}
+
+/* Prevent double-tap zoom on interactive elements */
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+/* Smaller password dots — native app feel */
+input[type="password"] {
+  font-size: 6px;
+  letter-spacing: 0.25em;
+  line-height: 1;
+}
+input[type="password"]::placeholder {
+  font-size: 15px;
+  letter-spacing: normal;
+  line-height: normal;
 }
 
 /* ── Utility classes ─────────────────────────────── */
