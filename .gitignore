@@ -43,3 +43,4 @@ out/
 
 # Gatsby (if applicable)
 .cache/
+/src/routeTree.gen.ts
