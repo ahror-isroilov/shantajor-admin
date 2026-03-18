@@ -2,39 +2,39 @@ import { Select } from "@/components/ui/select";
 import type { MediaFilters } from "@/hooks/use-media";
 
 const typeOptions = [
-  { value: "", label: "All types" },
+  { value: "", label: "Type" },
   { value: "ST", label: "Sticker" },
   { value: "GIF", label: "GIF" },
   { value: "VOICE", label: "Voice" },
 ];
 
 const groupOptions = [
-  { value: "", label: "All groups" },
-  { value: "lmao", label: "lmao" },
-  { value: "roast", label: "roast" },
-  { value: "cringe", label: "cringe" },
-  { value: "clown", label: "clown" },
-  { value: "fire", label: "fire" },
-  { value: "respect", label: "respect" },
-  { value: "award", label: "award" },
-  { value: "aura", label: "aura" },
-  { value: "npc", label: "npc" },
-  { value: "malades", label: "malades" },
-  { value: "sad", label: "sad" },
-  { value: "wtf", label: "wtf" },
-  { value: "awkward", label: "awkward" },
-  { value: "excited", label: "excited" },
-  { value: "weird", label: "weird" },
-  { value: "agree", label: "agree" },
-  { value: "disgusted", label: "disgusted" },
-  { value: "disappointed", label: "disappointed" },
-  { value: "politician", label: "politician" },
+  { value: "", label: "Group" },
+  { value: "lmao", label: "Lmao" },
+  { value: "roast", label: "Roast" },
+  { value: "cringe", label: "Cringe" },
+  { value: "clown", label: "Clown" },
+  { value: "fire", label: "Fire" },
+  { value: "respect", label: "Respect" },
+  { value: "award", label: "Award" },
+  { value: "aura", label: "Aura" },
+  { value: "npc", label: "Npc" },
+  { value: "malades", label: "Malades" },
+  { value: "sad", label: "Sad" },
+  { value: "wtf", label: "Wtf" },
+  { value: "awkward", label: "Awkward" },
+  { value: "excited", label: "Excited" },
+  { value: "weird", label: "Weird" },
+  { value: "agree", label: "Agree" },
+  { value: "disgusted", label: "Disgusted" },
+  { value: "disappointed", label: "Disappointed" },
+  { value: "politician", label: "Politician" },
 ];
 
 const activeOptions = [
-  { value: "", label: "All statuses" },
-  { value: "true", label: "Active only" },
-  { value: "false", label: "Inactive only" },
+  { value: "", label: "Status" },
+  { value: "true", label: "Active" },
+  { value: "false", label: "Inactive" },
 ];
 
 interface MediaFiltersBarProps {

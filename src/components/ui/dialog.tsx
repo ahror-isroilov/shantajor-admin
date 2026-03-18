@@ -52,7 +52,7 @@ export function Dialog({ open, onClose, children }: DialogProps) {
         className={cn(
           "w-full max-w-md",
           "bg-white border border-black/[0.06]",
-          "rounded-2xl shadow-[var(--shadow-float)]",
+          "rounded-4xl shadow-[var(--shadow-float)]",
           "animate-in",
         )}
       >

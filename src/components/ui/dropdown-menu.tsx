@@ -71,7 +71,7 @@ export function DropdownMenu({
             className={cn(
               "fixed z-[9999] min-w-[160px]",
               "bg-white border border-black/[0.06]",
-              "rounded-xl shadow-[var(--shadow-float)]",
+              "rounded-3xl shadow-[var(--shadow-float)]",
               "py-1",
               "animate-in",
             )}

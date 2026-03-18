@@ -12,14 +12,34 @@ export function MobileHeader() {
 
   return (
     <>
-      <header className="lg:hidden sticky top-0 z-30 bg-surface/80 backdrop-blur-lg border-b border-border-subtle">
+      <header className="lg:hidden sticky top-0 z-30 bg-surface/80 backdrop-blur-lg border-b border-border-subtle transform-gpu">
         <div className="flex items-center justify-between px-4 h-14 max-w-[640px] mx-auto">
           {/* Logo */}
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg overflow-hidden shrink-0">
-              <img src="/login-avatar.jpg" alt="Shantajor" className="w-full h-full object-cover" draggable={false} />
+          <div className="flex items-center gap-2.5 h-16 shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-primary-500 flex items-center justify-center">
+              <svg
+                  viewBox="0 0 32 32"
+                  className="w-5 h-5"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                    d="M16 6C12 10 10 14 10 17a6 6 0 0012 0c0-3-2-7-6-11z"
+                    fill="white"
+                    opacity="0.95"
+                />
+                <circle cx="14" cy="17" r="1.2" fill="#F97316" />
+                <circle cx="18" cy="17" r="1.2" fill="#F97316" />
+                <path
+                    d="M13.5 20.5Q16 22 18.5 20.5"
+                    stroke="#F97316"
+                    strokeWidth="1"
+                    strokeLinecap="round"
+                    fill="none"
+                />
+              </svg>
             </div>
-            <span className="text-sm font-semibold tracking-tight font-display">
+            <span className="text-base font-semibold tracking-tight font-display">
               Shantajor
             </span>
           </div>

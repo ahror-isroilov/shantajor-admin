@@ -21,6 +21,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
         className={cn(
           hoverable ? "glass-card-hover" : "glass-card",
           paddingStyles[padding],
+          "rounded-3xl",
           className,
         )}
         {...props}

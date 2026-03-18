@@ -23,11 +23,11 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
     const selectId = id ?? label?.toLowerCase().replace(/\s+/g, "-");
 
     return (
-      <div className="space-y-1.5">
+      <div className="space-y-1.5 rounded-3xl">
         {label && (
           <label
             htmlFor={selectId}
-            className="block text-sm font-medium text-text-primary"
+            className="block text-sm font-small text-text-primary"
           >
             {label}
           </label>
@@ -37,7 +37,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             ref={ref}
             id={selectId}
             className={cn(
-              "w-full appearance-none rounded-xl border bg-white/50 pl-4 pr-10 py-2.5 text-sm transition-colors",
+              "w-full appearance-none rounded-2xl border bg-white/50 pl-4 pr-10 py-2.5 text-sm transition-colors",
               "focus-ring focus:border-primary-300",
               error
                 ? "border-danger/50 focus:border-danger"
