@@ -60,7 +60,7 @@ function LoginPage() {
             </div>
 
             {/* Content Wrapper - pushes content to the center natively */}
-            <div className="relative z-10 w-full max-w-[280px] flex flex-col items-center justify-center flex-1 py-12">
+            <div className="relative z-10 w-full max-w-[280px] flex flex-col items-center justify-center flex-1 py-12 transform-gpu will-change-transform [backface-visibility:hidden]">
 
                 {/* Avatar photo (shrink-0 prevents flexbox from squishing it when keyboard opens) */}
                 <div
@@ -176,8 +176,8 @@ function LoginPage() {
           to { opacity: 1; }
         }
         @keyframes login-slide-up {
-          from { opacity: 0; transform: translateY(16px); }
-          to { opacity: 1; transform: translateY(0); }
+          from { opacity: 0; transform: translate3d(0, 16px, 0); }
+          to { opacity: 1; transform: translate3d(0, 0, 0); }
         }
       `}</style>
         </div>
