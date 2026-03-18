@@ -56,6 +56,7 @@ function GroupDetailPage() {
     const membersQuery = useInfiniteGroupMembers(groupId);
     const updateConfig = useUpdateGroupConfig(groupId);
     const toggleStatus = useToggleGroupStatus(groupId);
+    const {impact} = useHaptics();
 
     const handleConfigSubmit = (data: UpdateGroupConfig) => {
         updateConfig.mutate(data);
@@ -88,8 +89,6 @@ function GroupDetailPage() {
             : energyPercent >= 30
                 ? "bg-warning"
                 : "bg-danger";
-
-    const {impact} = useHaptics();
 
     return (
         <div className="animate-in">
