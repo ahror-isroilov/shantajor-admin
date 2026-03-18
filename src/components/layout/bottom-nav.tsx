@@ -25,8 +25,16 @@ export function BottomNav() {
   const visibleItems = navItems.filter((item) => !item.superOnly || isSuper);
 
   return (
-    <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 px-4 pb-[env(safe-area-inset-bottom,8px)]">
-      <nav className="mx-auto max-w-md glass-nav rounded-2xl mb-2 px-2 py-1.5 flex items-center justify-around">
+    <div className="lg:hidden fixed bottom-0 inset-x-0 z-40">
+      {/* Gradient fade — seamless transition from content to dock */}
+      <div
+        className="h-16 pointer-events-none"
+        style={{
+          background: "linear-gradient(to bottom, transparent, var(--color-surface))",
+        }}
+      />
+      <div className="px-4 pb-[env(safe-area-inset-bottom,8px)] bg-surface">
+        <nav className="mx-auto max-w-md rounded-2xl mb-2 px-2 py-1.5 flex items-center justify-around bg-white/70 backdrop-blur-xl border border-white/50 shadow-[0_-2px_20px_rgba(0,0,0,0.06)]">
         {visibleItems.map((item) => {
           const isActive =
             item.to === "/"
@@ -57,9 +65,6 @@ export function BottomNav() {
                   className="w-5 h-5"
                   strokeWidth={isActive ? 2.2 : 1.8}
                 />
-                {isActive && (
-                  <div className="absolute -bottom-1.5 w-1 h-1 rounded-full bg-primary-500" />
-                )}
               </div>
               <span
                 className={cn(
@@ -73,6 +78,7 @@ export function BottomNav() {
           );
         })}
       </nav>
+      </div>
     </div>
   );
 }

@@ -35,31 +35,37 @@ function LoginPage() {
   });
 
   // Smooth keyboard handling via VisualViewport API
-  // When keyboard opens, the visual viewport shrinks.
-  // We translate the content up smoothly instead of letting the browser
-  // do a jarring scroll/resize.
   useEffect(() => {
     const vv = window.visualViewport;
     if (!vv) return;
 
+    let rafId = 0;
+    let lastOffset = 0;
+
     const onResize = () => {
-      const el = containerRef.current;
-      if (!el) return;
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        const el = containerRef.current;
+        if (!el) return;
 
-      // How much the keyboard ate from the bottom
-      const keyboardHeight = window.innerHeight - vv.height;
+        const keyboardHeight = window.innerHeight - vv.height;
+        const offset = keyboardHeight > 100 ? Math.round(-keyboardHeight * 0.4) : 0;
 
-      if (keyboardHeight > 100) {
-        // Keyboard is open — shift content up by half the keyboard height
-        // so the input stays visible but we don't overshoot
-        el.style.transform = `translateY(${-keyboardHeight * 0.45}px)`;
-      } else {
-        el.style.transform = "translateY(0)";
-      }
+        // Only update if changed to avoid unnecessary repaints
+        if (offset !== lastOffset) {
+          lastOffset = offset;
+          el.style.transform = `translateY(${offset}px)`;
+        }
+      });
     };
 
     vv.addEventListener("resize", onResize);
-    return () => vv.removeEventListener("resize", onResize);
+    vv.addEventListener("scroll", onResize);
+    return () => {
+      cancelAnimationFrame(rafId);
+      vv.removeEventListener("resize", onResize);
+      vv.removeEventListener("scroll", onResize);
+    };
   }, []);
 
   const onSubmit = async (data: LoginRequest) => {
@@ -103,7 +109,7 @@ function LoginPage() {
         ref={containerRef}
         className="absolute inset-0 flex flex-col items-center justify-center px-8"
         style={{
-          transition: "transform 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
+          transition: "transform 0.35s cubic-bezier(0.32, 0.72, 0, 1)",
           willChange: "transform",
         }}
       >
