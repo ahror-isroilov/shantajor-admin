@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Eye, EyeOff, ArrowRight } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/lib/auth";
 import { LoginRequestSchema } from "@/lib/schemas";
 import type { LoginRequest } from "@/lib/types";
@@ -18,6 +18,7 @@ function LoginPage() {
   const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   if (isAuthenticated) {
     navigate({ to: "/" });
@@ -32,6 +33,34 @@ function LoginPage() {
   } = useForm<LoginRequest>({
     resolver: zodResolver(LoginRequestSchema),
   });
+
+  // Smooth keyboard handling via VisualViewport API
+  // When keyboard opens, the visual viewport shrinks.
+  // We translate the content up smoothly instead of letting the browser
+  // do a jarring scroll/resize.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+
+    const onResize = () => {
+      const el = containerRef.current;
+      if (!el) return;
+
+      // How much the keyboard ate from the bottom
+      const keyboardHeight = window.innerHeight - vv.height;
+
+      if (keyboardHeight > 100) {
+        // Keyboard is open — shift content up by half the keyboard height
+        // so the input stays visible but we don't overshoot
+        el.style.transform = `translateY(${-keyboardHeight * 0.45}px)`;
+      } else {
+        el.style.transform = "translateY(0)";
+      }
+    };
+
+    vv.addEventListener("resize", onResize);
+    return () => vv.removeEventListener("resize", onResize);
+  }, []);
 
   const onSubmit = async (data: LoginRequest) => {
     try {
@@ -50,133 +79,145 @@ function LoginPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-surface relative overflow-hidden">
+    <div
+      className="fixed inset-0 bg-surface overflow-hidden touch-none"
+      onTouchMove={(e) => {
+        // Prevent any scroll/bounce on the login page
+        // except inside input fields
+        if (
+          !(e.target instanceof HTMLInputElement) &&
+          !(e.target instanceof HTMLTextAreaElement)
+        ) {
+          e.preventDefault();
+        }
+      }}
+    >
       {/* Background */}
-      <div className="fixed inset-0 pointer-events-none">
+      <div className="absolute inset-0 pointer-events-none">
         <div className="absolute -top-20 right-0 w-64 h-64 bg-primary-100/30 rounded-full blur-[80px]" />
         <div className="absolute bottom-32 -left-20 w-72 h-72 bg-primary-50/40 rounded-full blur-[80px]" />
       </div>
 
-      {/*
-        Content — uses pt-[28vh] instead of flex justify-center.
-        This keeps the form anchored to a fixed vertical position
-        so the keyboard opening doesn't cause the content to jump.
-        The scroll container handles the rest naturally.
-      */}
-      <div className="relative min-h-dvh overflow-y-auto px-8 pt-[28vh] pb-12">
-        <div className="flex flex-col items-center">
-          {/* Avatar photo */}
-          <div
-            className="w-[80px] h-[80px] rounded-[24px] overflow-hidden shadow-lg shadow-black/15 mb-8 ring-2 ring-white/60"
-            style={{ animation: "login-fade-in 0.5s ease both" }}
-          >
-            <img
-              src="/login-avatar.jpg"
-              alt="Shantajor"
-              className="w-full h-full object-cover"
-              draggable={false}
+      {/* Content — fixed position, smooth keyboard transform */}
+      <div
+        ref={containerRef}
+        className="absolute inset-0 flex flex-col items-center justify-center px-8"
+        style={{
+          transition: "transform 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
+          willChange: "transform",
+        }}
+      >
+        {/* Avatar photo */}
+        <div
+          className="w-[80px] h-[80px] rounded-[24px] overflow-hidden shadow-lg shadow-black/15 mb-8 ring-2 ring-white/60"
+          style={{ animation: "login-fade-in 0.5s ease both" }}
+        >
+          <img
+            src="/login-avatar.jpg"
+            alt="Shantajor"
+            className="w-full h-full object-cover"
+            draggable={false}
+          />
+        </div>
+
+        {/* Title */}
+        <h1
+          className="text-[22px] font-semibold tracking-tight font-display"
+          style={{ animation: "login-fade-in 0.5s ease 0.1s both" }}
+        >
+          Shantajor
+        </h1>
+        <p
+          className="text-[13px] text-text-tertiary mt-1 mb-10"
+          style={{ animation: "login-fade-in 0.5s ease 0.15s both" }}
+        >
+          Sign in to continue
+        </p>
+
+        {/* Form */}
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="w-full max-w-[280px]"
+          style={{ animation: "login-slide-up 0.5s ease 0.2s both" }}
+        >
+          {/* Grouped iOS-style inputs */}
+          <div className="rounded-2xl border border-black/[0.08] bg-white/60 backdrop-blur-sm overflow-hidden mb-4">
+            {/* Username */}
+            <input
+              placeholder="Username"
+              autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              className="w-full bg-transparent px-4 h-12 text-[15px] placeholder:text-text-tertiary focus:outline-none focus:bg-white/30 transition-colors duration-200"
+              {...register("username")}
             />
+
+            <div className="h-px bg-black/[0.06] mx-4" />
+
+            {/* Password */}
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="Password"
+                autoComplete="current-password"
+                className="w-full bg-transparent px-4 h-12 pr-12 placeholder:text-text-tertiary placeholder:text-[15px] focus:outline-none focus:bg-white/30 transition-colors duration-200"
+                {...register("password")}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-full text-text-tertiary/60 active:bg-black/5 transition-colors duration-150"
+                tabIndex={-1}
+              >
+                {showPassword ? (
+                  <EyeOff className="w-[18px] h-[18px]" />
+                ) : (
+                  <Eye className="w-[18px] h-[18px]" />
+                )}
+              </button>
+            </div>
           </div>
 
-          {/* Title */}
-          <h1
-            className="text-[22px] font-semibold tracking-tight font-display"
-            style={{ animation: "login-fade-in 0.5s ease 0.1s both" }}
-          >
-            Shantajor
-          </h1>
-          <p
-            className="text-[13px] text-text-tertiary mt-1 mb-10"
-            style={{ animation: "login-fade-in 0.5s ease 0.15s both" }}
-          >
-            Sign in to continue
-          </p>
-
-          {/* Form */}
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            className="w-full max-w-[280px]"
-            style={{ animation: "login-slide-up 0.5s ease 0.2s both" }}
-          >
-            {/* Grouped iOS-style inputs */}
-            <div className="rounded-2xl border border-black/[0.08] bg-white/60 backdrop-blur-sm overflow-hidden mb-4">
-              {/* Username */}
-              <input
-                placeholder="Username"
-                autoComplete="username"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                className="w-full bg-transparent px-4 h-12 text-[15px] placeholder:text-text-tertiary focus:outline-none focus:bg-white/30 transition-colors duration-200"
-                {...register("username")}
-              />
-
-              <div className="h-px bg-black/[0.06] mx-4" />
-
-              {/* Password */}
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Password"
-                  autoComplete="current-password"
-                  className="w-full bg-transparent px-4 h-12 pr-12 placeholder:text-text-tertiary placeholder:text-[15px] focus:outline-none focus:bg-white/30 transition-colors duration-200"
-                  {...register("password")}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-full text-text-tertiary/60 active:bg-black/5 transition-colors duration-150"
-                  tabIndex={-1}
-                >
-                  {showPassword ? (
-                    <EyeOff className="w-[18px] h-[18px]" />
-                  ) : (
-                    <Eye className="w-[18px] h-[18px]" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {/* Error message */}
-            {(errors.username || errors.password) && (
-              <div
-                className="mb-4"
-                style={{ animation: "login-fade-in 0.2s ease both" }}
-              >
-                <p className="text-[13px] text-danger text-center">
-                  {errors.username?.message || errors.password?.message}
-                </p>
-              </div>
-            )}
-
-            {/* Submit */}
-            <Button
-              type="submit"
-              className="w-full h-12 text-[15px] font-semibold rounded-2xl"
-              size="lg"
-              loading={isSubmitting}
+          {/* Error message */}
+          {(errors.username || errors.password) && (
+            <div
+              className="mb-4"
+              style={{ animation: "login-fade-in 0.2s ease both" }}
             >
-              {!isSubmitting && (
-                <>
-                  Sign in
-                  <ArrowRight className="w-4 h-4 ml-1" />
-                </>
-              )}
-              {isSubmitting && "Signing in..."}
-            </Button>
-          </form>
+              <p className="text-[13px] text-danger text-center">
+                {errors.username?.message || errors.password?.message}
+              </p>
+            </div>
+          )}
 
-          {/* Footer */}
-          <p
-            className="text-[11px] text-text-tertiary/40 tracking-wider uppercase mt-12"
-            style={{ animation: "login-fade-in 0.5s ease 0.4s both" }}
+          {/* Submit */}
+          <Button
+            type="submit"
+            className="w-full h-12 text-[15px] font-semibold rounded-2xl"
+            size="lg"
+            loading={isSubmitting}
           >
-            Shantajor
-          </p>
-        </div>
+            {!isSubmitting && (
+              <>
+                Sign in
+                <ArrowRight className="w-4 h-4 ml-1" />
+              </>
+            )}
+            {isSubmitting && "Signing in..."}
+          </Button>
+        </form>
+
+        {/* Footer — positioned at bottom */}
+        <p
+          className="absolute bottom-8 text-[11px] text-text-tertiary/40 tracking-wider uppercase"
+          style={{ animation: "login-fade-in 0.5s ease 0.4s both" }}
+        >
+          Shantajor
+        </p>
       </div>
 
-      {/* Inline keyframes — scoped to login page */}
+      {/* Inline keyframes */}
       <style>{`
         @keyframes login-fade-in {
           from { opacity: 0; }
