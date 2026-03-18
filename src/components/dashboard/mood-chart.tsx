@@ -14,6 +14,12 @@ const moodMeta: Record<string, { emoji: string; color: string; bg: string }> = {
   tired: { emoji: "😴", color: "bg-stone-300", bg: "bg-stone-50" },
 };
 
+const defaultMeta = { emoji: "😐", color: "bg-stone-400", bg: "bg-stone-100" };
+
+function getMoodMeta(mood: string) {
+  return moodMeta[mood] ?? defaultMeta;
+}
+
 export function MoodChart({ distribution }: MoodChartProps) {
   const entries = Object.entries(distribution).sort(
     ([, a], [, b]) => b - a,
@@ -38,7 +44,7 @@ export function MoodChart({ distribution }: MoodChartProps) {
       <CardTitle className="mb-5">Mood Distribution</CardTitle>
       <div className="space-y-3">
         {entries.map(([mood, count]) => {
-          const meta = moodMeta[mood] ?? moodMeta.neutral;
+          const meta = getMoodMeta(mood);
           const pct = maxCount > 0 ? (count / maxCount) * 100 : 0;
 
           return (
@@ -69,7 +75,7 @@ export function MoodChart({ distribution }: MoodChartProps) {
       {/* Summary strip */}
       <div className="mt-5 flex gap-1 h-2 rounded-full overflow-hidden">
         {entries.map(([mood, count]) => {
-          const meta = moodMeta[mood] ?? moodMeta.neutral;
+          const meta = getMoodMeta(mood);
           const pct = (count / total) * 100;
           return (
             <div

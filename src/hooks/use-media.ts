@@ -19,7 +19,7 @@ export interface MediaFilters {
 
 export function useMediaList(filters: MediaFilters = {}) {
   return useQuery({
-    queryKey: queryKeys.media.list(filters),
+    queryKey: queryKeys.media.list(filters as Record<string, unknown>),
     queryFn: async (): Promise<PageDto<MediaItem>> => {
       try {
         const params = new URLSearchParams();

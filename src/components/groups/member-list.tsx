@@ -4,12 +4,12 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { MemberProfile } from "@/lib/types";
-import type { UseInfiniteQueryResult } from "@tanstack/react-query";
+import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 import type { PageDto } from "@/lib/types";
 
 interface MemberListProps {
   query: UseInfiniteQueryResult<
-    { pages: PageDto<MemberProfile>[]; pageParams: number[] },
+    InfiniteData<PageDto<MemberProfile>>,
     Error
   >;
 }
