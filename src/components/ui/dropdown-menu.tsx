@@ -35,7 +35,7 @@ export function DropdownMenu({
   }, [align]);
 
   const handleClickOutside = useCallback(
-    (e: MouseEvent) => {
+    (e: Event) => {
       if (
         triggerRef.current?.contains(e.target as Node) ||
         menuRef.current?.contains(e.target as Node)
