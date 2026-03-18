@@ -1,0 +1,187 @@
+@import "tailwindcss";
+
+/*
+ * Shantajor Admin — Design Tokens
+ *
+ * Light minimalist glassmorphism.
+ * Warm cream base, orange primary, frosted glass cards.
+ */
+
+@theme {
+  /* ── Primary (orange) ─────────────────────────── */
+  --color-primary-50: #FFF7ED;
+  --color-primary-100: #FFEDD5;
+  --color-primary-200: #FED7AA;
+  --color-primary-300: #FDBA74;
+  --color-primary-400: #FB923C;
+  --color-primary-500: #F97316;
+  --color-primary-600: #EA580C;
+  --color-primary-700: #C2410C;
+  --color-primary-800: #9A3412;
+  --color-primary-900: #7C2D12;
+
+  /* ── Neutrals (warm gray) ─────────────────────── */
+  --color-surface: #FFF7F0;
+  --color-surface-raised: rgba(255, 255, 255, 0.70);
+  --color-surface-overlay: rgba(255, 255, 255, 0.85);
+  --color-border-glass: rgba(255, 255, 255, 0.50);
+  --color-border-subtle: rgba(0, 0, 0, 0.06);
+  --color-text-primary: #1C1917;
+  --color-text-secondary: #78716C;
+  --color-text-tertiary: #A8A29E;
+
+  /* ── Status colors ────────────────────────────── */
+  --color-success: #22C55E;
+  --color-success-light: #F0FDF4;
+  --color-warning: #EAB308;
+  --color-warning-light: #FEFCE8;
+  --color-danger: #EF4444;
+  --color-danger-light: #FEF2F2;
+  --color-info: #3B82F6;
+  --color-info-light: #EFF6FF;
+
+  /* ── Shadows ──────────────────────────────────── */
+  --shadow-glass: 0 8px 32px rgba(249, 115, 22, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-glass-hover: 0 12px 40px rgba(249, 115, 22, 0.12), 0 4px 12px rgba(0, 0, 0, 0.06);
+  --shadow-float: 0 20px 60px rgba(249, 115, 22, 0.15), 0 8px 20px rgba(0, 0, 0, 0.08);
+  --shadow-nav: 0 -4px 30px rgba(0, 0, 0, 0.06);
+
+  /* ── Typography ───────────────────────────────── */
+  --font-sans: "Google Sans", "Google Sans Display", system-ui, -apple-system, sans-serif;
+  --font-display: "Google Sans Display", "Google Sans", system-ui, sans-serif;
+
+  /* ── Spacing & radius ─────────────────────────── */
+  --radius-card: 1.25rem;
+  --radius-input: 0.75rem;
+  --radius-button: 9999px;
+  --radius-badge: 9999px;
+
+  /* ── Transitions ──────────────────────────────── */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Base ────────────────────────────────────────── */
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  min-height: 100dvh;
+}
+
+/* ── Utility classes ─────────────────────────────── */
+
+@utility glass-card {
+  background: var(--color-surface-raised);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--color-border-glass);
+  box-shadow: var(--shadow-glass);
+  border-radius: var(--radius-card);
+}
+
+@utility glass-card-hover {
+  background: var(--color-surface-raised);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--color-border-glass);
+  box-shadow: var(--shadow-glass);
+  border-radius: var(--radius-card);
+  transition: box-shadow 0.25s var(--ease-smooth), transform 0.25s var(--ease-spring);
+  &:hover {
+    box-shadow: var(--shadow-glass-hover);
+    transform: translateY(-2px);
+  }
+}
+
+@utility glass-nav {
+  background: var(--color-surface-overlay);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border-top: 1px solid var(--color-border-glass);
+  box-shadow: var(--shadow-nav);
+}
+
+@utility glass-overlay {
+  background: rgba(28, 25, 23, 0.3);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* ── Scrollbar styling ───────────────────────────── */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-text-tertiary);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-secondary);
+}
+
+/* ── Focus ring ──────────────────────────────────── */
+
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+}
+
+/* ── Subtle entrance animation ───────────────────── */
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@utility animate-in {
+  animation: fade-in-up 0.4s var(--ease-smooth) both;
+}
+
+@utility stagger-1 { animation-delay: 0.05s; }
+@utility stagger-2 { animation-delay: 0.1s; }
+@utility stagger-3 { animation-delay: 0.15s; }
+@utility stagger-4 { animation-delay: 0.2s; }
+@utility stagger-5 { animation-delay: 0.25s; }
+@utility stagger-6 { animation-delay: 0.3s; }
+
+/* ── Skeleton pulse ──────────────────────────────── */
+
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 0.8; }
+}
+
+@utility skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-border-subtle) 0%,
+    rgba(0, 0, 0, 0.03) 50%,
+    var(--color-border-subtle) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-pulse 1.8s ease-in-out infinite;
+  border-radius: var(--radius-input);
+}

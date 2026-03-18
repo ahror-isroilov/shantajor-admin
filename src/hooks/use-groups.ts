@@ -1,0 +1,201 @@
+import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { api, handleApiError, normalizePage } from "@/lib/api-client";
+import { queryKeys } from "@/lib/query-keys";
+import type {
+  GroupSummary,
+  GroupDetail,
+  GroupConfig,
+  UpdateGroupConfig,
+  BotMood,
+  DirectiveSummary,
+  MemberProfile,
+  PageDto,
+} from "@/lib/types";
+
+export interface GroupListParams {
+  page?: number;
+  size?: number;
+}
+
+export function useGroups(params: GroupListParams = {}) {
+  const page = params.page ?? 0;
+  const size = params.size ?? 10;
+
+  return useQuery({
+    queryKey: queryKeys.groups.list({ page, size }),
+    queryFn: async (): Promise<PageDto<GroupSummary>> => {
+      try {
+        const searchParams = new URLSearchParams();
+        searchParams.set("page", String(page));
+        searchParams.set("size", String(size));
+        const raw = await api
+          .get("admin/groups", { searchParams })
+          .json<unknown>();
+        return normalizePage<GroupSummary>(raw);
+      } catch (error) {
+        return handleApiError(error);
+      }
+    },
+  });
+}
+
+export function useGroupDetail(groupId: number) {
+  return useQuery({
+    queryKey: queryKeys.groups.detail(groupId),
+    queryFn: async (): Promise<GroupDetail> => {
+      try {
+        return await api.get(`admin/groups/${groupId}`).json<GroupDetail>();
+      } catch (error) {
+        return handleApiError(error);
+      }
+    },
+    enabled: !!groupId,
+  });
+}
+
+export function useGroupConfig(groupId: number) {
+  return useQuery({
+    queryKey: queryKeys.groups.config(groupId),
+    queryFn: async (): Promise<GroupConfig> => {
+      try {
+        return await api
+          .get(`admin/groups/${groupId}/config`)
+          .json<GroupConfig>();
+      } catch (error) {
+        return handleApiError(error);
+      }
+    },
+    enabled: !!groupId,
+  });
+}
+
+export function useUpdateGroupConfig(groupId: number) {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (data: UpdateGroupConfig) => {
+      try {
+        return await api
+          .put(`admin/groups/${groupId}/config`, { json: data })
+          .json<GroupConfig>();
+      } catch (error) {
+        return handleApiError(error);
+      }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.groups.config(groupId) });
+      qc.invalidateQueries({ queryKey: queryKeys.groups.detail(groupId) });
+      toast.success("Config updated");
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+}
+
+export function useToggleGroupStatus(groupId: number) {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (active: boolean) => {
+      try {
+        return await api
+          .patch(`admin/groups/${groupId}/status`, { json: { active } })
+          .json();
+      } catch (error) {
+        return handleApiError(error);
+      }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.groups.all() });
+      qc.invalidateQueries({ queryKey: queryKeys.groups.detail(groupId) });
+      toast.success("Group status updated");
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+}
+
+export function useGroupMood(groupId: number) {
+  return useQuery({
+    queryKey: queryKeys.groups.mood(groupId),
+    queryFn: async (): Promise<BotMood> => {
+      try {
+        return await api.get(`admin/groups/${groupId}/mood`).json<BotMood>();
+      } catch (error) {
+        return handleApiError(error);
+      }
+    },
+    enabled: !!groupId,
+    refetchInterval: 1000 * 60,
+  });
+}
+
+export function useGroupDirectives(groupId: number) {
+  return useQuery({
+    queryKey: queryKeys.groups.directives(groupId),
+    queryFn: async (): Promise<DirectiveSummary[]> => {
+      try {
+        return await api
+          .get(`admin/groups/${groupId}/directives`)
+          .json<DirectiveSummary[]>();
+      } catch (error) {
+        return handleApiError(error);
+      }
+    },
+    enabled: !!groupId,
+  });
+}
+
+export interface MemberListParams {
+  page?: number;
+  size?: number;
+}
+
+export function useGroupMembers(groupId: number, params: MemberListParams = {}) {
+  const page = params.page ?? 0;
+  const size = params.size ?? 10;
+
+  return useQuery({
+    queryKey: queryKeys.groups.membersList(groupId, { page, size }),
+    queryFn: async (): Promise<PageDto<MemberProfile>> => {
+      try {
+        const searchParams = new URLSearchParams();
+        searchParams.set("page", String(page));
+        searchParams.set("size", String(size));
+        const raw = await api
+          .get(`admin/groups/${groupId}/members`, { searchParams })
+          .json<unknown>();
+        return normalizePage<MemberProfile>(raw);
+      } catch (error) {
+        return handleApiError(error);
+      }
+    },
+    enabled: !!groupId,
+  });
+}
+
+export function useInfiniteGroupMembers(groupId: number) {
+  return useInfiniteQuery({
+    queryKey: [...queryKeys.groups.members(groupId), "infinite"],
+    queryFn: async ({ pageParam = 0 }): Promise<PageDto<MemberProfile>> => {
+      try {
+        const searchParams = new URLSearchParams();
+        searchParams.set("page", String(pageParam));
+        searchParams.set("size", "15");
+        const raw = await api
+          .get(`admin/groups/${groupId}/members`, { searchParams })
+          .json<unknown>();
+        return normalizePage<MemberProfile>(raw);
+      } catch (error) {
+        return handleApiError(error);
+      }
+    },
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => {
+      if (lastPage.page + 1 < lastPage.totalPages) {
+        return lastPage.page + 1;
+      }
+      return undefined;
+    },
+    enabled: !!groupId,
+  });
+}

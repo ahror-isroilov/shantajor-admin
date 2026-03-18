@@ -1,0 +1,78 @@
+import { Link, useMatchRoute } from "@tanstack/react-router";
+import { LayoutDashboard, Users2, Image, Bot, Shield } from "lucide-react";
+import { useAuth } from "@/lib/auth";
+import { cn } from "@/lib/utils";
+
+interface NavItem {
+  to: string;
+  label: string;
+  icon: React.ElementType;
+  superOnly?: boolean;
+}
+
+const navItems: NavItem[] = [
+  { to: "/", label: "Home", icon: LayoutDashboard },
+  { to: "/groups", label: "Groups", icon: Users2 },
+  { to: "/media", label: "Media", icon: Image },
+  { to: "/bots", label: "Bots", icon: Bot },
+  { to: "/users", label: "Users", icon: Shield, superOnly: true },
+];
+
+export function BottomNav() {
+  const { isSuper } = useAuth();
+  const matchRoute = useMatchRoute();
+
+  const visibleItems = navItems.filter((item) => !item.superOnly || isSuper);
+
+  return (
+    <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 px-4 pb-[env(safe-area-inset-bottom,8px)]">
+      <nav className="mx-auto max-w-md glass-nav rounded-2xl mb-2 px-2 py-1.5 flex items-center justify-around">
+        {visibleItems.map((item) => {
+          const isActive =
+            item.to === "/"
+              ? matchRoute({ to: "/", fuzzy: false })
+              : matchRoute({ to: item.to, fuzzy: true });
+
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={cn(
+                "flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-all duration-200 min-w-[52px]",
+                isActive
+                  ? "text-primary-600"
+                  : "text-text-tertiary hover:text-text-secondary",
+              )}
+            >
+              <div
+                className={cn(
+                  "relative flex items-center justify-center",
+                  isActive && "scale-110",
+                )}
+                style={{
+                  transition: "transform 0.25s cubic-bezier(0.34,1.56,0.64,1)",
+                }}
+              >
+                <item.icon
+                  className="w-5 h-5"
+                  strokeWidth={isActive ? 2.2 : 1.8}
+                />
+                {isActive && (
+                  <div className="absolute -bottom-1.5 w-1 h-1 rounded-full bg-primary-500" />
+                )}
+              </div>
+              <span
+                className={cn(
+                  "text-[10px] leading-tight",
+                  isActive ? "font-semibold" : "font-medium",
+                )}
+              >
+                {item.label}
+              </span>
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}

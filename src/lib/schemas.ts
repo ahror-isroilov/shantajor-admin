@@ -1,0 +1,265 @@
+import { z } from "zod";
+
+// ── Enums ────────────────────────────────────────────────────────────────────
+
+export const AdminRole = z.enum(["SUPER_ADMIN", "OWNER"]);
+
+export const MoodValue = z.enum([
+  "neutral",
+  "amused",
+  "engaged",
+  "bored",
+  "annoyed",
+  "tired",
+]);
+
+export const MediaTypeEnum = z.enum(["ST", "GIF", "VOICE"]);
+
+export const MediaGroupEnum = z.enum([
+  "lmao",
+  "roast",
+  "cringe",
+  "clown",
+  "fire",
+  "respect",
+  "award",
+  "aura",
+  "npc",
+  "malades",
+  "sad",
+  "wtf",
+  "awkward",
+  "excited",
+  "weird",
+  "agree",
+  "disgusted",
+  "disappointed",
+  "politician",
+]);
+
+export const OnboardingStatus = z.enum([
+  "pending",
+  "healthy",
+  "warning",
+  "blocked",
+]);
+
+// ── Auth ─────────────────────────────────────────────────────────────────────
+
+export const LoginRequestSchema = z.object({
+  username: z.string().min(1, "Username is required"),
+  password: z.string().min(1, "Password is required"),
+});
+
+export const LoginResponseSchema = z.object({
+  token: z.string(),
+  username: z.string(),
+  role: AdminRole,
+  ownerId: z.number().nullable(),
+});
+
+// ── Analytics ────────────────────────────────────────────────────────────────
+
+export const AnalyticsSummarySchema = z.object({
+  totalGroups: z.number(),
+  activeGroups: z.number(),
+  totalMembers: z.number(),
+  activeDirectives: z.number(),
+  registeredBots: z.number(),
+  totalBotGroups: z.number(),
+  moodDistribution: z.record(z.string(), z.number()),
+});
+
+// ── Groups ───────────────────────────────────────────────────────────────────
+
+export const GroupSummarySchema = z.object({
+  groupId: z.number(),
+  title: z.string(),
+  active: z.boolean(),
+  memberCount: z.number(),
+  currentMood: MoodValue,
+  energy: z.number(),
+  activeDirectives: z.number(),
+  lastActiveAt: z.string().nullable(),
+});
+
+export const GroupDetailSchema = GroupSummarySchema;
+
+export const GroupConfigSchema = z.object({
+  botName: z.string(),
+  baseMood: MoodValue,
+  responseRate: z.number(),
+  customPrompt: z.string().nullable(),
+});
+
+export const UpdateGroupConfigSchema = z.object({
+  baseMood: MoodValue.optional(),
+  responseRate: z.number().min(0).max(100).optional(),
+  customPrompt: z.string().optional(),
+});
+
+export const UpdateGroupStatusSchema = z.object({
+  active: z.boolean(),
+});
+
+export const BotMoodSchema = z.object({
+  mood: MoodValue,
+  energy: z.number(),
+  reason: z.string().nullable(),
+  updatedAt: z.string(),
+});
+
+export const DirectiveSummarySchema = z.object({
+  id: z.number(),
+  directive: z.string(),
+  rawText: z.string(),
+  active: z.boolean(),
+  issuedAt: z.string(),
+  expiresAt: z.string().nullable(),
+  revokedAt: z.string().nullable(),
+});
+
+export const MemberProfileSchema = z.object({
+  groupId: z.number(),
+  userId: z.number(),
+  name: z.string().nullable(),
+  username: z.string().nullable().optional(),
+  traits: z.string().nullable(),
+  botAttitude: z.string().nullable(),
+  speechStyle: z.string().nullable(),
+  catchphrases: z.string().nullable(),
+  jokePatterns: z.string().nullable(),
+  lastUpdated: z.string().nullable(),
+});
+
+// ── Media ────────────────────────────────────────────────────────────────────
+
+export const MediaItemSchema = z.object({
+  id: z.number(),
+  type: MediaTypeEnum,
+  group: MediaGroupEnum,
+  fileId: z.string(),
+  description: z.string().nullable(),
+  active: z.boolean(),
+});
+
+export const CreateMediaSchema = z.object({
+  type: MediaTypeEnum,
+  group: MediaGroupEnum,
+  fileId: z.string().min(1, "File ID is required"),
+  description: z.string().optional(),
+});
+
+export const UpdateMediaSchema = z.object({
+  type: MediaTypeEnum.optional(),
+  group: MediaGroupEnum.optional(),
+  description: z.string().optional(),
+});
+
+// ── White-label Bots ─────────────────────────────────────────────────────────
+
+export const RegisteredBotSchema = z.object({
+  id: z.number(),
+  botUsername: z.string(),
+  botName: z.string(),
+  active: z.boolean(),
+  groupCount: z.number(),
+  unhealthyGroupCount: z.number(),
+  registeredAt: z.string(),
+});
+
+export const BotGroupAssignmentSchema = z.object({
+  id: z.number(),
+  groupId: z.number(),
+  groupTitle: z.string().nullable(),
+  onboardingStatus: OnboardingStatus,
+  onboardingNotes: z.string().nullable(),
+  lastCheckedAt: z.string().nullable(),
+  addedAt: z.string(),
+});
+
+export const RegisteredBotDetailSchema = z.object({
+  id: z.number(),
+  botUsername: z.string(),
+  botName: z.string(),
+  personality: z.string().nullable(),
+  active: z.boolean(),
+  groups: z.array(BotGroupAssignmentSchema),
+  registeredAt: z.string(),
+});
+
+export const RegisterBotSchema = z.object({
+  plainToken: z.string().min(1, "Bot token is required"),
+  personality: z.string().optional(),
+});
+
+export const UpdateBotSchema = z.object({
+  personality: z.string(),
+});
+
+export const AddGroupSchema = z.object({
+  groupId: z.number({ required_error: "Group ID is required" }),
+});
+
+export const VerifyGroupResponseSchema = z.object({
+  assignmentId: z.number(),
+  groupId: z.number(),
+  groupTitle: z.string().nullable(),
+  status: OnboardingStatus,
+  notes: z.string().nullable(),
+  fixStepsA: z.array(z.string()),
+  fixStepsB: z.array(z.string()),
+  checkedAt: z.string(),
+});
+
+// ── Admin Users ──────────────────────────────────────────────────────────────
+
+export const AdminUserSchema = z.object({
+  id: z.number(),
+  username: z.string(),
+  role: AdminRole,
+  ownerId: z.number().nullable(),
+  active: z.boolean(),
+  createdAt: z.string(),
+});
+
+export const CreateAdminUserSchema = z.object({
+  username: z.string().min(3, "Min 3 characters"),
+  password: z.string().min(6, "Min 6 characters"),
+  role: AdminRole,
+  ownerId: z.number().nullable().optional(),
+});
+
+export const UpdateAdminUserSchema = z.object({
+  role: AdminRole.optional(),
+  ownerId: z.number().nullable().optional(),
+  active: z.boolean().optional(),
+});
+
+export const ChangePasswordSchema = z.object({
+  password: z.string().min(6, "Min 6 characters"),
+});
+
+// ── Pagination wrapper ───────────────────────────────────────────────────────
+
+export function pageSchema<T extends z.ZodTypeAny>(itemSchema: T) {
+  return z.object({
+    content: z.array(itemSchema),
+    page: z.number(),
+    size: z.number(),
+    totalElements: z.number(),
+    totalPages: z.number(),
+  });
+}
+
+export const MediaPageSchema = pageSchema(MediaItemSchema);
+
+// ── Error responses ──────────────────────────────────────────────────────────
+
+export const ApiErrorSchema = z.object({
+  status: z.number(),
+  error: z.string(),
+  message: z.string().optional(),
+  fields: z.record(z.string(), z.string()).optional(),
+  timestamp: z.string().optional(),
+});

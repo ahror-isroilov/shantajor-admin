@@ -1,0 +1,41 @@
+export const queryKeys = {
+  analytics: {
+    summary: () => ["analytics", "summary"] as const,
+  },
+
+  groups: {
+    all: () => ["groups"] as const,
+    list: (params: Record<string, unknown>) =>
+      ["groups", "list", params] as const,
+    detail: (groupId: number) => ["groups", groupId] as const,
+    config: (groupId: number) => ["groups", groupId, "config"] as const,
+    mood: (groupId: number) => ["groups", groupId, "mood"] as const,
+    directives: (groupId: number) =>
+      ["groups", groupId, "directives"] as const,
+    members: (groupId: number) => ["groups", groupId, "members"] as const,
+    membersList: (groupId: number, params: Record<string, unknown>) =>
+      ["groups", groupId, "members", "list", params] as const,
+  },
+
+  media: {
+    all: () => ["media"] as const,
+    list: (filters: Record<string, unknown>) =>
+      ["media", "list", filters] as const,
+    detail: (id: number) => ["media", id] as const,
+  },
+
+  bots: {
+    all: () => ["bots"] as const,
+    list: (params: Record<string, unknown>) =>
+      ["bots", "list", params] as const,
+    detail: (botId: number) => ["bots", botId] as const,
+    unhealthy: (botId: number) => ["bots", botId, "unhealthy"] as const,
+  },
+
+  users: {
+    all: () => ["users"] as const,
+    list: (params: Record<string, unknown>) =>
+      ["users", "list", params] as const,
+    detail: (id: number) => ["users", id] as const,
+  },
+} as const;

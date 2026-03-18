@@ -1,0 +1,151 @@
+import {
+  type ReactNode,
+  type HTMLAttributes,
+  useEffect,
+  useCallback,
+  useRef,
+} from "react";
+import { createPortal } from "react-dom";
+import { X } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+interface DialogProps {
+  open: boolean;
+  onClose: () => void;
+  children: ReactNode;
+}
+
+export function Dialog({ open, onClose, children }: DialogProps) {
+  const overlayRef = useRef<HTMLDivElement>(null);
+
+  const handleKeyDown = useCallback(
+    (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    },
+    [onClose],
+  );
+
+  useEffect(() => {
+    if (open) {
+      document.addEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "hidden";
+    }
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "";
+    };
+  }, [open, handleKeyDown]);
+
+  if (!open) return null;
+
+  return createPortal(
+    <div
+      ref={overlayRef}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 glass-overlay animate-in"
+      onClick={(e) => {
+        if (e.target === overlayRef.current) onClose();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        className={cn(
+          "w-full max-w-md",
+          "bg-white/90 backdrop-blur-xl border border-white/60",
+          "rounded-2xl shadow-[var(--shadow-float)]",
+          "animate-in",
+        )}
+      >
+        {children}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+export function DialogHeader({
+  className,
+  children,
+  onClose,
+  ...props
+}: HTMLAttributes<HTMLDivElement> & { onClose?: () => void }) {
+  return (
+    <div
+      className={cn(
+        "flex items-center justify-between px-6 pt-6 pb-2",
+        className,
+      )}
+      {...props}
+    >
+      <div>{children}</div>
+      {onClose && (
+        <button
+          onClick={onClose}
+          className="p-1.5 rounded-full hover:bg-black/5 text-text-tertiary hover:text-text-primary transition-colors focus-ring"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function DialogTitle({
+  className,
+  children,
+  ...props
+}: HTMLAttributes<HTMLHeadingElement>) {
+  return (
+    <h2
+      className={cn("text-lg font-semibold text-text-primary", className)}
+      {...props}
+    >
+      {children}
+    </h2>
+  );
+}
+
+export function DialogDescription({
+  className,
+  children,
+  ...props
+}: HTMLAttributes<HTMLParagraphElement>) {
+  return (
+    <p
+      className={cn("text-sm text-text-secondary mt-0.5", className)}
+      {...props}
+    >
+      {children}
+    </p>
+  );
+}
+
+export function DialogBody({
+  className,
+  children,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cn("px-6 py-4", className)} {...props}>
+      {children}
+    </div>
+  );
+}
+
+export function DialogFooter({
+  className,
+  children,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      className={cn(
+        "flex items-center justify-end gap-2 px-6 pb-6 pt-2",
+        className,
+      )}
+      {...props}
+    >
+      {children}
+    </div>
+  );
+}
