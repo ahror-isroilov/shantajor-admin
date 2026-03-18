@@ -121,7 +121,6 @@ function DashboardPage() {
             <QuickLink to="/groups" label="Manage Groups" icon={<Users2 className="w-4 h-4" />} />
             <QuickLink to="/bots" label="Manage Bots" icon={<Bot className="w-4 h-4" />} />
             <QuickLink to="/bots/new" label="Register New Bot" icon={<Bot className="w-4 h-4" />} />
-            <QuickLink to="/media" label="Media Library" icon={<Zap className="w-4 h-4" />} />
           </div>
         </Card>
       </div>

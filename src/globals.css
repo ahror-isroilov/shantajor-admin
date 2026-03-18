@@ -250,5 +250,5 @@ input[type="password"]::placeholder {
 
 @utility animate-pop {
   /* Using your existing --ease-spring curve for the bouncy overshoot */
-  animation: pop-in 0.25s var(--ease-spring) both;
+  animation: pop-in 0.3s var(--ease-spring) both;
 }

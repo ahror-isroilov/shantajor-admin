@@ -33,7 +33,7 @@ export function BottomNav() {
         <div className="lg:hidden fixed bottom-0 inset-x-0 z-40">
             {/* Gradient fade — seamless transition from content to dock */}
             <div
-                className="h-16 pointer-events-none"
+                className="h-8 pointer-events-none"
                 style={{
                     background: "linear-gradient(to bottom, transparent, var(--color-surface))",
                 }}
