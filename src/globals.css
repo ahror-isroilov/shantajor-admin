@@ -110,16 +110,14 @@ a,
   touch-action: manipulation;
 }
 
-/* Smaller password dots — native app feel */
+/* Password dots — slightly smaller than text, clean look */
 input[type="password"] {
-  font-size: 6px;
-  letter-spacing: 0.25em;
-  line-height: 1;
+  font-size: 11px;
+  letter-spacing: 0.12em;
 }
 input[type="password"]::placeholder {
   font-size: 15px;
   letter-spacing: normal;
-  line-height: normal;
 }
 
 /* ── Utility classes ─────────────────────────────── */
