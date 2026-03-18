@@ -68,7 +68,6 @@ html {
   -moz-osx-font-smoothing: grayscale;
   touch-action: pan-x pan-y;
   -webkit-text-size-adjust: 100%;
-  overflow: hidden;
   height: 100%;
 }
 
@@ -80,6 +79,7 @@ body {
   height: 100%;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: auto;
 
   /* Prevent text selection globally */
   -webkit-user-select: none;
@@ -89,9 +89,6 @@ body {
   /* Prevent tap highlight and callout */
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
-
-  /* Prevent overscroll bounce */
-  overscroll-behavior: none;
 }
 
 /* Allow text selection only inside inputs and textareas */
@@ -154,9 +151,9 @@ input[type="password"]::placeholder {
 }
 
 @utility glass-overlay {
-  background: rgba(28, 25, 23, 0.3);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(28, 25, 23, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 /* ── Scrollbar styling ───────────────────────────── */

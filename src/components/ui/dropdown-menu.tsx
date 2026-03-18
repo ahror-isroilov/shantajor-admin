@@ -44,8 +44,8 @@ export function DropdownMenu({
       {open && (
         <div
           className={cn(
-            "absolute top-full mt-1.5 z-40 min-w-[160px]",
-            "bg-white/90 backdrop-blur-xl border border-white/60",
+            "absolute top-full mt-1.5 z-50 min-w-[160px]",
+            "bg-white border border-black/[0.06]",
             "rounded-xl shadow-[var(--shadow-float)]",
             "py-1",
             "animate-in",

@@ -51,7 +51,7 @@ export function Dialog({ open, onClose, children }: DialogProps) {
         aria-modal="true"
         className={cn(
           "w-full max-w-md",
-          "bg-white/90 backdrop-blur-xl border border-white/60",
+          "bg-white border border-black/[0.06]",
           "rounded-2xl shadow-[var(--shadow-float)]",
           "animate-in",
         )}

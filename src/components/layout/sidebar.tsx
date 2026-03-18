@@ -39,8 +39,28 @@ export function Sidebar() {
         <div className="flex flex-col h-full bg-white/60 backdrop-blur-xl border-r border-white/50">
           {/* Logo */}
           <div className="flex items-center gap-2.5 px-5 h-16 shrink-0">
-            <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0">
-              <img src="/login-avatar.jpg" alt="Shantajor" className="w-full h-full object-cover" draggable={false} />
+            <div className="w-8 h-8 rounded-lg bg-primary-500 flex items-center justify-center">
+              <svg
+                viewBox="0 0 32 32"
+                className="w-5 h-5"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M16 6C12 10 10 14 10 17a6 6 0 0012 0c0-3-2-7-6-11z"
+                  fill="white"
+                  opacity="0.95"
+                />
+                <circle cx="14" cy="17" r="1.2" fill="#F97316" />
+                <circle cx="18" cy="17" r="1.2" fill="#F97316" />
+                <path
+                  d="M13.5 20.5Q16 22 18.5 20.5"
+                  stroke="#F97316"
+                  strokeWidth="1"
+                  strokeLinecap="round"
+                  fill="none"
+                />
+              </svg>
             </div>
             <span className="text-base font-semibold tracking-tight font-display">
               Shantajor
