@@ -6,8 +6,9 @@ import {
     useEffect,
     useCallback,
 } from "react";
-import {createPortal} from "react-dom";
-import {cn} from "@/lib/utils";
+import { createPortal } from "react-dom";
+import { cn } from "@/lib/utils";
+import { useHaptics } from "@/hooks/use-haptics"; // 1. Import haptics hook
 
 interface DropdownMenuProps {
     trigger: ReactNode;
@@ -23,7 +24,8 @@ export function DropdownMenu({
     const [open, setOpen] = useState(false);
     const triggerRef = useRef<HTMLDivElement>(null);
     const menuRef = useRef<HTMLDivElement>(null);
-    const [position, setPosition] = useState({top: 0, left: 0});
+    const [position, setPosition] = useState({ top: 0, left: 0 });
+    const { impact } = useHaptics(); // 2. Initialize for the trigger button
 
     const updatePosition = useCallback(() => {
         if (!triggerRef.current) return;
@@ -52,18 +54,26 @@ export function DropdownMenu({
             updatePosition();
             document.addEventListener("mousedown", handleClickOutside);
             document.addEventListener("touchstart", handleClickOutside);
-            window.addEventListener("scroll", () => setOpen(false), {passive: true, capture: true});
+            window.addEventListener("scroll", () => setOpen(false), { passive: true, capture: true });
         }
         return () => {
             document.removeEventListener("mousedown", handleClickOutside);
             document.removeEventListener("touchstart", handleClickOutside);
-            window.removeEventListener("scroll", () => setOpen(false), {capture: true});
+            window.removeEventListener("scroll", () => setOpen(false), { capture: true });
         };
     }, [open, handleClickOutside, updatePosition]);
 
     return (
         <div ref={triggerRef} className="relative inline-flex">
-            <div onClick={() => setOpen((prev) => !prev)}>{trigger}</div>
+            <div
+                onClick={() => {
+                    // 3. Medium impact when popping open the menu
+                    impact("medium");
+                    setOpen((prev) => !prev);
+                }}
+            >
+                {trigger}
+            </div>
             {open &&
                 createPortal(
                     <div
@@ -74,13 +84,13 @@ export function DropdownMenu({
                             "rounded-3xl shadow-[var(--shadow-float)]",
                             "py-1",
                             "animate-pop",
-                            align === "right" ? "origin-top-right" : "origin-top-left" // Anchors the animation growth
+                            align === "right" ? "origin-top-right" : "origin-top-left"
                         )}
                         style={{
                             top: position.top,
                             ...(align === "right"
-                                ? {right: window.innerWidth - position.left}
-                                : {left: position.left}),
+                                ? { right: window.innerWidth - position.left }
+                                : { left: position.left }),
                         }}
                         onClick={() => setOpen(false)}
                     >
@@ -96,10 +106,23 @@ export function DropdownMenuItem({
                                      className,
                                      children,
                                      destructive = false,
+                                     onClick,
                                      ...props
                                  }: HTMLAttributes<HTMLButtonElement> & { destructive?: boolean }) {
+    const { impact } = useHaptics(); // 4. Initialize for the menu items
+
+    const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+        if (destructive) {
+            impact("heavy");
+        } else {
+            impact("light");
+        }
+        onClick?.(e);
+    };
+
     return (
         <button
+            onClick={handleClick}
             className={cn(
                 "w-full flex items-center gap-2 px-3 py-2 text-sm text-left transition-colors",
                 destructive
@@ -115,5 +138,5 @@ export function DropdownMenuItem({
 }
 
 export function DropdownMenuSeparator() {
-    return <div className="my-1 border-t border-border-subtle"/>;
+    return <div className="my-1 border-t border-border-subtle" />;
 }
