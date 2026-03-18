@@ -1,12 +1,15 @@
-import {Link, useMatchRoute} from "@tanstack/react-router";
+import { Link, useMatchRoute } from "@tanstack/react-router";
 import {
     Shield,
     HomeIcon,
     BotIcon,
-    Users2Icon,GalleryVerticalEndIcon
+    Users2Icon,
+    GalleryVerticalEndIcon,
 } from "lucide-react";
-import {useAuth} from "@/lib/auth";
-import {cn} from "@/lib/utils";
+import { useAuth } from "@/lib/auth";
+import { cn } from "@/lib/utils";
+// 1. Import the custom haptics hook we created
+import { useHaptics } from "@/hooks/use-haptics";
 
 interface NavItem {
     to: string;
@@ -16,16 +19,17 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-    {to: "/", label: "Home", icon: HomeIcon},
-    {to: "/groups", label: "Groups", icon: Users2Icon},
-    {to: "/media", label: "Media", icon: GalleryVerticalEndIcon, superOnly: true},
-    {to: "/bots", label: "Bots", icon: BotIcon},
-    {to: "/users", label: "Users", icon: Shield, superOnly: true},
+    { to: "/", label: "Home", icon: HomeIcon },
+    { to: "/groups", label: "Groups", icon: Users2Icon },
+    { to: "/media", label: "Media", icon: GalleryVerticalEndIcon, superOnly: true },
+    { to: "/bots", label: "Bots", icon: BotIcon },
+    { to: "/users", label: "Users", icon: Shield, superOnly: true },
 ];
 
 export function BottomNav() {
-    const {isSuper} = useAuth();
+    const { isSuper } = useAuth();
     const matchRoute = useMatchRoute();
+    const { selection } = useHaptics();
 
     const visibleItems = navItems.filter((item) => !item.superOnly || isSuper);
 
@@ -39,18 +43,18 @@ export function BottomNav() {
                 }}
             />
             <div className="px-4 pb-[env(safe-area-inset-bottom,8px)] bg-surface">
-                <nav
-                    className="mx-auto max-w-md rounded-3xl mb-2 px-2 py-1.5 flex items-center justify-around bg-white/70 backdrop-blur-xl border border-white/50 shadow-[0_-2px_20px_rgba(0,0,0,0.06)]">
+                <nav className="mx-auto max-w-md rounded-3xl mb-2 px-2 py-1.5 flex items-center justify-around bg-white/70 backdrop-blur-xl border border-white/50 shadow-[0_-2px_20px_rgba(0,0,0,0.06)]">
                     {visibleItems.map((item) => {
                         const isActive =
                             item.to === "/"
-                                ? matchRoute({to: "/", fuzzy: false})
-                                : matchRoute({to: item.to, fuzzy: true});
+                                ? matchRoute({ to: "/", fuzzy: false })
+                                : matchRoute({ to: item.to, fuzzy: true });
 
                         return (
                             <Link
                                 key={item.to}
                                 to={item.to}
+                                onClick={() => selection()}
                                 className={cn(
                                     "flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-all duration-200 min-w-[52px]",
                                     isActive
@@ -78,8 +82,8 @@ export function BottomNav() {
                                         isActive ? "font-semibold" : "font-medium",
                                     )}
                                 >
-                {item.label}
-              </span>
+                  {item.label}
+                </span>
                             </Link>
                         );
                     })}
