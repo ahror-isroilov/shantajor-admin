@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Plus, Image } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,11 @@ import { useAuth } from "@/lib/auth";
 import type { MediaItem, CreateMedia, UpdateMedia } from "@/lib/types";
 
 export const Route = createFileRoute("/_authenticated/media")({
+  beforeLoad: ({ context }) => {
+    if (context.auth.user?.role !== "SUPER_ADMIN") {
+      throw redirect({ to: "/" });
+    }
+  },
   component: MediaPage,
 });
 

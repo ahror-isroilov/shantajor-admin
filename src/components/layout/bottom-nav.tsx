@@ -13,7 +13,7 @@ interface NavItem {
 const navItems: NavItem[] = [
   { to: "/", label: "Home", icon: LayoutDashboard },
   { to: "/groups", label: "Groups", icon: Users2 },
-  { to: "/media", label: "Media", icon: Image },
+  { to: "/media", label: "Media", icon: Image, superOnly: true },
   { to: "/bots", label: "Bots", icon: Bot },
   { to: "/users", label: "Users", icon: Shield, superOnly: true },
 ];

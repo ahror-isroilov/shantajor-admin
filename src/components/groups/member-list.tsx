@@ -1,5 +1,6 @@
 import { useRef, useEffect, useCallback } from "react";
 import { User, MessageSquare, Sparkles, Loader2 } from "lucide-react";
+import { Card, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { MemberProfile } from "@/lib/types";
@@ -42,60 +43,61 @@ export function MemberList({ query }: MemberListProps) {
 
   if (isLoading) {
     return (
-      <div className="space-y-3">
-        <Skeleton className="h-20 w-full rounded-xl" />
-        <Skeleton className="h-20 w-full rounded-xl" />
-        <Skeleton className="h-20 w-full rounded-xl" />
-      </div>
+      <Card>
+        <Skeleton className="h-5 w-32 mb-4" />
+        <div className="space-y-3">
+          <Skeleton className="h-20 w-full rounded-xl" />
+          <Skeleton className="h-20 w-full rounded-xl" />
+          <Skeleton className="h-20 w-full rounded-xl" />
+        </div>
+      </Card>
     );
   }
 
   const members = data?.pages.flatMap((p) => p.content) ?? [];
   const totalElements = data?.pages[0]?.totalElements ?? 0;
 
-  if (members.length === 0) {
-    return (
-      <EmptyState
-        icon={<User className="w-6 h-6" />}
-        title="No member profiles yet"
-        description="Profiles are built automatically as members chat in the group"
-        className="py-8"
-      />
-    );
-  }
-
   return (
-    <div>
-      <div className="flex items-center justify-between mb-3">
-        <span className="text-xs text-text-tertiary">
-          {totalElements} profile{totalElements !== 1 ? "s" : ""}
-        </span>
-        <span className="text-xs text-text-tertiary">
-          Showing {members.length} of {totalElements}
-        </span>
-      </div>
-
-      <div
-        ref={scrollRef}
-        className="max-h-[480px] overflow-y-auto space-y-2 pr-1 -mr-1"
-      >
-        {members.map((m) => (
-          <MemberCard key={`${m.groupId}-${m.userId}`} member={m} />
-        ))}
-
-        {isFetchingNextPage && (
-          <div className="flex items-center justify-center py-4">
-            <Loader2 className="w-5 h-5 text-primary-400 animate-spin" />
-          </div>
-        )}
-
-        {!hasNextPage && members.length > 0 && (
-          <p className="text-center text-[11px] text-text-tertiary py-3">
-            All profiles loaded
-          </p>
+    <Card>
+      <div className="flex items-center justify-between mb-4">
+        <CardTitle>Members</CardTitle>
+        {totalElements > 0 && (
+          <span className="text-xs text-text-tertiary">
+            {members.length} of {totalElements}
+          </span>
         )}
       </div>
-    </div>
+
+      {members.length === 0 ? (
+        <EmptyState
+          icon={<User className="w-6 h-6" />}
+          title="No member profiles yet"
+          description="Profiles are built automatically as members chat in the group"
+          className="py-8"
+        />
+      ) : (
+        <div
+          ref={scrollRef}
+          className="max-h-[480px] overflow-y-auto space-y-3 pr-1 -mr-1"
+        >
+          {members.map((m) => (
+            <MemberCard key={`${m.groupId}-${m.userId}`} member={m} />
+          ))}
+
+          {isFetchingNextPage && (
+            <div className="flex items-center justify-center py-4">
+              <Loader2 className="w-5 h-5 text-primary-400 animate-spin" />
+            </div>
+          )}
+
+          {!hasNextPage && members.length > 0 && (
+            <p className="text-center text-[11px] text-text-tertiary py-3">
+              All profiles loaded
+            </p>
+          )}
+        </div>
+      )}
+    </Card>
   );
 }
 
