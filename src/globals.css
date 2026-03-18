@@ -92,6 +92,12 @@ body {
   -webkit-touch-callout: none;
 }
 
+#root {
+  min-height: 100dvh;
+  height: 100%;
+  background-color: var(--color-surface);
+}
+
 /* Allow text selection only inside inputs and textareas */
 input,
 textarea,
