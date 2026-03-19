@@ -112,7 +112,27 @@ export function useDeleteBot() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
-      toast.success("Bot deactivated");
+      toast.success("Bot deleted");
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+}
+
+export function useToggleBotStatus(botId: number) {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async () => {
+      try {
+        await api.put(`admin/bots/${botId}/status`);
+      } catch (error) {
+        return handleApiError(error);
+      }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.bots.detail(botId) });
+      qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
+      toast.success("Bot status updated");
     },
     onError: (err: Error) => toast.error(err.message),
   });

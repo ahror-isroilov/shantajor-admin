@@ -8,6 +8,8 @@ import {
   Bot,
   Trash2,
   Save,
+  Power,
+  PowerOff,
 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/ui/page-header";
@@ -29,6 +31,7 @@ import {
   useBotDetail,
   useUpdateBot,
   useDeleteBot,
+  useToggleBotStatus,
   useAddBotGroup,
   useRemoveBotGroup,
   useVerifyBotGroup,
@@ -47,6 +50,7 @@ function BotDetailPage() {
   const { data: bot, isLoading } = useBotDetail(botId);
   const updateBot = useUpdateBot(botId);
   const deleteBot = useDeleteBot();
+  const toggleStatus = useToggleBotStatus(botId);
   const addGroup = useAddBotGroup(botId);
   const removeGroup = useRemoveBotGroup(botId);
   const verifyGroup = useVerifyBotGroup(botId);
@@ -63,7 +67,8 @@ function BotDetailPage() {
 
   const unhealthyCount =
     bot?.groups.filter(
-      (g) => g.onboardingStatus === "warning" || g.onboardingStatus === "blocked",
+      (g) =>
+        g.onboardingStatus === "warning" || g.onboardingStatus === "blocked",
     ).length ?? 0;
 
   const handleSavePersonality = (data: UpdateBot) => {
@@ -135,14 +140,36 @@ function BotDetailPage() {
         title={`@${bot.botUsername}`}
         description={bot.botName}
         action={
-          <Button
-            variant="danger"
-            size="sm"
-            onClick={() => setDeleteOpen(true)}
-          >
-            <Trash2 className="w-4 h-4" />
-            Deactivate
-          </Button>
+          <div className="flex items-center gap-2">
+            {/* Activate / Deactivate toggle */}
+            <Button
+              variant={bot.active ? "danger" : "secondary"}
+              size="sm"
+              onClick={() => toggleStatus.mutate()}
+              loading={toggleStatus.isPending}
+            >
+              {bot.active ? (
+                <>
+                  <PowerOff className="w-4 h-4" />
+                  Deactivate
+                </>
+              ) : (
+                <>
+                  <Power className="w-4 h-4" />
+                  Activate
+                </>
+              )}
+            </Button>
+            {/* Delete permanently */}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setDeleteOpen(true)}
+              className="text-danger hover:bg-danger/5"
+            >
+              <Trash2 className="w-4 h-4" />
+            </Button>
+          </div>
         }
       />
 
@@ -286,15 +313,16 @@ function BotDetailPage() {
       {/* Delete Bot Confirmation */}
       <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)}>
         <DialogHeader onClose={() => setDeleteOpen(false)}>
-          <DialogTitle>Deactivate Bot</DialogTitle>
+          <DialogTitle>Delete Bot</DialogTitle>
         </DialogHeader>
         <DialogBody>
           <p className="text-sm text-text-secondary">
-            Are you sure you want to deactivate{" "}
+            Are you sure you want to permanently delete{" "}
             <span className="font-semibold text-text-primary">
               @{bot.botUsername}
             </span>
-            ? The bot will stop processing messages in all assigned groups.
+            ? This will remove the bot and all its group assignments. This
+            action cannot be undone.
           </p>
         </DialogBody>
         <DialogFooter>
@@ -306,7 +334,8 @@ function BotDetailPage() {
             onClick={handleDeleteBot}
             loading={deleteBot.isPending}
           >
-            Deactivate
+            <Trash2 className="w-4 h-4" />
+            Delete permanently
           </Button>
         </DialogFooter>
       </Dialog>

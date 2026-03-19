@@ -29,6 +29,7 @@ export {
   useRegisterBot,
   useUpdateBot,
   useDeleteBot,
+  useToggleBotStatus,
   useAddBotGroup,
   useRemoveBotGroup,
   useVerifyBotGroup,
