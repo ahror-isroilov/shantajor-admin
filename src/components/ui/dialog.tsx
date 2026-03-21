@@ -42,8 +42,7 @@ export function Dialog({open, onClose, children, panelClassName}: DialogProps) {
     return createPortal(
         <div
             ref={overlayRef}
-            // 1. Lightweight dimmed background with a pure fade (no bounce)
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 animate-[opacity_0.25s_ease-out]"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/50 animate-[opacity_0.25s_ease-out]"
             onClick={(e) => {
                 if (e.target === overlayRef.current) onClose();
             }}
@@ -52,9 +51,10 @@ export function Dialog({open, onClose, children, panelClassName}: DialogProps) {
                 role="dialog"
                 aria-modal="true"
                 className={cn(
-                    "w-full max-w-md",
+                    "w-full sm:max-w-md",
                     "bg-white border border-black/[0.06]",
-                    "rounded-4xl shadow-[var(--shadow-float)]",
+                    "rounded-t-4xl sm:rounded-4xl shadow-[var(--shadow-float)]",
+                    "max-h-[85dvh] overflow-y-auto",
                     panelClassName ?? "animate-in",
                 )}
             >
