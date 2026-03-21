@@ -1,4 +1,5 @@
 import { Link, useMatchRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import {
     Shield,
     HomeIcon,
@@ -8,7 +9,6 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
-// 1. Import the custom haptics hook we created
 import { useHaptics } from "@/hooks/use-haptics";
 
 interface NavItem {
@@ -26,16 +26,47 @@ const navItems: NavItem[] = [
     { to: "/users", label: "Users", icon: Shield, superOnly: true },
 ];
 
+// Returns true when the virtual keyboard is open.
+// We detect this by comparing visualViewport height to window.innerHeight —
+// a significant reduction (>150px) means the keyboard has pushed up the viewport.
+function useKeyboardOpen() {
+    const [keyboardOpen, setKeyboardOpen] = useState(false);
+
+    useEffect(() => {
+        const vv = window.visualViewport;
+        if (!vv) return;
+
+        const check = () => {
+            setKeyboardOpen(window.innerHeight - vv.height > 150);
+        };
+
+        vv.addEventListener("resize", check);
+        vv.addEventListener("scroll", check);
+        return () => {
+            vv.removeEventListener("resize", check);
+            vv.removeEventListener("scroll", check);
+        };
+    }, []);
+
+    return keyboardOpen;
+}
+
 export function BottomNav() {
     const { isSuper } = useAuth();
     const matchRoute = useMatchRoute();
     const { selection } = useHaptics();
+    const keyboardOpen = useKeyboardOpen();
 
     const visibleItems = navItems.filter((item) => !item.superOnly || isSuper);
 
     return (
-        <div className="lg:hidden fixed bottom-0 inset-x-0 z-40">
-            {/* Gradient fade — seamless transition from content to dock */}
+        <div
+            className={cn(
+                "lg:hidden fixed bottom-0 inset-x-0 z-40 transition-transform duration-200",
+                keyboardOpen && "translate-y-full",
+            )}
+        >
+            {/* Gradient fade */}
             <div
                 className="h-8 pointer-events-none"
                 style={{
@@ -82,8 +113,8 @@ export function BottomNav() {
                                         isActive ? "font-semibold" : "font-medium",
                                     )}
                                 >
-                  {item.label}
-                </span>
+                                    {item.label}
+                                </span>
                             </Link>
                         );
                     })}
