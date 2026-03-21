@@ -44,10 +44,7 @@ function tgPostEvent(eventType: string, eventData?: Record<string, unknown>) {
 function applyTgSafeArea() {
     const tg = window.Telegram?.WebApp;
     if (!tg) return;
-    const top = Math.max(
-        tg.safeAreaInset?.top ?? 0,
-        tg.contentSafeAreaInset?.top ?? 0,
-    );
+    const top = (tg.safeAreaInset?.top ?? 0) + (tg.contentSafeAreaInset?.top ?? 0);
     document.documentElement.style.setProperty("--tg-safe-top", `${top}px`);
 }
 
