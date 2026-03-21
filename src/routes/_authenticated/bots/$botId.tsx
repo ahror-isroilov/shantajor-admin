@@ -298,7 +298,7 @@ function KnowledgeFormDialog({
     const isEditing = !!initial?.id;
 
     return (
-        <Dialog open={open} onClose={onClose}>
+        <Dialog open={open} onClose={onClose} panelClassName="animate-pop">
             <DialogHeader onClose={onClose}>
                 <DialogTitle>{isEditing ? "Edit item" : "Add knowledge item"}</DialogTitle>
             </DialogHeader>
@@ -793,7 +793,7 @@ function BotDetailPage() {
             </div>
 
             {/* Delete dialog */}
-            <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)}>
+            <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)} panelClassName="animate-pop">
                 <DialogHeader onClose={() => setDeleteOpen(false)}>
                     <DialogTitle>Deactivate Bot</DialogTitle>
                 </DialogHeader>

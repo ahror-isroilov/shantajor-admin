@@ -13,9 +13,10 @@ interface DialogProps {
     open: boolean;
     onClose: () => void;
     children: ReactNode;
+    panelClassName?: string;
 }
 
-export function Dialog({open, onClose, children}: DialogProps) {
+export function Dialog({open, onClose, children, panelClassName}: DialogProps) {
     const overlayRef = useRef<HTMLDivElement>(null);
 
     const handleKeyDown = useCallback(
@@ -54,7 +55,7 @@ export function Dialog({open, onClose, children}: DialogProps) {
                     "w-full max-w-md",
                     "bg-white border border-black/[0.06]",
                     "rounded-4xl shadow-[var(--shadow-float)]",
-                    "animate-in",
+                    panelClassName ?? "animate-in",
                 )}
             >
                 {children}
