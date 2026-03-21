@@ -14,8 +14,10 @@ declare global {
         isExpanded: boolean;
         setHeaderColor: (color: string) => void;
         setBackgroundColor: (color: string) => void;
+        requestFullscreen?: () => void;
         safeAreaInset?: { top: number; bottom: number; left: number; right: number };
         contentSafeAreaInset?: { top: number; bottom: number; left: number; right: number };
+        onEvent: (event: string, cb: () => void) => void;
       };
     };
   }
@@ -28,17 +30,29 @@ if (tg) {
   if (typeof tg.disableVerticalSwipes === "function") {
     tg.disableVerticalSwipes();
   }
-  // Match Telegram's header and background to the app surface color
-  // so the top bar blends seamlessly with the app
   if (typeof tg.setHeaderColor === "function") {
     tg.setHeaderColor("#FFF7F0");
   }
   if (typeof tg.setBackgroundColor === "function") {
     tg.setBackgroundColor("#FFF7F0");
   }
-  // Expose Telegram safe area insets as CSS variables for layout use
-  const top = tg.safeAreaInset?.top ?? tg.contentSafeAreaInset?.top ?? 0;
-  document.documentElement.style.setProperty("--tg-header-height", `${top}px`);
+
+  // Apply safe area insets as CSS variables.
+  // Also re-apply on safeAreaChanged since the values arrive after ready().
+  const applySafeArea = () => {
+    const top = tg.safeAreaInset?.top ?? 0;
+    const contentTop = tg.contentSafeAreaInset?.top ?? 0;
+    // Use the larger of the two — safeAreaInset covers device notch,
+    // contentSafeAreaInset covers Telegram's own header overlay.
+    const finalTop = Math.max(top, contentTop);
+    document.documentElement.style.setProperty("--tg-safe-top", `${finalTop}px`);
+  };
+
+  applySafeArea();
+  if (typeof tg.onEvent === "function") {
+    tg.onEvent("safeAreaChanged", applySafeArea);
+    tg.onEvent("contentSafeAreaChanged", applySafeArea);
+  }
 }
 
 const root = document.getElementById("root");

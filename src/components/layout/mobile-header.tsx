@@ -15,7 +15,7 @@ export function MobileHeader() {
         <header
             className="lg:hidden sticky top-0 z-30 bg-surface/80 backdrop-blur-lg border-b border-border-subtle transform-gpu"
             style={{
-              paddingTop: "max(env(safe-area-inset-top), var(--tg-safe-area-inset-top, 0px), var(--tg-header-height, 0px))",
+              paddingTop: "max(env(safe-area-inset-top, 0px), var(--tg-safe-top, 0px))",
             }}
         >
           <div className="flex items-center justify-between px-4 h-14 max-w-[640px] mx-auto">
