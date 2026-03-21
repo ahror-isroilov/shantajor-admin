@@ -1,26 +1,43 @@
-import {StrictMode} from "react";
-import {createRoot} from "react-dom/client";
-import {App} from "./app";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { App } from "./app";
 import "./globals.css";
 
-// Telegram Mini App initialization
+// Telegram Mini App type declarations
 declare global {
     interface Window {
         Telegram?: {
             WebApp?: {
                 expand: () => void;
-                disableVerticalSwipes: () => void;
                 ready: () => void;
                 isExpanded: boolean;
-                setHeaderColor: (color: string) => void;
-                setBackgroundColor: (color: string) => void;
-                safeAreaInset: { top: number; bottom: number; left: number; right: number };
-                contentSafeAreaInset: { top: number; bottom: number; left: number; right: number };
-                onEvent: (event: string, cb: () => void) => void;
-                offEvent: (event: string, cb: () => void) => void;
-                postEvent: (event: string) => void;
+                disableVerticalSwipes?: () => void;
+                setHeaderColor?: (color: string) => void;
+                setBackgroundColor?: (color: string) => void;
+                safeAreaInset?: { top: number; bottom: number; left: number; right: number };
+                contentSafeAreaInset?: { top: number; bottom: number; left: number; right: number };
+                onEvent?: (event: string, cb: () => void) => void;
             };
         };
+        // Desktop and mobile Telegram native bridge
+        TelegramWebviewProxy?: {
+            postEvent: (eventType: string, eventData?: string) => void;
+        };
+    }
+}
+
+/** Send a method call to the Telegram native app (mobile/desktop). */
+function tgPostEvent(eventType: string, eventData?: Record<string, unknown>) {
+    const data = eventData ? JSON.stringify(eventData) : "";
+    if (window.TelegramWebviewProxy) {
+        // Mobile / Desktop: use native bridge
+        window.TelegramWebviewProxy.postEvent(eventType, data);
+    } else if (window.parent !== window) {
+        // Web version: use postMessage to parent iframe
+        window.parent.postMessage(
+            JSON.stringify({ eventType, eventData }),
+            "https://web.telegram.org",
+        );
     }
 }
 
@@ -38,30 +55,22 @@ const tg = window.Telegram?.WebApp;
 if (tg) {
     tg.ready();
     tg.expand();
+    tg.disableVerticalSwipes?.();
+    tg.setHeaderColor?.("#FFF7F0");
+    tg.setBackgroundColor?.("#FFF7F0");
 
-    if (typeof tg.disableVerticalSwipes === "function") {
-        tg.disableVerticalSwipes();
-    }
-    if (typeof tg.setHeaderColor === "function") {
-        tg.setHeaderColor("#FFF7F0");
-    }
-    if (typeof tg.setBackgroundColor === "function") {
-        tg.setBackgroundColor("#FFF7F0");
-    }
-
-    // Apply immediately (may be 0 at this point)
+    // Apply any values already available synchronously
     applyTgSafeArea();
 
-    // Re-apply when Telegram sends the real values
-    tg.onEvent("safeAreaChanged", applyTgSafeArea);
-    tg.onEvent("contentSafeAreaChanged", applyTgSafeArea);
+    // Listen for updates — Telegram fires these after ready()
+    tg.onEvent?.("safeAreaChanged", applyTgSafeArea);
+    tg.onEvent?.("contentSafeAreaChanged", applyTgSafeArea);
 
-    try {
-        tg.postEvent?.("web_app_request_safe_area");
-        tg.postEvent?.("web_app_request_content_safe_area");
-    } catch {
-        // ignore if not available
-    }
+    // Explicitly request safe area values via the native bridge.
+    // Per the docs, calling these causes Telegram to emit the events above
+    // with the real pixel values.
+    tgPostEvent("web_app_request_safe_area");
+    tgPostEvent("web_app_request_content_safe_area");
 }
 
 const root = document.getElementById("root");
@@ -69,6 +78,6 @@ if (!root) throw new Error("Root element not found");
 
 createRoot(root).render(
     <StrictMode>
-        <App/>
+        <App />
     </StrictMode>,
 );
