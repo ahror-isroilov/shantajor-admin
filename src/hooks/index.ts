@@ -36,7 +36,7 @@ export {
   useBotStyles,
   useUpdateBotConfig,
   useBotKnowledgeSummary,
-  useBotKnowledge,
+  useInfiniteKnowledge,
   useUpsertKnowledge,
   useDeleteKnowledge,
   type BotListParams,

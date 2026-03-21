@@ -26,46 +26,37 @@ const navItems: NavItem[] = [
     { to: "/users", label: "Users", icon: Shield, superOnly: true },
 ];
 
-// Returns true when the virtual keyboard is open.
-// Telegram Mini App WebView doesn't fire visualViewport resize events —
-// it uses WebApp.viewportHeight / WebApp.onEvent('viewportChanged') instead.
-// We use Telegram's API as the primary signal and visualViewport as a fallback
-// for standard browsers (Safari, Chrome).
+// Returns true when a text input or textarea is focused (keyboard is open).
+// visualViewport events don't fire in Telegram's WebView when the keyboard opens,
+// and WebApp.onEvent('viewportChanged') only fires for app resize, not keyboard.
+// Focus tracking is the only reliable cross-environment signal.
 function useKeyboardOpen() {
     const [keyboardOpen, setKeyboardOpen] = useState(false);
 
     useEffect(() => {
-        // ── Telegram Mini App path ──────────────────────────────────────────
-        // WebApp.viewportHeight is the visible height excluding the keyboard.
-        // WebApp.viewportStableHeight is the full height without the keyboard.
-        // When keyboard is open: viewportHeight < viewportStableHeight.
-        if (typeof window !== "undefined" && (window as any).Telegram?.WebApp) {
-            const tg = (window as any).Telegram.WebApp;
+        const onFocusIn = (e: FocusEvent) => {
+            const tag = (e.target as HTMLElement)?.tagName;
+            if (tag === "INPUT" || tag === "TEXTAREA") {
+                setKeyboardOpen(true);
+            }
+        };
 
-            const checkTelegram = () => {
-                const diff = (tg.viewportStableHeight ?? tg.viewportHeight) - tg.viewportHeight;
-                setKeyboardOpen(diff > 150);
-            };
+        const onFocusOut = () => {
+            // Small delay so the nav doesn't flash back during field-to-field jumps
+            setTimeout(() => {
+                const active = document.activeElement;
+                const tag = active?.tagName;
+                if (tag !== "INPUT" && tag !== "TEXTAREA") {
+                    setKeyboardOpen(false);
+                }
+            }, 100);
+        };
 
-            tg.onEvent("viewportChanged", checkTelegram);
-            return () => tg.offEvent("viewportChanged", checkTelegram);
-        }
-
-        // ── Standard browser fallback (Safari, Chrome) ──────────────────────
-        const vv = window.visualViewport;
-        if (!vv) return;
-
-        let baselineHeight = vv.height;
-        const initTimer = setTimeout(() => { baselineHeight = vv.height; }, 300);
-
-        const check = () => { setKeyboardOpen(baselineHeight - vv.height > 150); };
-
-        vv.addEventListener("resize", check);
-        vv.addEventListener("scroll", check);
+        document.addEventListener("focusin", onFocusIn);
+        document.addEventListener("focusout", onFocusOut);
         return () => {
-            clearTimeout(initTimer);
-            vv.removeEventListener("resize", check);
-            vv.removeEventListener("scroll", check);
+            document.removeEventListener("focusin", onFocusIn);
+            document.removeEventListener("focusout", onFocusOut);
         };
     }, []);
 

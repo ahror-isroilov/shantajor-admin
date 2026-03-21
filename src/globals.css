@@ -105,6 +105,7 @@ textarea,
   -webkit-user-select: text;
   -moz-user-select: text;
   user-select: text;
+  caret-color: var(--color-primary-500);
 }
 
 /* Prevent double-tap zoom on interactive elements */
@@ -183,6 +184,13 @@ input[type="password"]::placeholder {
   background: var(--color-text-secondary);
 }
 
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* ── Focus ring ──────────────────────────────────── */
 
 @utility focus-ring {
@@ -225,10 +233,10 @@ input[type="password"]::placeholder {
 
 @utility skeleton {
   background: linear-gradient(
-    90deg,
-    var(--color-border-subtle) 0%,
-    rgba(0, 0, 0, 0.03) 50%,
-    var(--color-border-subtle) 100%
+          90deg,
+          var(--color-border-subtle) 0%,
+          rgba(0, 0, 0, 0.03) 50%,
+          var(--color-border-subtle) 100%
   );
   background-size: 200% 100%;
   animation: skeleton-pulse 1.8s ease-in-out infinite;

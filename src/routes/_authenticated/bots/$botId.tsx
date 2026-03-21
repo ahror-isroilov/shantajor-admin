@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -24,9 +24,8 @@ import {
 import {
     useBotDetail, useUpdateBot, useDeleteBot, useVerifyBot,
     useBotStyles, useUpdateBotConfig, useBotKnowledgeSummary,
-    useBotKnowledge, useUpsertKnowledge, useDeleteKnowledge,
+    useInfiniteKnowledge, useUpsertKnowledge, useDeleteKnowledge,
 } from "@/hooks";
-import { Pagination } from "@/components/ui/pagination";
 import { UpdateBotSchema, BotConfigSchema, UpsertKnowledgeSchema } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 import { useHaptics } from "@/hooks/use-haptics";
@@ -70,9 +69,9 @@ function PersonaTab({
     return (
         <div className="space-y-4 animate-in">
             <Card>
-                <div className="flex items-center justify-between mb-4">
-                    <CardTitle>Persona</CardTitle>
-                    {!editing && (
+                {!editing && (
+                    <div className="flex items-center justify-between mb-4">
+                        <CardTitle>Persona</CardTitle>
                         <Button
                             variant="ghost"
                             size="sm"
@@ -81,11 +80,22 @@ function PersonaTab({
                             <Pencil className="w-3.5 h-3.5" />
                             Change
                         </Button>
-                    )}
-                </div>
+                    </div>
+                )}
 
                 {editing ? (
                     <form onSubmit={handleSubmit(handleSave)} className="space-y-4">
+                        <div className="flex items-center justify-between mb-4 -mt-1">
+                            <CardTitle>Choose Persona</CardTitle>
+                            <div className="flex gap-2">
+                                <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(false)}>
+                                    Cancel
+                                </Button>
+                                <Button type="submit" size="sm" loading={updateBot.isPending}>
+                                    Save
+                                </Button>
+                            </div>
+                        </div>
                         <Controller
                             name="personaTemplate"
                             control={control}
@@ -98,14 +108,6 @@ function PersonaTab({
                                 />
                             )}
                         />
-                        <div className="flex justify-end gap-2">
-                            <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(false)}>
-                                Cancel
-                            </Button>
-                            <Button type="submit" size="sm" loading={updateBot.isPending}>
-                                Save
-                            </Button>
-                        </div>
                     </form>
                 ) : (
                     <PersonaDisplay persona={bot.personaTemplate} />
@@ -259,74 +261,90 @@ const CATEGORY_COLORS: Record<KnowledgeCategory, string> = {
 
 const CATEGORY_ORDER: KnowledgeCategory[] = ["PRODUCT", "FAQ", "POLICY", "HOURS", "CONTACT"];
 
-function KnowledgeForm({
-                           botId,
-                           onDone,
-                           initial,
-                       }: {
+function KnowledgeFormDialog({
+                                 botId,
+                                 open,
+                                 onClose,
+                                 initial,
+                                 defaultCategory,
+                             }: {
     botId: number;
-    onDone: () => void;
+    open: boolean;
+    onClose: () => void;
     initial?: KnowledgeItem;
+    defaultCategory?: KnowledgeCategory;
 }) {
     const upsert = useUpsertKnowledge(botId);
-    const { register, handleSubmit, formState: { errors } } = useForm<UpsertKnowledge>({
+    const { register, handleSubmit, reset, formState: { errors } } = useForm<UpsertKnowledge>({
         resolver: zodResolver(UpsertKnowledgeSchema),
         defaultValues: initial
             ? { category: initial.category, itemKey: initial.itemKey, itemValue: initial.itemValue }
-            : { category: "PRODUCT" },
+            : { category: defaultCategory ?? "PRODUCT", itemKey: "", itemValue: "" },
     });
 
+    // Reset form when dialog opens
+    useEffect(() => {
+        if (open) {
+            reset(initial
+                ? { category: initial.category, itemKey: initial.itemKey, itemValue: initial.itemValue }
+                : { category: defaultCategory ?? "PRODUCT", itemKey: "", itemValue: "" });
+        }
+    }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+
     const onSubmit = (data: UpsertKnowledge) => {
-        upsert.mutate(data, { onSuccess: onDone });
+        upsert.mutate(data, { onSuccess: onClose });
     };
 
+    const isEditing = !!initial?.id;
+
     return (
-        <div className="rounded-2xl border-2 border-primary-100 bg-primary-50/30 p-4 space-y-3">
-            <div className="grid grid-cols-2 gap-2">
-                {/* Category select */}
-                <div className="space-y-1.5">
-                    <label className="block text-sm font-medium text-text-primary">Category</label>
-                    <div className="relative">
-                        <select
-                            className="w-full appearance-none rounded-xl border border-border-subtle bg-white/50 px-4 pr-10 py-2.5 text-sm focus-ring focus:border-primary-300"
-                            {...register("category")}
-                        >
-                            {CATEGORY_ORDER.map((c) => (
-                                <option key={c} value={c}>{CATEGORY_LABELS[c]}</option>
-                            ))}
-                        </select>
-                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-tertiary pointer-events-none" />
+        <Dialog open={open} onClose={onClose}>
+            <DialogHeader onClose={onClose}>
+                <DialogTitle>{isEditing ? "Edit item" : "Add knowledge item"}</DialogTitle>
+            </DialogHeader>
+            <DialogBody className="space-y-3">
+                <div className="grid grid-cols-2 gap-2">
+                    <div className="space-y-1.5">
+                        <label className="block text-sm font-medium text-text-primary">Category</label>
+                        <div className="relative">
+                            <select
+                                className="w-full appearance-none rounded-xl border border-border-subtle bg-white/50 px-4 pr-10 py-2.5 text-sm focus-ring focus:border-primary-300"
+                                {...register("category")}
+                            >
+                                {CATEGORY_ORDER.map((c) => (
+                                    <option key={c} value={c}>{CATEGORY_LABELS[c]}</option>
+                                ))}
+                            </select>
+                            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-tertiary pointer-events-none" />
+                        </div>
                     </div>
+                    <Input
+                        label="Key"
+                        placeholder="Espresso"
+                        error={errors.itemKey?.message}
+                        {...register("itemKey")}
+                    />
                 </div>
-                <Input
-                    label="Key"
-                    placeholder="Espresso"
-                    error={errors.itemKey?.message}
-                    {...register("itemKey")}
+                <Textarea
+                    label="Value"
+                    placeholder="12,000 UZS — double shot, served hot or iced"
+                    error={errors.itemValue?.message}
+                    className="min-h-[80px]"
+                    {...register("itemValue")}
                 />
-            </div>
-            <Textarea
-                label="Value"
-                placeholder="12,000 UZS — double shot, served hot or iced"
-                error={errors.itemValue?.message}
-                className="min-h-[64px]"
-                {...register("itemValue")}
-            />
-            <div className="flex justify-end gap-2 pt-1">
-                <Button type="button" variant="ghost" size="sm" onClick={onDone}>
-                    Cancel
-                </Button>
+            </DialogBody>
+            <DialogFooter>
+                <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
                 <Button
                     type="button"
-                    size="sm"
                     loading={upsert.isPending}
                     onClick={handleSubmit(onSubmit)}
                 >
                     <Save className="w-3.5 h-3.5" />
-                    Save
+                    {isEditing ? "Save changes" : "Add item"}
                 </Button>
-            </div>
-        </div>
+            </DialogFooter>
+        </Dialog>
     );
 }
 
@@ -336,30 +354,53 @@ function KnowledgeTab({
     bot: NonNullable<ReturnType<typeof useBotDetail>["data"]>;
 }) {
     const [selectedCat, setSelectedCat] = useState<KnowledgeCategory>("PRODUCT");
-    const [page, setPage] = useState(0);
-    const [adding, setAdding] = useState(false);
-    const [editingId, setEditingId] = useState<number | null>(null);
+    const [dialogOpen, setDialogOpen] = useState(false);
+    const [editingItem, setEditingItem] = useState<KnowledgeItem | null>(null);
+    const scrollRef = useRef<HTMLDivElement>(null);
 
     const { data: summary, isLoading: summaryLoading } = useBotKnowledgeSummary(bot.id);
-    const { data: paged, isLoading: pageLoading } = useBotKnowledge(bot.id, selectedCat, page);
+    const {
+        data,
+        isLoading,
+        isFetchingNextPage,
+        hasNextPage,
+        fetchNextPage,
+    } = useInfiniteKnowledge(bot.id, selectedCat);
     const deleteItem = useDeleteKnowledge(bot.id);
 
-    const items = paged?.content ?? [];
-    const totalPages = paged?.totalPages ?? 0;
-    const totalElements = paged?.totalElements ?? 0;
+    const items = data?.pages.flatMap((p) => p.content) ?? [];
+    const totalElements = data?.pages[0]?.totalElements ?? 0;
 
-    // Count map from summary for chip badges
     const countMap = (summary?.categories ?? []).reduce<Record<string, number>>(
         (acc, c) => { acc[c.category] = c.count; return acc; },
         {},
     );
 
+    // Infinite scroll: fetch next page when near bottom of the scrollable list
+    const handleScroll = useCallback(() => {
+        const el = scrollRef.current;
+        if (!el) return;
+        if (el.scrollHeight - el.scrollTop - el.clientHeight < 80 && hasNextPage && !isFetchingNextPage) {
+            fetchNextPage();
+        }
+    }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+    useEffect(() => {
+        const el = scrollRef.current;
+        if (!el) return;
+        el.addEventListener("scroll", handleScroll, { passive: true });
+        return () => el.removeEventListener("scroll", handleScroll);
+    }, [handleScroll]);
+
     const handleCatChange = (cat: KnowledgeCategory) => {
         setSelectedCat(cat);
-        setPage(0);
-        setAdding(false);
-        setEditingId(null);
+        // Scroll back to top when switching categories
+        if (scrollRef.current) scrollRef.current.scrollTop = 0;
     };
+
+    const openAdd = () => { setEditingItem(null); setDialogOpen(true); };
+    const openEdit = (item: KnowledgeItem) => { setEditingItem(item); setDialogOpen(true); };
+    const closeDialog = () => { setDialogOpen(false); setEditingItem(null); };
 
     return (
         <div className="space-y-4 animate-in">
@@ -372,12 +413,10 @@ function KnowledgeTab({
                             {summaryLoading ? "Loading…" : `${summary?.totalItems ?? 0} total items`}
                         </p>
                     </div>
-                    {!adding && (
-                        <Button size="sm" variant="secondary" onClick={() => setAdding(true)}>
-                            <Plus className="w-3.5 h-3.5" />
-                            Add item
-                        </Button>
-                    )}
+                    <Button size="sm" variant="secondary" onClick={openAdd}>
+                        <Plus className="w-3.5 h-3.5" />
+                        Add item
+                    </Button>
                 </div>
 
                 {/* Category chips */}
@@ -409,89 +448,91 @@ function KnowledgeTab({
                     })}
                 </div>
 
-                {/* Add form */}
-                {adding && (
-                    <div className="mb-5">
-                        <KnowledgeForm
-                            botId={bot.id}
-                            onDone={() => { setAdding(false); setPage(0); }}
-                            initial={{ id: 0, category: selectedCat, itemKey: "", itemValue: "" }}
-                        />
-                    </div>
-                )}
-
                 {/* List */}
-                {pageLoading ? (
+                {isLoading ? (
                     <div className="space-y-2">
                         {[1, 2, 3].map((i) => (
                             <div key={i} className="h-14 rounded-2xl bg-black/[0.03] animate-pulse" />
                         ))}
                     </div>
-                ) : items.length === 0 && !adding ? (
+                ) : items.length === 0 ? (
                     <div className="py-10 text-center">
                         <BookOpen className="w-8 h-8 text-text-tertiary mx-auto mb-2" />
                         <p className="text-sm text-text-tertiary">No {CATEGORY_LABELS[selectedCat].toLowerCase()} items yet</p>
-                        <button
-                            onClick={() => setAdding(true)}
-                            className="mt-3 text-xs text-primary-500 font-semibold hover:underline"
-                        >
+                        <button onClick={openAdd} className="mt-3 text-xs text-primary-500 font-semibold hover:underline">
                             Add first item
                         </button>
                     </div>
                 ) : (
-                    <div className="space-y-2">
-                        {items.map((item) => (
-                            <div key={item.id}>
-                                {editingId === item.id ? (
-                                    <KnowledgeForm
-                                        botId={bot.id}
-                                        initial={item}
-                                        onDone={() => setEditingId(null)}
-                                    />
-                                ) : (
-                                    <div className="group flex items-start gap-3 rounded-2xl px-4 py-3 bg-black/[0.025] hover:bg-black/[0.04] transition-colors">
-                                        <div className="flex-1 min-w-0">
-                                            <div className="text-sm font-semibold text-text-primary truncate">
-                                                {item.itemKey}
-                                            </div>
-                                            <div className="text-xs text-text-secondary mt-0.5 line-clamp-2">
-                                                {item.itemValue}
-                                            </div>
-                                        </div>
-                                        <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 pt-0.5">
-                                            <button
-                                                onClick={() => setEditingId(item.id)}
-                                                className="p-1.5 rounded-xl hover:bg-white text-text-tertiary hover:text-text-secondary transition-all"
-                                            >
-                                                <Pencil className="w-3.5 h-3.5" />
-                                            </button>
-                                            <button
-                                                onClick={() => deleteItem.mutate(item.id)}
-                                                disabled={deleteItem.isPending}
-                                                className="p-1.5 rounded-xl hover:bg-red-50 text-text-tertiary hover:text-red-500 transition-all"
-                                            >
-                                                {deleteItem.isPending
-                                                    ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                                    : <X className="w-3.5 h-3.5" />}
-                                            </button>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        ))}
-                    </div>
-                )}
+                    /* Fade mask wrapper — gradient fades at top and bottom edges */
+                    <div className="relative rounded-2xl overflow-hidden">
+                        {/* Top fade */}
+                        <div className="pointer-events-none absolute top-0 inset-x-0 h-10 z-10"
+                             style={{ background: "linear-gradient(to bottom, var(--color-surface-raised) 20%, transparent)" }} />
+                        {/* Bottom fade */}
+                        <div className="pointer-events-none absolute bottom-0 inset-x-0 h-16 z-10"
+                             style={{ background: "linear-gradient(to top, var(--color-surface-raised) 40%, transparent)" }} />
 
-                {/* Pagination */}
-                {totalPages > 1 && (
-                    <div className="mt-2">
-                        <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
-                        <p className="text-center text-[11px] text-text-tertiary mt-2">
-                            {totalElements} item{totalElements !== 1 ? "s" : ""} in {CATEGORY_LABELS[selectedCat]}
-                        </p>
+                        <div
+                            ref={scrollRef}
+                            className="overflow-y-auto scrollbar-none max-h-[360px] space-y-2"
+                        >
+                            {items.map((item) => (
+                                <div
+                                    key={item.id}
+                                    className="flex items-center gap-3 rounded-2xl px-4 py-3 bg-black/[0.025] hover:bg-black/[0.04] transition-colors"
+                                >
+                                    <div className="flex-1 min-w-0">
+                                        <div className="text-sm font-semibold text-text-primary truncate">{item.itemKey}</div>
+                                        <div className="text-xs text-text-secondary mt-0.5 line-clamp-2">{item.itemValue}</div>
+                                    </div>
+                                    {/* Mobile-friendly pill action buttons */}
+                                    <div className="flex gap-1.5 shrink-0">
+                                        <button
+                                            onClick={() => openEdit(item)}
+                                            className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-black/[0.04] hover:bg-primary-50 text-text-tertiary hover:text-primary-600 text-[11px] font-semibold transition-all active:scale-95"
+                                        >
+                                            <Pencil className="w-3 h-3" />
+                                            <span className="hidden sm:inline">Edit</span>
+                                        </button>
+                                        <button
+                                            onClick={() => deleteItem.mutate(item.id)}
+                                            disabled={deleteItem.isPending}
+                                            className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-black/[0.04] hover:bg-red-50 text-text-tertiary hover:text-red-500 text-[11px] font-semibold transition-all active:scale-95 disabled:opacity-40"
+                                        >
+                                            {deleteItem.isPending
+                                                ? <Loader2 className="w-3 h-3 animate-spin" />
+                                                : <X className="w-3 h-3" />}
+                                            <span className="hidden sm:inline">Delete</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+
+                            {isFetchingNextPage && (
+                                <div className="flex items-center justify-center py-4">
+                                    <Loader2 className="w-5 h-5 text-primary-400 animate-spin" />
+                                </div>
+                            )}
+
+                            {!hasNextPage && items.length > 0 && (
+                                <p className="text-center text-[11px] text-text-tertiary py-3">
+                                    {items.length} of {totalElements} item{totalElements !== 1 ? "s" : ""}
+                                </p>
+                            )}
+                        </div>
                     </div>
                 )}
             </Card>
+
+            {/* Add / Edit dialog */}
+            <KnowledgeFormDialog
+                botId={bot.id}
+                open={dialogOpen}
+                onClose={closeDialog}
+                initial={editingItem ?? undefined}
+                defaultCategory={selectedCat}
+            />
         </div>
     );
 }

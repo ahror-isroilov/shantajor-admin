@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api, handleApiError, normalizePage } from "@/lib/api-client";
 import { queryKeys } from "@/lib/query-keys";
@@ -257,19 +257,15 @@ export function useBotKnowledgeSummary(botId: number) {
   });
 }
 
-export function useBotKnowledge(
-    botId: number,
-    category: string,
-    page: number,
-) {
-  return useQuery({
-    queryKey: queryKeys.bots.knowledgePage(botId, category, page),
-    queryFn: async (): Promise<PageDto<KnowledgeItem>> => {
+export function useInfiniteKnowledge(botId: number, category: string) {
+  return useInfiniteQuery({
+    queryKey: queryKeys.bots.knowledgePage(botId, category, 0),
+    queryFn: async ({ pageParam = 0 }): Promise<PageDto<KnowledgeItem>> => {
       try {
         const searchParams = new URLSearchParams({
           category,
-          page: String(page),
-          size: "10",
+          page: String(pageParam),
+          size: "15",
         });
         const raw = await api
             .get(`admin/bots/${botId}/knowledge`, { searchParams })
@@ -279,6 +275,9 @@ export function useBotKnowledge(
         return handleApiError(error);
       }
     },
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) =>
+        lastPage.page + 1 < lastPage.totalPages ? lastPage.page + 1 : undefined,
     enabled: !!botId && !!category,
   });
 }
