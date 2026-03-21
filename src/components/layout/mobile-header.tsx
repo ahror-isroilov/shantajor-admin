@@ -15,7 +15,11 @@ export function MobileHeader() {
         <header
             className="lg:hidden sticky top-0 z-30 bg-surface/80 backdrop-blur-lg border-b border-border-subtle transform-gpu"
             style={{
-              paddingTop: "max(env(safe-area-inset-top, 0px), var(--tg-safe-top, 0px))",
+              // Cover all bases:
+              // 1. --tg-safe-top: set by our JS from safeAreaInset + contentSafeAreaInset events
+              // 2. --tg-content-safe-area-inset-top: injected by twa-dev SDK automatically
+              // 3. env(safe-area-inset-top): standard iOS notch (may be 0 in Telegram)
+              paddingTop: "max(var(--tg-safe-top, 0px), var(--tg-content-safe-area-inset-top, 0px), env(safe-area-inset-top, 0px))",
             }}
         >
           <div className="flex items-center justify-between px-4 h-14 max-w-[640px] mx-auto">
