@@ -165,6 +165,58 @@ export const UpdateMediaSchema = z.object({
 
 // ── White-label Bots ─────────────────────────────────────────────────────────
 
+export const CommunicationStyle = z.enum([
+  "FRIENDLY",
+  "PROFESSIONAL",
+  "CONCISE",
+  "ENTHUSIASTIC",
+  "WARM",
+]);
+
+export const KnowledgeCategory = z.enum([
+  "PRODUCT",
+  "FAQ",
+  "POLICY",
+  "HOURS",
+  "CONTACT",
+]);
+
+export const CommunicationStyleOptionSchema = z.object({
+  value: CommunicationStyle,
+  displayName: z.string(),
+});
+
+export const KnowledgeItemSchema = z.object({
+  id: z.number(),
+  category: KnowledgeCategory,
+  itemKey: z.string(),
+  itemValue: z.string(),
+});
+
+export const KnowledgeCategorySummarySchema = z.object({
+  category: KnowledgeCategory,
+  count: z.number(),
+});
+
+export const KnowledgeSummarySchema = z.object({
+  categories: z.array(KnowledgeCategorySummarySchema),
+  totalItems: z.number(),
+});
+
+export const UpsertKnowledgeSchema = z.object({
+  category: KnowledgeCategory,
+  itemKey: z.string().min(1, "Key is required"),
+  itemValue: z.string().min(1, "Value is required"),
+});
+
+export const BotConfigSchema = z.object({
+  communicationStyle: CommunicationStyle.nullable().optional(),
+  businessName: z.string().optional(),
+  businessDescription: z.string().optional(),
+  escalationContact: z.string().optional(),
+  customInstructions: z.string().optional(),
+});
+
 export const RegisteredBotSchema = z.object({
   id: z.number(),
   botUsername: z.string(),
@@ -192,6 +244,12 @@ export const RegisteredBotDetailSchema = z.object({
   fixStepsB: z.array(z.string()),
   lastVerifiedAt: z.string().nullable(),
   registeredAt: z.string(),
+  // New config fields
+  communicationStyle: CommunicationStyle.nullable().optional(),
+  businessName: z.string().nullable().optional(),
+  businessDescription: z.string().nullable().optional(),
+  escalationContact: z.string().nullable().optional(),
+  customInstructions: z.string().nullable().optional(),
 });
 
 export const RegisterBotSchema = z.object({

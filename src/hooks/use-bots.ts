@@ -9,25 +9,33 @@ import type {
   UpdateBot,
   SetupInstructions,
   VerifyBotResponse,
+  CommunicationStyleOption,
+  BotConfig,
+  KnowledgeItem,
+  KnowledgeSummary,
+  UpsertKnowledge,
   PageDto,
 } from "@/lib/types";
 
 export interface BotListParams {
   page?: number;
   size?: number;
+  includeInactive?: boolean;
 }
 
 export function useBots(params: BotListParams = {}) {
   const page = params.page ?? 0;
   const size = params.size ?? 10;
+  const includeInactive = params.includeInactive ?? false;
 
   return useQuery({
-    queryKey: queryKeys.bots.list({ page, size }),
+    queryKey: queryKeys.bots.list({ page, size, includeInactive }),
     queryFn: async (): Promise<PageDto<RegisteredBot>> => {
       try {
         const searchParams = new URLSearchParams();
         searchParams.set("page", String(page));
         searchParams.set("size", String(size));
+        if (includeInactive) searchParams.set("includeInactive", "true");
         const raw = await api
             .get("admin/bots", { searchParams })
             .json<unknown>();
@@ -111,27 +119,47 @@ export function useDeleteBot() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
-      toast.success("Bot deleted");
+      toast.success("Bot deactivated");
     },
     onError: (err: Error) => toast.error(err.message),
   });
 }
 
-export function useToggleBotStatus(botId: number) {
+export function useReactivateBot() {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: async () => {
+    mutationFn: async (botId: number) => {
       try {
-        await api.put(`admin/bots/${botId}/status`);
+        return await api
+            .post(`admin/bots/${botId}/reactivate`)
+            .json<RegisteredBot>();
       } catch (error) {
         return handleApiError(error);
       }
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: queryKeys.bots.detail(botId) });
       qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
-      toast.success("Bot status updated");
+      toast.success("Bot reactivated");
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+}
+
+export function usePermanentDeleteBot() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (botId: number) => {
+      try {
+        await api.delete(`admin/bots/${botId}/permanent`);
+      } catch (error) {
+        return handleApiError(error);
+      }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
+      toast.success("Bot permanently deleted");
     },
     onError: (err: Error) => toast.error(err.message),
   });
@@ -169,6 +197,125 @@ export function useVerifyBot(botId: number) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: queryKeys.bots.detail(botId) });
       qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+}
+
+export function useBotStyles(personaTemplate: string) {
+  return useQuery({
+    queryKey: queryKeys.bots.styles(personaTemplate),
+    queryFn: async (): Promise<CommunicationStyleOption[]> => {
+      try {
+        if (personaTemplate === "SHANTAJOR" || personaTemplate === "CUSTOM") {
+          return [];
+        }
+        return await api
+            .get("admin/bots/styles", { searchParams: { personaTemplate } })
+            .json<CommunicationStyleOption[]>();
+      } catch (error) {
+        return handleApiError(error);
+      }
+    },
+    enabled: !!personaTemplate,
+  });
+}
+
+export function useUpdateBotConfig(botId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: BotConfig) => {
+      try {
+        return await api
+            .put(`admin/bots/${botId}/config`, { json: data })
+            .json<RegisteredBotDetail>();
+      } catch (error) {
+        return handleApiError(error);
+      }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.bots.detail(botId) });
+      toast.success("Config saved");
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+}
+
+export function useBotKnowledgeSummary(botId: number) {
+  return useQuery({
+    queryKey: queryKeys.bots.knowledgeSummary(botId),
+    queryFn: async (): Promise<KnowledgeSummary> => {
+      try {
+        return await api
+            .get(`admin/bots/${botId}/knowledge/summary`)
+            .json<KnowledgeSummary>();
+      } catch (error) {
+        return handleApiError(error);
+      }
+    },
+    enabled: !!botId,
+  });
+}
+
+export function useBotKnowledge(
+    botId: number,
+    category: string,
+    page: number,
+) {
+  return useQuery({
+    queryKey: queryKeys.bots.knowledgePage(botId, category, page),
+    queryFn: async (): Promise<PageDto<KnowledgeItem>> => {
+      try {
+        const searchParams = new URLSearchParams({
+          category,
+          page: String(page),
+          size: "10",
+        });
+        const raw = await api
+            .get(`admin/bots/${botId}/knowledge`, { searchParams })
+            .json<unknown>();
+        return normalizePage<KnowledgeItem>(raw);
+      } catch (error) {
+        return handleApiError(error);
+      }
+    },
+    enabled: !!botId && !!category,
+  });
+}
+
+export function useUpsertKnowledge(botId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: UpsertKnowledge) => {
+      try {
+        return await api
+            .put(`admin/bots/${botId}/knowledge`, { json: data })
+            .json<KnowledgeItem>();
+      } catch (error) {
+        return handleApiError(error);
+      }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.bots.knowledge(botId) });
+      qc.invalidateQueries({ queryKey: queryKeys.bots.knowledgeSummary(botId) });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+}
+
+export function useDeleteKnowledge(botId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (itemId: number) => {
+      try {
+        await api.delete(`admin/bots/${botId}/knowledge/${itemId}`);
+      } catch (error) {
+        return handleApiError(error);
+      }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.bots.knowledge(botId) });
+      qc.invalidateQueries({ queryKey: queryKeys.bots.knowledgeSummary(botId) });
     },
     onError: (err: Error) => toast.error(err.message),
   });

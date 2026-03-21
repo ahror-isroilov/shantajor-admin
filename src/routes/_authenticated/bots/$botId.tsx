@@ -2,236 +2,782 @@ import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, Bot, Trash2, PlusCircle } from "lucide-react";
-import { PageHeader } from "@/components/ui/page-header";
-import { Card, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { EmptyState } from "@/components/ui/empty-state";
-import { SkeletonCard, Skeleton } from "@/components/ui/skeleton";
 import {
-  Dialog,
-  DialogHeader,
-  DialogTitle,
-  DialogBody,
-  DialogFooter,
+    ArrowLeft, Bot, Trash2, Settings, BookOpen,
+    Users2, Plus, X, Save, Pencil, Loader2, ChevronDown, RefreshCw,
+    Scroll,
+} from "lucide-react";
+import { Card, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input, Textarea } from "@/components/ui/input";
+import { PageHeader } from "@/components/ui/page-header";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+    Dialog, DialogHeader, DialogTitle, DialogBody, DialogFooter,
 } from "@/components/ui/dialog";
 import {
-  BotGroupCard,
-  AddGroupDialog,
-  OnboardingStatusBadge,
-  PersonaDisplay,
-  PersonaPicker,
+    BotGroupCard, AddGroupDialog, OnboardingStatusBadge,
+    PersonaDisplay, PersonaPicker,
 } from "@/components/bots";
-import { useBotDetail, useUpdateBot, useDeleteBot, useVerifyBot } from "@/hooks";
-import { UpdateBotSchema } from "@/lib/schemas";
-import type { UpdateBot, VerifyBotResponse } from "@/lib/types";
+import {
+    useBotDetail, useUpdateBot, useDeleteBot, useVerifyBot,
+    useBotStyles, useUpdateBotConfig, useBotKnowledgeSummary,
+    useBotKnowledge, useUpsertKnowledge, useDeleteKnowledge,
+} from "@/hooks";
+import { Pagination } from "@/components/ui/pagination";
+import { UpdateBotSchema, BotConfigSchema, UpsertKnowledgeSchema } from "@/lib/schemas";
+import { cn } from "@/lib/utils";
+import { useHaptics } from "@/hooks/use-haptics";
+import type {
+    UpdateBot, BotConfig, UpsertKnowledge, VerifyBotResponse,
+    KnowledgeItem, KnowledgeCategory,
+} from "@/lib/types";
 
 export const Route = createFileRoute("/_authenticated/bots/$botId")({
-  component: BotDetailPage,
+    component: BotDetailPage,
 });
 
-function BotDetailPage() {
-  const { botId: botIdStr } = Route.useParams();
-  const botId = Number(botIdStr);
-  const navigate = useNavigate();
+// ── Tab definition ────────────────────────────────────────────────────────────
 
-  const { data: bot, isLoading } = useBotDetail(botId);
-  const updateBot = useUpdateBot(botId);
-  const deleteBot = useDeleteBot();
-  const verifyBot = useVerifyBot(botId);
+type TabId = "persona" | "config" | "knowledge" | "group";
 
-  const [addGroupOpen, setAddGroupOpen] = useState(false);
-  const [deleteOpen, setDeleteOpen] = useState(false);
-  const [editingPersona, setEditingPersona] = useState(false);
+const TABS: { id: TabId; label: string; icon: React.ElementType }[] = [
+    { id: "persona",   label: "Persona",    icon: Bot },
+    { id: "config",    label: "Config",     icon: Settings },
+    { id: "knowledge", label: "Knowledge",  icon: BookOpen },
+    { id: "group",     label: "Group",      icon: Users2 },
+];
 
-  const {
-    control,
-    handleSubmit: handlePersonaSubmit,
-    reset: resetPersona,
-    formState: { errors },
-  } = useForm<UpdateBot>({ resolver: zodResolver(UpdateBotSchema) });
+// ── Persona tab ───────────────────────────────────────────────────────────────
 
-  const handleSavePersona = (data: UpdateBot) => {
-    updateBot.mutate(data, { onSuccess: () => setEditingPersona(false) });
-  };
+function PersonaTab({
+                        bot,
+                    }: {
+    bot: NonNullable<ReturnType<typeof useBotDetail>["data"]>;
+}) {
+    const updateBot = useUpdateBot(bot.id);
+    const [editing, setEditing] = useState(false);
 
-  const handleDeleteBot = () => {
-    deleteBot.mutate(botId, {
-      onSuccess: () => {
-        setDeleteOpen(false);
-        navigate({ to: "/bots" });
-      },
-    });
-  };
+    const { control, handleSubmit, reset, formState: { errors } } =
+        useForm<UpdateBot>({ resolver: zodResolver(UpdateBotSchema) });
 
-  const handleVerify = async (): Promise<VerifyBotResponse> => {
-    return verifyBot.mutateAsync();
-  };
+    const handleSave = (data: UpdateBot) => {
+        updateBot.mutate(data, { onSuccess: () => setEditing(false) });
+    };
 
-  if (isLoading) {
     return (
         <div className="space-y-4 animate-in">
-          <Skeleton className="h-8 w-48" />
-          <SkeletonCard />
-          <SkeletonCard />
-        </div>
-    );
-  }
-
-  if (!bot) {
-    return (
-        <EmptyState
-            icon={<Bot className="w-6 h-6" />}
-            title="Bot not found"
-            description="This bot doesn't exist or you don't have access"
-            action={{ label: "Back to bots", onClick: () => navigate({ to: "/bots" }) }}
-        />
-    );
-  }
-
-  const needsAttention =
-      bot.onboardingStatus === "warning" || bot.onboardingStatus === "blocked";
-
-  return (
-      <div className="animate-in">
-        <div className="mb-4">
-          <Link to="/bots">
-            <Button variant="ghost" size="sm">
-              <ArrowLeft className="w-4 h-4" />
-              Back to bots
-            </Button>
-          </Link>
-        </div>
-
-        <PageHeader
-            title={`@${bot.botUsername}`}
-            description={bot.botName}
-            action={
-              <Button variant="danger" size="sm" onClick={() => setDeleteOpen(true)}>
-                <Trash2 className="w-4 h-4" />
-                Deactivate
-              </Button>
-            }
-        />
-
-        <div className="flex items-center gap-2 mb-6 flex-wrap">
-          <Badge variant={bot.active ? "success" : "neutral"} dot>
-            {bot.active ? "Active" : "Inactive"}
-          </Badge>
-          {bot.groupId != null && (
-              <OnboardingStatusBadge status={bot.onboardingStatus} />
-          )}
-        </div>
-
-        {bot.groupId != null && needsAttention && (
-            <div className="flex items-center gap-3 p-4 rounded-2xl bg-warning-light border border-yellow-200 mb-6 animate-in stagger-1">
-              <div>
-                <div className="text-sm font-medium text-yellow-800">Group needs attention</div>
-                <div className="text-xs text-yellow-700 mt-0.5">
-                  Click "Re-check" below to diagnose and fix the issue
-                </div>
-              </div>
-            </div>
-        )}
-
-        {/* Persona section */}
-        <Card className="mb-6 animate-in stagger-2">
-          <div className="flex items-center justify-between mb-4">
-            <CardTitle>Persona</CardTitle>
-            {!editingPersona && (
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      resetPersona({ personaTemplate: bot.personaTemplate });
-                      setEditingPersona(true);
-                    }}
-                >
-                  Change
-                </Button>
-            )}
-          </div>
-
-          {editingPersona ? (
-              <form onSubmit={handlePersonaSubmit(handleSavePersona)} className="space-y-4">
-                <Controller
-                    name="personaTemplate"
-                    control={control}
-                    defaultValue={bot.personaTemplate}
-                    render={({ field }) => (
-                        <PersonaPicker
-                            value={field.value}
-                            onChange={field.onChange}
-                            error={errors.personaTemplate?.message}
-                        />
+            <Card>
+                <div className="flex items-center justify-between mb-4">
+                    <CardTitle>Persona</CardTitle>
+                    {!editing && (
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => { reset({ personaTemplate: bot.personaTemplate }); setEditing(true); }}
+                        >
+                            <Pencil className="w-3.5 h-3.5" />
+                            Change
+                        </Button>
                     )}
-                />
-                <div className="flex justify-end gap-2">
-                  <Button type="button" variant="ghost" size="sm" onClick={() => setEditingPersona(false)}>
-                    Cancel
-                  </Button>
-                  <Button type="submit" size="sm" loading={updateBot.isPending}>
-                    Save
-                  </Button>
                 </div>
-              </form>
-          ) : (
-              <PersonaDisplay persona={bot.personaTemplate} />
-          )}
-        </Card>
 
-        {/* Group section */}
-        <div className="animate-in stagger-3">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-semibold text-text-primary">Assigned Group</h2>
-            {bot.groupId == null && (
-                <Button size="sm" onClick={() => setAddGroupOpen(true)}>
-                  <PlusCircle className="w-4 h-4" />
-                  Add to Group
-                </Button>
-            )}
-          </div>
-
-          {bot.groupId == null ? (
-              <Card>
-                <EmptyState
-                    icon={<Bot className="w-6 h-6" />}
-                    title="No group assigned"
-                    description="Add the bot to a Telegram group to get started"
-                    action={{ label: "Add to Group", onClick: () => setAddGroupOpen(true) }}
-                />
-              </Card>
-          ) : (
-              <BotGroupCard bot={bot} onVerify={handleVerify} verifying={verifyBot.isPending} />
-          )}
+                {editing ? (
+                    <form onSubmit={handleSubmit(handleSave)} className="space-y-4">
+                        <Controller
+                            name="personaTemplate"
+                            control={control}
+                            defaultValue={bot.personaTemplate}
+                            render={({ field }) => (
+                                <PersonaPicker
+                                    value={field.value}
+                                    onChange={field.onChange}
+                                    error={errors.personaTemplate?.message}
+                                />
+                            )}
+                        />
+                        <div className="flex justify-end gap-2">
+                            <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(false)}>
+                                Cancel
+                            </Button>
+                            <Button type="submit" size="sm" loading={updateBot.isPending}>
+                                Save
+                            </Button>
+                        </div>
+                    </form>
+                ) : (
+                    <PersonaDisplay persona={bot.personaTemplate} />
+                )}
+            </Card>
         </div>
+    );
+}
 
-        <AddGroupDialog
-            open={addGroupOpen}
-            onClose={() => setAddGroupOpen(false)}
-            botId={botId}
-            botUsername={bot.botUsername}
-        />
+// ── Config tab ────────────────────────────────────────────────────────────────
 
-        <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)}>
-          <DialogHeader onClose={() => setDeleteOpen(false)}>
-            <DialogTitle>Deactivate Bot</DialogTitle>
-          </DialogHeader>
-          <DialogBody>
-            <p className="text-sm text-text-secondary">
-              Are you sure you want to deactivate{" "}
-              <span className="font-semibold text-text-primary">@{bot.botUsername}</span>? The bot
-              will stop processing messages in its assigned group.
-            </p>
-          </DialogBody>
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setDeleteOpen(false)}>Cancel</Button>
-            <Button variant="danger" onClick={handleDeleteBot} loading={deleteBot.isPending}>
-              Deactivate
-            </Button>
-          </DialogFooter>
-        </Dialog>
-      </div>
-  );
+function ConfigTab({
+                       bot,
+                   }: {
+    bot: NonNullable<ReturnType<typeof useBotDetail>["data"]>;
+}) {
+    const updateConfig = useUpdateBotConfig(bot.id);
+    const { data: styles = [] } = useBotStyles(bot.personaTemplate);
+
+    const isBusinessPersona =
+        bot.personaTemplate === "BUSINESS_ASSISTANT" ||
+        bot.personaTemplate === "COMMUNITY_MANAGER";
+
+    const { register, handleSubmit, watch, formState: { isDirty } } =
+        useForm<BotConfig>({
+            resolver: zodResolver(BotConfigSchema),
+            defaultValues: {
+                communicationStyle: bot.communicationStyle ?? null,
+                businessName: bot.businessName ?? "",
+                businessDescription: bot.businessDescription ?? "",
+                escalationContact: bot.escalationContact ?? "",
+                customInstructions: bot.customInstructions ?? "",
+            },
+        });
+
+    return (
+        <form onSubmit={handleSubmit((d) => updateConfig.mutate(d))} className="space-y-4 animate-in">
+
+            {/* Communication style */}
+            {styles.length > 0 && (
+                <Card>
+                    <CardTitle className="mb-4">Communication Style</CardTitle>
+                    <div className="grid grid-cols-2 gap-2">
+                        {styles.map((s) => {
+                            const current = watch("communicationStyle");
+                            const isActive = current === s.value;
+                            return (
+                                <label
+                                    key={s.value}
+                                    className={cn(
+                                        "flex items-center gap-2.5 rounded-2xl border-2 px-4 py-3 cursor-pointer transition-all duration-200 select-none",
+                                        isActive
+                                            ? "border-primary-300 bg-primary-50"
+                                            : "border-transparent bg-black/[0.03] hover:bg-black/[0.05]",
+                                    )}
+                                >
+                                    <input
+                                        type="radio"
+                                        className="sr-only"
+                                        value={s.value}
+                                        {...register("communicationStyle")}
+                                    />
+                                    <span className={cn(
+                                        "w-3.5 h-3.5 rounded-full border-2 shrink-0 transition-all duration-200",
+                                        isActive
+                                            ? "bg-primary-500 border-primary-500"
+                                            : "border-black/20 bg-white",
+                                    )} />
+                                    <span className={cn(
+                                        "text-sm font-medium transition-colors",
+                                        isActive ? "text-primary-700" : "text-text-secondary",
+                                    )}>
+                    {s.displayName}
+                  </span>
+                                </label>
+                            );
+                        })}
+                    </div>
+                </Card>
+            )}
+
+            {/* Business details */}
+            {isBusinessPersona && (
+                <Card>
+                    <CardTitle className="mb-4">Business Details</CardTitle>
+                    <div className="space-y-3">
+                        <Input
+                            label="Business Name"
+                            placeholder="e.g. Alomir Cafe"
+                            {...register("businessName")}
+                        />
+                        <Textarea
+                            label="Description"
+                            placeholder="Coffee shop in Tashkent, Chilonzor district"
+                            {...register("businessDescription")}
+                        />
+                        <Input
+                            label="Escalation Contact"
+                            placeholder="@manager_username"
+                            hint="Who to tag when the bot can't handle a request"
+                            {...register("escalationContact")}
+                        />
+                    </div>
+                </Card>
+            )}
+
+            {/* Custom instructions */}
+            <Card>
+                <CardTitle className="mb-1">Custom Instructions</CardTitle>
+                <p className="text-xs text-text-tertiary mb-4">
+                    Optional extra instructions appended to the system prompt
+                </p>
+                <Textarea
+                    placeholder="Always mention our loyalty card program when relevant…"
+                    className="min-h-[96px]"
+                    {...register("customInstructions")}
+                />
+            </Card>
+
+            <div className="flex justify-end">
+                <Button
+                    type="submit"
+                    loading={updateConfig.isPending}
+                    disabled={!isDirty}
+                >
+                    <Save className="w-4 h-4" />
+                    Save changes
+                </Button>
+            </div>
+        </form>
+    );
+}
+
+// ── Knowledge tab ─────────────────────────────────────────────────────────────
+
+const CATEGORY_LABELS: Record<KnowledgeCategory, string> = {
+    PRODUCT: "Product",
+    FAQ: "FAQ",
+    POLICY: "Policy",
+    HOURS: "Hours",
+    CONTACT: "Contact",
+};
+
+const CATEGORY_COLORS: Record<KnowledgeCategory, string> = {
+    PRODUCT: "bg-blue-50 text-blue-700",
+    FAQ:     "bg-violet-50 text-violet-700",
+    POLICY:  "bg-amber-50 text-amber-700",
+    HOURS:   "bg-emerald-50 text-emerald-700",
+    CONTACT: "bg-rose-50 text-rose-700",
+};
+
+const CATEGORY_ORDER: KnowledgeCategory[] = ["PRODUCT", "FAQ", "POLICY", "HOURS", "CONTACT"];
+
+function KnowledgeForm({
+                           botId,
+                           onDone,
+                           initial,
+                       }: {
+    botId: number;
+    onDone: () => void;
+    initial?: KnowledgeItem;
+}) {
+    const upsert = useUpsertKnowledge(botId);
+    const { register, handleSubmit, formState: { errors } } = useForm<UpsertKnowledge>({
+        resolver: zodResolver(UpsertKnowledgeSchema),
+        defaultValues: initial
+            ? { category: initial.category, itemKey: initial.itemKey, itemValue: initial.itemValue }
+            : { category: "PRODUCT" },
+    });
+
+    const onSubmit = (data: UpsertKnowledge) => {
+        upsert.mutate(data, { onSuccess: onDone });
+    };
+
+    return (
+        <div className="rounded-2xl border-2 border-primary-100 bg-primary-50/30 p-4 space-y-3">
+            <div className="grid grid-cols-2 gap-2">
+                {/* Category select */}
+                <div className="space-y-1.5">
+                    <label className="block text-sm font-medium text-text-primary">Category</label>
+                    <div className="relative">
+                        <select
+                            className="w-full appearance-none rounded-xl border border-border-subtle bg-white/50 px-4 pr-10 py-2.5 text-sm focus-ring focus:border-primary-300"
+                            {...register("category")}
+                        >
+                            {CATEGORY_ORDER.map((c) => (
+                                <option key={c} value={c}>{CATEGORY_LABELS[c]}</option>
+                            ))}
+                        </select>
+                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-tertiary pointer-events-none" />
+                    </div>
+                </div>
+                <Input
+                    label="Key"
+                    placeholder="Espresso"
+                    error={errors.itemKey?.message}
+                    {...register("itemKey")}
+                />
+            </div>
+            <Textarea
+                label="Value"
+                placeholder="12,000 UZS — double shot, served hot or iced"
+                error={errors.itemValue?.message}
+                className="min-h-[64px]"
+                {...register("itemValue")}
+            />
+            <div className="flex justify-end gap-2 pt-1">
+                <Button type="button" variant="ghost" size="sm" onClick={onDone}>
+                    Cancel
+                </Button>
+                <Button
+                    type="button"
+                    size="sm"
+                    loading={upsert.isPending}
+                    onClick={handleSubmit(onSubmit)}
+                >
+                    <Save className="w-3.5 h-3.5" />
+                    Save
+                </Button>
+            </div>
+        </div>
+    );
+}
+
+function KnowledgeTab({
+                          bot,
+                      }: {
+    bot: NonNullable<ReturnType<typeof useBotDetail>["data"]>;
+}) {
+    const [selectedCat, setSelectedCat] = useState<KnowledgeCategory>("PRODUCT");
+    const [page, setPage] = useState(0);
+    const [adding, setAdding] = useState(false);
+    const [editingId, setEditingId] = useState<number | null>(null);
+
+    const { data: summary, isLoading: summaryLoading } = useBotKnowledgeSummary(bot.id);
+    const { data: paged, isLoading: pageLoading } = useBotKnowledge(bot.id, selectedCat, page);
+    const deleteItem = useDeleteKnowledge(bot.id);
+
+    const items = paged?.content ?? [];
+    const totalPages = paged?.totalPages ?? 0;
+    const totalElements = paged?.totalElements ?? 0;
+
+    // Count map from summary for chip badges
+    const countMap = (summary?.categories ?? []).reduce<Record<string, number>>(
+        (acc, c) => { acc[c.category] = c.count; return acc; },
+        {},
+    );
+
+    const handleCatChange = (cat: KnowledgeCategory) => {
+        setSelectedCat(cat);
+        setPage(0);
+        setAdding(false);
+        setEditingId(null);
+    };
+
+    return (
+        <div className="space-y-4 animate-in">
+            <Card>
+                {/* Header */}
+                <div className="flex items-center justify-between mb-4">
+                    <div>
+                        <CardTitle>Knowledge Base</CardTitle>
+                        <p className="text-xs text-text-tertiary mt-0.5">
+                            {summaryLoading ? "Loading…" : `${summary?.totalItems ?? 0} total items`}
+                        </p>
+                    </div>
+                    {!adding && (
+                        <Button size="sm" variant="secondary" onClick={() => setAdding(true)}>
+                            <Plus className="w-3.5 h-3.5" />
+                            Add item
+                        </Button>
+                    )}
+                </div>
+
+                {/* Category chips */}
+                <div className="flex gap-1.5 flex-wrap mb-5">
+                    {CATEGORY_ORDER.map((cat) => {
+                        const count = countMap[cat] ?? 0;
+                        const isActive = selectedCat === cat;
+                        return (
+                            <button
+                                key={cat}
+                                type="button"
+                                onClick={() => handleCatChange(cat)}
+                                className={cn(
+                                    "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200",
+                                    isActive
+                                        ? `${CATEGORY_COLORS[cat]} ring-2 ring-offset-1 ring-current/30 shadow-sm`
+                                        : "bg-black/[0.04] text-text-tertiary hover:bg-black/[0.07] hover:text-text-secondary",
+                                )}
+                            >
+                                {CATEGORY_LABELS[cat]}
+                                <span className={cn(
+                                    "min-w-[16px] text-center leading-none px-1 py-0.5 rounded-full text-[10px] font-bold",
+                                    isActive ? "bg-white/40" : "bg-black/[0.06]",
+                                )}>
+                  {summaryLoading ? "·" : count}
+                </span>
+                            </button>
+                        );
+                    })}
+                </div>
+
+                {/* Add form */}
+                {adding && (
+                    <div className="mb-5">
+                        <KnowledgeForm
+                            botId={bot.id}
+                            onDone={() => { setAdding(false); setPage(0); }}
+                            initial={{ id: 0, category: selectedCat, itemKey: "", itemValue: "" }}
+                        />
+                    </div>
+                )}
+
+                {/* List */}
+                {pageLoading ? (
+                    <div className="space-y-2">
+                        {[1, 2, 3].map((i) => (
+                            <div key={i} className="h-14 rounded-2xl bg-black/[0.03] animate-pulse" />
+                        ))}
+                    </div>
+                ) : items.length === 0 && !adding ? (
+                    <div className="py-10 text-center">
+                        <BookOpen className="w-8 h-8 text-text-tertiary mx-auto mb-2" />
+                        <p className="text-sm text-text-tertiary">No {CATEGORY_LABELS[selectedCat].toLowerCase()} items yet</p>
+                        <button
+                            onClick={() => setAdding(true)}
+                            className="mt-3 text-xs text-primary-500 font-semibold hover:underline"
+                        >
+                            Add first item
+                        </button>
+                    </div>
+                ) : (
+                    <div className="space-y-2">
+                        {items.map((item) => (
+                            <div key={item.id}>
+                                {editingId === item.id ? (
+                                    <KnowledgeForm
+                                        botId={bot.id}
+                                        initial={item}
+                                        onDone={() => setEditingId(null)}
+                                    />
+                                ) : (
+                                    <div className="group flex items-start gap-3 rounded-2xl px-4 py-3 bg-black/[0.025] hover:bg-black/[0.04] transition-colors">
+                                        <div className="flex-1 min-w-0">
+                                            <div className="text-sm font-semibold text-text-primary truncate">
+                                                {item.itemKey}
+                                            </div>
+                                            <div className="text-xs text-text-secondary mt-0.5 line-clamp-2">
+                                                {item.itemValue}
+                                            </div>
+                                        </div>
+                                        <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 pt-0.5">
+                                            <button
+                                                onClick={() => setEditingId(item.id)}
+                                                className="p-1.5 rounded-xl hover:bg-white text-text-tertiary hover:text-text-secondary transition-all"
+                                            >
+                                                <Pencil className="w-3.5 h-3.5" />
+                                            </button>
+                                            <button
+                                                onClick={() => deleteItem.mutate(item.id)}
+                                                disabled={deleteItem.isPending}
+                                                className="p-1.5 rounded-xl hover:bg-red-50 text-text-tertiary hover:text-red-500 transition-all"
+                                            >
+                                                {deleteItem.isPending
+                                                    ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                                    : <X className="w-3.5 h-3.5" />}
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                )}
+
+                {/* Pagination */}
+                {totalPages > 1 && (
+                    <div className="mt-2">
+                        <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+                        <p className="text-center text-[11px] text-text-tertiary mt-2">
+                            {totalElements} item{totalElements !== 1 ? "s" : ""} in {CATEGORY_LABELS[selectedCat]}
+                        </p>
+                    </div>
+                )}
+            </Card>
+        </div>
+    );
+}
+
+// ── Group tab ─────────────────────────────────────────────────────────────────
+
+function GroupTab({
+                      bot,
+                  }: {
+    bot: NonNullable<ReturnType<typeof useBotDetail>["data"]>;
+}) {
+    const verifyBot = useVerifyBot(bot.id);
+    const [addGroupOpen, setAddGroupOpen] = useState(false);
+
+    const handleVerify = async (): Promise<VerifyBotResponse> => verifyBot.mutateAsync();
+
+    return (
+        <div className="space-y-4 animate-in">
+            {bot.groupId == null ? (
+                <Card>
+                    <EmptyState
+                        icon={<Users2 className="w-6 h-6" />}
+                        title="No group assigned"
+                        description="Add the bot to a Telegram group to get started"
+                        action={{ label: "Add to Group", onClick: () => setAddGroupOpen(true) }}
+                    />
+                </Card>
+            ) : (
+                <BotGroupCard
+                    bot={bot}
+                    onVerify={handleVerify}
+                    verifying={verifyBot.isPending}
+                />
+            )}
+
+            <AddGroupDialog
+                open={addGroupOpen}
+                onClose={() => setAddGroupOpen(false)}
+                botId={bot.id}
+                botUsername={bot.botUsername}
+            />
+        </div>
+    );
+}
+
+// ── Main page ─────────────────────────────────────────────────────────────────
+
+function BotDetailPage() {
+    const { botId: botIdStr } = Route.useParams();
+    const botId = Number(botIdStr);
+    const navigate = useNavigate();
+
+    const { data: bot, isLoading } = useBotDetail(botId);
+    const deleteBot = useDeleteBot();
+    const { impact } = useHaptics();
+
+    const [tab, setTab] = useState<TabId>("persona");
+    const [deleteOpen, setDeleteOpen] = useState(false);
+
+    if (isLoading) {
+        return (
+            <div className="space-y-4 animate-in">
+                <Skeleton className="h-8 w-48" />
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-64 w-full rounded-2xl" />
+            </div>
+        );
+    }
+
+    if (!bot) {
+        return (
+            <EmptyState
+                icon={<Bot className="w-6 h-6" />}
+                title="Bot not found"
+                description="This bot doesn't exist or you don't have access"
+                action={{ label: "Back to bots", onClick: () => navigate({ to: "/bots" }) }}
+            />
+        );
+    }
+
+    const needsAttention =
+        bot.onboardingStatus === "warning" || bot.onboardingStatus === "blocked";
+
+    return (
+        <div className="animate-in">
+            {/* Back nav */}
+            <div className="mb-4">
+                <Link to="/bots">
+                    <Button variant="ghost" size="sm">
+                        <ArrowLeft className="w-4 h-4" />
+                        Back to bots
+                    </Button>
+                </Link>
+            </div>
+
+            {/* Header */}
+            <PageHeader
+                title={`@${bot.botUsername}`}
+                description={bot.botName}
+                action={
+                    <Button variant="danger" size="sm" onClick={() => setDeleteOpen(true)}>
+                        <Trash2 className="w-4 h-4" />
+                        Deactivate
+                    </Button>
+                }
+            />
+
+            {/* Status row */}
+            <div className="flex items-center gap-2 mb-5 flex-wrap lg:hidden">
+                <Badge variant={bot.active ? "success" : "neutral"} dot>
+                    Bot {bot.active ? "active" : "inactive"}
+                </Badge>
+                {bot.groupId != null && (
+                    <OnboardingStatusBadge status={bot.onboardingStatus} />
+                )}
+            </div>
+
+            {/* Attention banner */}
+            {bot.groupId != null && needsAttention && (
+                <div className="flex items-center gap-3 p-4 rounded-2xl bg-warning-light border border-yellow-200 mb-5 animate-in stagger-1">
+                    <div>
+                        <div className="text-sm font-medium text-yellow-800">Group needs attention</div>
+                        <div className="text-xs text-yellow-700 mt-0.5">
+                            Go to the Group tab to diagnose and fix
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Desktop: two-column layout; mobile: tab bar + single pane */}
+
+            {/* ── Mobile tab bar ── */}
+            <div className="lg:hidden">
+                <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] mb-6 animate-in stagger-1">
+                    {TABS.map((t) => (
+                        <button
+                            key={t.id}
+                            onClick={() => { impact(); setTab(t.id); }}
+                            className={cn(
+                                "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-full text-sm font-medium transition-all duration-200",
+                                tab === t.id
+                                    ? "bg-white shadow-sm text-text-primary"
+                                    : "text-text-tertiary hover:text-text-secondary",
+                            )}
+                        >
+                            <t.icon className="w-4 h-4" strokeWidth={tab === t.id ? 2.2 : 1.8} />
+                            <span className="hidden sm:inline">{t.label}</span>
+                        </button>
+                    ))}
+                </div>
+
+                <div className="animate-in">
+                    {tab === "persona"   && <PersonaTab   bot={bot} />}
+                    {tab === "config"    && <ConfigTab    bot={bot} />}
+                    {tab === "knowledge" && <KnowledgeTab bot={bot} />}
+                    {tab === "group"     && <GroupTab     bot={bot} />}
+                </div>
+            </div>
+
+            {/* ── Desktop two-column layout ── */}
+            <div className="hidden lg:grid lg:grid-cols-[1fr_360px] lg:gap-6">
+                {/* Left column: vertical tabs */}
+                <div>
+                    {/* Inline tab strip — horizontal, same pill style */}
+                    <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] mb-6">
+                        {TABS.map((t) => (
+                            <button
+                                key={t.id}
+                                onClick={() => { impact(); setTab(t.id); }}
+                                className={cn(
+                                    "flex items-center gap-2 py-2 px-4 rounded-full text-sm font-medium transition-all duration-200",
+                                    tab === t.id
+                                        ? "bg-white shadow-sm text-text-primary"
+                                        : "text-text-tertiary hover:text-text-secondary",
+                                )}
+                            >
+                                <t.icon className="w-4 h-4" strokeWidth={tab === t.id ? 2.2 : 1.8} />
+                                {t.label}
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="animate-in">
+                        {tab === "persona"   && <PersonaTab   bot={bot} />}
+                        {tab === "config"    && <ConfigTab    bot={bot} />}
+                        {tab === "knowledge" && <KnowledgeTab bot={bot} />}
+                        {tab === "group"     && <GroupTab     bot={bot} />}
+                    </div>
+                </div>
+
+                {/* Right column: always-visible summary panel */}
+                <div className="space-y-4">
+                    {/* Bot identity card */}
+                    <Card>
+                        <div className="flex items-center gap-3 mb-4">
+                            <div className="w-12 h-12 rounded-2xl bg-primary-50 flex items-center justify-center shrink-0">
+                                <Bot className="w-6 h-6 text-primary-500" />
+                            </div>
+                            <div className="min-w-0">
+                                <div className="text-sm font-bold text-text-primary truncate">
+                                    @{bot.botUsername}
+                                </div>
+                                <div className="text-xs text-text-tertiary truncate">{bot.botName}</div>
+                            </div>
+                        </div>
+                        <div className="space-y-2">
+                            {bot.groupTitle && (
+                                <div className="flex items-center justify-between text-xs">
+                                    <span className="text-text-tertiary">Group</span>
+                                    <span className="text-text-secondary font-medium truncate ml-4 max-w-[160px]">
+                    {bot.groupTitle}
+                  </span>
+                                </div>
+                            )}
+                            <div className="flex items-center justify-between text-xs">
+                                <span className="text-text-tertiary">Registered</span>
+                                <span className="text-text-secondary">
+                  {new Date(bot.registeredAt).toLocaleDateString()}
+                </span>
+                            </div>
+                        </div>
+                    </Card>
+
+                    {/* Persona summary */}
+                    <Card>
+                        <CardTitle className="mb-3">Current Persona</CardTitle>
+                        <PersonaDisplay persona={bot.personaTemplate} />
+                    </Card>
+
+                    {/* Quick actions */}
+                    <Card>
+                        <CardTitle className="mb-3">Actions</CardTitle>
+                        <div className="space-y-1">
+                            <button
+                                onClick={() => { impact(); setTab("group"); }}
+                                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-text-secondary hover:bg-black/5 hover:text-text-primary transition-colors"
+                            >
+                                <RefreshCw className="w-4 h-4 text-primary-400" />
+                                Re-check group health
+                            </button>
+                            <button
+                                onClick={() => { impact(); setTab("knowledge"); }}
+                                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-text-secondary hover:bg-black/5 hover:text-text-primary transition-colors"
+                            >
+                                <Scroll className="w-4 h-4 text-primary-400" />
+                                Manage knowledge base
+                            </button>
+                            <button
+                                onClick={() => setDeleteOpen(true)}
+                                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-danger hover:bg-danger-light transition-colors"
+                            >
+                                <Trash2 className="w-4 h-4" />
+                                Deactivate bot
+                            </button>
+                        </div>
+                    </Card>
+                </div>
+            </div>
+
+            {/* Delete dialog */}
+            <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)}>
+                <DialogHeader onClose={() => setDeleteOpen(false)}>
+                    <DialogTitle>Deactivate Bot</DialogTitle>
+                </DialogHeader>
+                <DialogBody>
+                    <p className="text-sm text-text-secondary">
+                        Are you sure you want to deactivate{" "}
+                        <span className="font-semibold text-text-primary">@{bot.botUsername}</span>?
+                        The bot will stop processing messages in its assigned group.
+                    </p>
+                </DialogBody>
+                <DialogFooter>
+                    <Button variant="ghost" onClick={() => setDeleteOpen(false)}>Cancel</Button>
+                    <Button
+                        variant="danger"
+                        loading={deleteBot.isPending}
+                        onClick={() =>
+                            deleteBot.mutate(botId, {
+                                onSuccess: () => { setDeleteOpen(false); navigate({ to: "/bots" }); },
+                            })
+                        }
+                    >
+                        Deactivate
+                    </Button>
+                </DialogFooter>
+            </Dialog>
+        </div>
+    );
 }

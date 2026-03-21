@@ -31,6 +31,13 @@ export const queryKeys = {
     detail: (botId: number) => ["bots", botId] as const,
     setupInstructions: (botId: number) =>
         ["bots", botId, "setup-instructions"] as const,
+    styles: (personaTemplate: string) =>
+        ["bots", "styles", personaTemplate] as const,
+    knowledge: (botId: number) => ["bots", botId, "knowledge"] as const,
+    knowledgePage: (botId: number, category: string, page: number) =>
+        ["bots", botId, "knowledge", category, page] as const,
+    knowledgeSummary: (botId: number) =>
+        ["bots", botId, "knowledge", "summary"] as const,
   },
 
   users: {

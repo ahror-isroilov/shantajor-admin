@@ -300,15 +300,14 @@ function MobileCarousel({
     const prevIndexRef = useRef(PERSONAS.findIndex((p) => p.value === value));
     const [activeIndex, setActiveIndex] = useState(prevIndexRef.current);
 
-    // Snap to initial card on mount centering it
+    // Snap to initial card on mount — runs once only
     useEffect(() => {
         const el = scrollRef.current;
         if (!el || !el.children.length) return;
         const idx = PERSONAS.findIndex((p) => p.value === value);
         const child = el.children[idx] as HTMLElement;
-
         el.scrollLeft = child.offsetLeft - el.clientWidth / 2 + child.offsetWidth / 2;
-    }, [value]);
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
     const handleScroll = useCallback(() => {
         const el = scrollRef.current;

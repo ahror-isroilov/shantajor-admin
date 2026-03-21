@@ -29,8 +29,16 @@ export {
   useRegisterBot,
   useUpdateBot,
   useDeleteBot,
+  useReactivateBot,
+  usePermanentDeleteBot,
   useBotSetupInstructions,
   useVerifyBot,
+  useBotStyles,
+  useUpdateBotConfig,
+  useBotKnowledgeSummary,
+  useBotKnowledge,
+  useUpsertKnowledge,
+  useDeleteKnowledge,
   type BotListParams,
 } from "./use-bots";
 

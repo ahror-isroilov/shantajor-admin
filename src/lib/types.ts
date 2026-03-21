@@ -6,6 +6,13 @@ import {
   MediaGroupEnum,
   OnboardingStatus,
   PersonaTemplate,
+  CommunicationStyle,
+  KnowledgeCategory,
+  CommunicationStyleOptionSchema,
+  KnowledgeItemSchema,
+  KnowledgeSummarySchema,
+  UpsertKnowledgeSchema,
+  BotConfigSchema,
   LoginRequestSchema,
   LoginResponseSchema,
   AnalyticsSummarySchema,
@@ -41,6 +48,8 @@ export type MediaType = z.infer<typeof MediaTypeEnum>;
 export type MediaGroup = z.infer<typeof MediaGroupEnum>;
 export type OnboardingStatus = z.infer<typeof OnboardingStatus>;
 export type PersonaTemplate = z.infer<typeof PersonaTemplate>;
+export type CommunicationStyle = z.infer<typeof CommunicationStyle>;
+export type KnowledgeCategory = z.infer<typeof KnowledgeCategory>;
 
 // Auth
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
@@ -72,6 +81,11 @@ export type RegisterBot = z.infer<typeof RegisterBotSchema>;
 export type UpdateBot = z.infer<typeof UpdateBotSchema>;
 export type SetupInstructions = z.infer<typeof SetupInstructionsSchema>;
 export type VerifyBotResponse = z.infer<typeof VerifyBotResponseSchema>;
+export type CommunicationStyleOption = z.infer<typeof CommunicationStyleOptionSchema>;
+export type KnowledgeItem = z.infer<typeof KnowledgeItemSchema>;
+export type KnowledgeSummary = z.infer<typeof KnowledgeSummarySchema>;
+export type UpsertKnowledge = z.infer<typeof UpsertKnowledgeSchema>;
+export type BotConfig = z.infer<typeof BotConfigSchema>;
 
 // Users
 export type AdminUser = z.infer<typeof AdminUserSchema>;

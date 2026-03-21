@@ -6,10 +6,10 @@ interface OnboardingStatusBadgeProps {
 }
 
 const config: Record<
-  OnboardingStatus,
-  { variant: "success" | "warning" | "danger" | "neutral"; label: string }
+    OnboardingStatus,
+    { variant: "success" | "warning" | "danger" | "neutral"; label: string }
 > = {
-  healthy: { variant: "success", label: "Active" },
+  healthy: { variant: "success", label: "Group healthy" },
   warning: { variant: "warning", label: "Attention needed" },
   blocked: { variant: "danger", label: "Not working" },
   pending: { variant: "neutral", label: "Checking..." },
@@ -18,8 +18,8 @@ const config: Record<
 export function OnboardingStatusBadge({ status }: OnboardingStatusBadgeProps) {
   const { variant, label } = config[status];
   return (
-    <Badge variant={variant} dot>
-      {label}
-    </Badge>
+      <Badge variant={variant} dot>
+        {label}
+      </Badge>
   );
 }
