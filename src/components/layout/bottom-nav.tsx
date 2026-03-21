@@ -27,22 +27,43 @@ const navItems: NavItem[] = [
 ];
 
 // Returns true when the virtual keyboard is open.
-// We detect this by comparing visualViewport height to window.innerHeight —
-// a significant reduction (>150px) means the keyboard has pushed up the viewport.
+// Telegram Mini App WebView doesn't fire visualViewport resize events —
+// it uses WebApp.viewportHeight / WebApp.onEvent('viewportChanged') instead.
+// We use Telegram's API as the primary signal and visualViewport as a fallback
+// for standard browsers (Safari, Chrome).
 function useKeyboardOpen() {
     const [keyboardOpen, setKeyboardOpen] = useState(false);
 
     useEffect(() => {
+        // ── Telegram Mini App path ──────────────────────────────────────────
+        // WebApp.viewportHeight is the visible height excluding the keyboard.
+        // WebApp.viewportStableHeight is the full height without the keyboard.
+        // When keyboard is open: viewportHeight < viewportStableHeight.
+        if (typeof window !== "undefined" && (window as any).Telegram?.WebApp) {
+            const tg = (window as any).Telegram.WebApp;
+
+            const checkTelegram = () => {
+                const diff = (tg.viewportStableHeight ?? tg.viewportHeight) - tg.viewportHeight;
+                setKeyboardOpen(diff > 150);
+            };
+
+            tg.onEvent("viewportChanged", checkTelegram);
+            return () => tg.offEvent("viewportChanged", checkTelegram);
+        }
+
+        // ── Standard browser fallback (Safari, Chrome) ──────────────────────
         const vv = window.visualViewport;
         if (!vv) return;
 
-        const check = () => {
-            setKeyboardOpen(window.innerHeight - vv.height > 150);
-        };
+        let baselineHeight = vv.height;
+        const initTimer = setTimeout(() => { baselineHeight = vv.height; }, 300);
+
+        const check = () => { setKeyboardOpen(baselineHeight - vv.height > 150); };
 
         vv.addEventListener("resize", check);
         vv.addEventListener("scroll", check);
         return () => {
+            clearTimeout(initTimer);
             vv.removeEventListener("resize", check);
             vv.removeEventListener("scroll", check);
         };
