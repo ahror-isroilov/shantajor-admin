@@ -29,10 +29,8 @@ export {
   useRegisterBot,
   useUpdateBot,
   useDeleteBot,
-  useAddBotGroup,
-  useRemoveBotGroup,
-  useVerifyBotGroup,
-  useUnhealthyGroups,
+  useBotSetupInstructions,
+  useVerifyBot,
   type BotListParams,
 } from "./use-bots";
 

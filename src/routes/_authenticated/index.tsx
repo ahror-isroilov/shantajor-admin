@@ -87,8 +87,8 @@ function DashboardPage() {
                     <div className="animate-in stagger-6">
                         <StatCard
                             icon={<Network className="w-5 h-5"/>}
-                            label="Bot Groups"
-                            value={data.totalBotGroups}
+                            label="Assigned Bots"
+                            value={data.assignedBots}
                             iconColor="text-primary-300"
                         />
                     </div>

@@ -5,6 +5,7 @@ import {
   MediaTypeEnum,
   MediaGroupEnum,
   OnboardingStatus,
+  PersonaTemplate,
   LoginRequestSchema,
   LoginResponseSchema,
   AnalyticsSummarySchema,
@@ -24,9 +25,8 @@ import {
   RegisteredBotDetailSchema,
   RegisterBotSchema,
   UpdateBotSchema,
-  BotGroupAssignmentSchema,
-  AddGroupSchema,
-  VerifyGroupResponseSchema,
+  SetupInstructionsSchema,
+  VerifyBotResponseSchema,
   AdminUserSchema,
   CreateAdminUserSchema,
   UpdateAdminUserSchema,
@@ -40,6 +40,7 @@ export type MoodValue = z.infer<typeof MoodValue>;
 export type MediaType = z.infer<typeof MediaTypeEnum>;
 export type MediaGroup = z.infer<typeof MediaGroupEnum>;
 export type OnboardingStatus = z.infer<typeof OnboardingStatus>;
+export type PersonaTemplate = z.infer<typeof PersonaTemplate>;
 
 // Auth
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
@@ -69,9 +70,8 @@ export type RegisteredBot = z.infer<typeof RegisteredBotSchema>;
 export type RegisteredBotDetail = z.infer<typeof RegisteredBotDetailSchema>;
 export type RegisterBot = z.infer<typeof RegisterBotSchema>;
 export type UpdateBot = z.infer<typeof UpdateBotSchema>;
-export type BotGroupAssignment = z.infer<typeof BotGroupAssignmentSchema>;
-export type AddGroup = z.infer<typeof AddGroupSchema>;
-export type VerifyGroupResponse = z.infer<typeof VerifyGroupResponseSchema>;
+export type SetupInstructions = z.infer<typeof SetupInstructionsSchema>;
+export type VerifyBotResponse = z.infer<typeof VerifyBotResponseSchema>;
 
 // Users
 export type AdminUser = z.infer<typeof AdminUserSchema>;

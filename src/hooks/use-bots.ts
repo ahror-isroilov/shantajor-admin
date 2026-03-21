@@ -7,9 +7,8 @@ import type {
   RegisteredBotDetail,
   RegisterBot,
   UpdateBot,
-  BotGroupAssignment,
-  AddGroup,
-  VerifyGroupResponse,
+  SetupInstructions,
+  VerifyBotResponse,
   PageDto,
 } from "@/lib/types";
 
@@ -30,8 +29,8 @@ export function useBots(params: BotListParams = {}) {
         searchParams.set("page", String(page));
         searchParams.set("size", String(size));
         const raw = await api
-          .get("admin/bots", { searchParams })
-          .json<unknown>();
+            .get("admin/bots", { searchParams })
+            .json<unknown>();
         return normalizePage<RegisteredBot>(raw);
       } catch (error) {
         return handleApiError(error);
@@ -46,8 +45,8 @@ export function useBotDetail(botId: number) {
     queryFn: async (): Promise<RegisteredBotDetail> => {
       try {
         return await api
-          .get(`admin/bots/${botId}`)
-          .json<RegisteredBotDetail>();
+            .get(`admin/bots/${botId}`)
+            .json<RegisteredBotDetail>();
       } catch (error) {
         return handleApiError(error);
       }
@@ -63,8 +62,8 @@ export function useRegisterBot() {
     mutationFn: async (data: RegisterBot) => {
       try {
         return await api
-          .post("admin/bots", { json: data })
-          .json<RegisteredBot>();
+            .post("admin/bots", { json: data })
+            .json<RegisteredBot>();
       } catch (error) {
         return handleApiError(error);
       }
@@ -84,8 +83,8 @@ export function useUpdateBot(botId: number) {
     mutationFn: async (data: UpdateBot) => {
       try {
         return await api
-          .put(`admin/bots/${botId}`, { json: data })
-          .json<RegisteredBotDetail>();
+            .put(`admin/bots/${botId}`, { json: data })
+            .json<RegisteredBotDetail>();
       } catch (error) {
         return handleApiError(error);
       }
@@ -118,81 +117,39 @@ export function useDeleteBot() {
   });
 }
 
-export function useAddBotGroup(botId: number) {
-  const qc = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (data: AddGroup) => {
-      try {
-        return await api
-          .post(`admin/bots/${botId}/groups`, { json: data })
-          .json<BotGroupAssignment>();
-      } catch (error) {
-        return handleApiError(error);
-      }
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: queryKeys.bots.detail(botId) });
-      qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
-      toast.success("Group added to bot");
-    },
-    onError: (err: Error) => toast.error(err.message),
-  });
-}
-
-export function useRemoveBotGroup(botId: number) {
-  const qc = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (groupId: number) => {
-      try {
-        await api.delete(`admin/bots/${botId}/groups/${groupId}`);
-      } catch (error) {
-        return handleApiError(error);
-      }
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: queryKeys.bots.detail(botId) });
-      qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
-      toast.success("Group removed from bot");
-    },
-    onError: (err: Error) => toast.error(err.message),
-  });
-}
-
-export function useVerifyBotGroup(botId: number) {
-  const qc = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (groupId: number) => {
-      try {
-        return await api
-          .post(`admin/bots/${botId}/groups/${groupId}/verify`)
-          .json<VerifyGroupResponse>();
-      } catch (error) {
-        return handleApiError(error);
-      }
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: queryKeys.bots.detail(botId) });
-      qc.invalidateQueries({ queryKey: queryKeys.bots.unhealthy(botId) });
-    },
-    onError: (err: Error) => toast.error(err.message),
-  });
-}
-
-export function useUnhealthyGroups(botId: number) {
+export function useBotSetupInstructions(botId: number, enabled: boolean) {
   return useQuery({
-    queryKey: queryKeys.bots.unhealthy(botId),
-    queryFn: async (): Promise<BotGroupAssignment[]> => {
+    queryKey: queryKeys.bots.setupInstructions(botId),
+    queryFn: async (): Promise<SetupInstructions> => {
       try {
         return await api
-          .get(`admin/bots/${botId}/groups/unhealthy`)
-          .json<BotGroupAssignment[]>();
+            .get(`admin/bots/${botId}/setup-instructions`)
+            .json<SetupInstructions>();
       } catch (error) {
         return handleApiError(error);
       }
     },
-    enabled: !!botId,
+    enabled: enabled && !!botId,
+  });
+}
+
+export function useVerifyBot(botId: number) {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (): Promise<VerifyBotResponse> => {
+      try {
+        return await api
+            .post(`admin/bots/${botId}/verify`)
+            .json<VerifyBotResponse>();
+      } catch (error) {
+        return handleApiError(error);
+      }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.bots.detail(botId) });
+      qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
+    },
+    onError: (err: Error) => toast.error(err.message),
   });
 }

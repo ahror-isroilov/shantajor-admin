@@ -4,3 +4,4 @@ export { RegisterBotForm } from "./register-bot-form";
 export { AddGroupDialog } from "./add-group-dialog";
 export { OnboardingStatusBadge } from "./onboarding-status-badge";
 export { FixStepsAccordion } from "./fix-steps-accordion";
+export { PersonaPicker, PersonaDisplay } from "./persona-picker";

@@ -37,6 +37,13 @@ export const MediaGroupEnum = z.enum([
   "politician",
 ]);
 
+export const PersonaTemplate = z.enum([
+  "SHANTAJOR",
+  "BUSINESS_ASSISTANT",
+  "COMMUNITY_MANAGER",
+  "CUSTOM",
+]);
+
 export const OnboardingStatus = z.enum([
   "pending",
   "healthy",
@@ -66,7 +73,7 @@ export const AnalyticsSummarySchema = z.object({
   totalMembers: z.number(),
   activeDirectives: z.number(),
   registeredBots: z.number(),
-  totalBotGroups: z.number(),
+  assignedBots: z.number(),
   moodDistribution: z.record(z.string(), z.number()),
 });
 
@@ -162,12 +169,55 @@ export const RegisteredBotSchema = z.object({
   id: z.number(),
   botUsername: z.string(),
   botName: z.string(),
+  personaTemplate: PersonaTemplate,
   active: z.boolean(),
-  groupCount: z.number(),
-  unhealthyGroupCount: z.number(),
+  groupId: z.number().nullable(),
+  groupTitle: z.string().nullable(),
+  onboardingStatus: OnboardingStatus,
   registeredAt: z.string(),
 });
 
+export const RegisteredBotDetailSchema = z.object({
+  id: z.number(),
+  botUsername: z.string(),
+  botName: z.string(),
+  personaTemplate: PersonaTemplate,
+  active: z.boolean(),
+  groupId: z.number().nullable(),
+  groupTitle: z.string().nullable(),
+  groupActive: z.boolean().nullable(),
+  onboardingStatus: OnboardingStatus,
+  onboardingNotes: z.string().nullable(),
+  fixStepsA: z.array(z.string()),
+  fixStepsB: z.array(z.string()),
+  lastVerifiedAt: z.string().nullable(),
+  registeredAt: z.string(),
+});
+
+export const RegisterBotSchema = z.object({
+  plainToken: z.string().min(1, "Bot token is required"),
+  personaTemplate: PersonaTemplate,
+});
+
+export const UpdateBotSchema = z.object({
+  personaTemplate: PersonaTemplate,
+});
+
+export const SetupInstructionsSchema = z.object({
+  botUsername: z.string(),
+  botName: z.string(),
+  steps: z.array(z.string()),
+});
+
+export const VerifyBotResponseSchema = z.object({
+  status: OnboardingStatus,
+  notes: z.string().nullable(),
+  fixStepsA: z.array(z.string()),
+  fixStepsB: z.array(z.string()),
+  checkedAt: z.string(),
+});
+
+// Kept for type compatibility — no longer used for group assignments
 export const BotGroupAssignmentSchema = z.object({
   id: z.number(),
   groupId: z.number(),
@@ -178,39 +228,11 @@ export const BotGroupAssignmentSchema = z.object({
   addedAt: z.string(),
 });
 
-export const RegisteredBotDetailSchema = z.object({
-  id: z.number(),
-  botUsername: z.string(),
-  botName: z.string(),
-  personality: z.string().nullable(),
-  active: z.boolean(),
-  groups: z.array(BotGroupAssignmentSchema),
-  registeredAt: z.string(),
-});
-
-export const RegisterBotSchema = z.object({
-  plainToken: z.string().min(1, "Bot token is required"),
-  personality: z.string().optional(),
-});
-
-export const UpdateBotSchema = z.object({
-  personality: z.string(),
-});
-
 export const AddGroupSchema = z.object({
   groupId: z.number({ required_error: "Group ID is required" }),
 });
 
-export const VerifyGroupResponseSchema = z.object({
-  assignmentId: z.number(),
-  groupId: z.number(),
-  groupTitle: z.string().nullable(),
-  status: OnboardingStatus,
-  notes: z.string().nullable(),
-  fixStepsA: z.array(z.string()),
-  fixStepsB: z.array(z.string()),
-  checkedAt: z.string(),
-});
+export const VerifyGroupResponseSchema = VerifyBotResponseSchema;
 
 // ── Admin Users ──────────────────────────────────────────────────────────────
 
