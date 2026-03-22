@@ -257,12 +257,12 @@ input[type="password"]::placeholder {
   }
 }
 
-/* ── Subtle entrance animation ───────────────────── */
+/* ── Entrance animations ─────────────────────────── */
 
 @keyframes fade-in-up {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -270,16 +270,27 @@ input[type="password"]::placeholder {
   }
 }
 
-@utility animate-in {
-  animation: fade-in-up 0.4s var(--ease-smooth) both;
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
-@utility stagger-1 { animation-delay: 0.05s; }
-@utility stagger-2 { animation-delay: 0.1s; }
-@utility stagger-3 { animation-delay: 0.15s; }
-@utility stagger-4 { animation-delay: 0.2s; }
-@utility stagger-5 { animation-delay: 0.25s; }
-@utility stagger-6 { animation-delay: 0.3s; }
+/* Mobile: instant pure fade — no movement, feels native */
+@utility animate-in {
+  animation: fade-in 0.15s ease both;
+
+  @media (min-width: 1024px) {
+    animation: fade-in-up 0.35s var(--ease-smooth) both;
+  }
+}
+
+/* Stagger delays — kept shorter on mobile for snappiness */
+@utility stagger-1 { animation-delay: 0.03s; }
+@utility stagger-2 { animation-delay: 0.06s; }
+@utility stagger-3 { animation-delay: 0.09s; }
+@utility stagger-4 { animation-delay: 0.12s; }
+@utility stagger-5 { animation-delay: 0.15s; }
+@utility stagger-6 { animation-delay: 0.18s; }
 
 /* ── Skeleton pulse ──────────────────────────────── */
 
