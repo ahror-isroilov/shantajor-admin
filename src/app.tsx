@@ -61,6 +61,7 @@ export function App() {
                                 borderRadius: "var(--radius-card)",
                                 boxShadow: "var(--shadow-glass)",
                                 fontFamily: "var(--font-sans)",
+                                color: "var(--color-text-primary)",
                             },
                         }}
                     />
