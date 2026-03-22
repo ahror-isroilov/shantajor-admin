@@ -42,7 +42,7 @@ export function ListControls({
                 <button
                     onClick={() => handlePageClick(page - 1)}
                     disabled={page === 0}
-                    className="p-2 rounded-xl text-text-secondary hover:bg-white active:bg-white disabled:opacity-20 disabled:pointer-events-none transition-all active:scale-90"
+                    className="p-2 rounded-xl text-text-secondary hover:bg-white dark:hover:bg-white/10 active:bg-white dark:active:bg-white/10 disabled:opacity-20 disabled:pointer-events-none transition-all active:scale-90"
                 >
                     <ChevronLeft className="w-4 h-4"/>
                 </button>
@@ -57,7 +57,7 @@ export function ListControls({
                 <button
                     onClick={() => handlePageClick(page + 1)}
                     disabled={page >= totalPages - 1}
-                    className="p-2 rounded-xl text-text-secondary hover:bg-white active:bg-white disabled:opacity-20 disabled:pointer-events-none transition-all active:scale-90"
+                    className="p-2 rounded-xl text-text-secondary hover:bg-white dark:hover:bg-white/10 active:bg-white dark:active:bg-white/10 disabled:opacity-20 disabled:pointer-events-none transition-all active:scale-90"
                 >
                     <ChevronRight className="w-4 h-4"/>
                 </button>
@@ -72,7 +72,7 @@ export function ListControls({
                 <select
                     value={size}
                     onChange={(e) => handleSizeChange(Number(e.target.value))}
-                    className="appearance-none rounded-xl bg-white px-2.5 py-1.5 text-xs font-semibold text-text-primary shadow-sm focus:outline-none cursor-pointer border-none"
+                    className="appearance-none rounded-xl bg-white dark:bg-white/8 px-2.5 py-1.5 text-xs font-semibold text-text-primary shadow-sm focus:outline-none cursor-pointer border-none"
                 >
                     {sizes.map((s) => (
                         <option key={s} value={s}>{s}</option>

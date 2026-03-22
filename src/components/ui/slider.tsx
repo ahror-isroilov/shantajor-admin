@@ -65,7 +65,7 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(
                     {/* Custom Visible Thumb */}
                     <div
                         className={cn(
-                            "absolute w-6 h-6 bg-white rounded-full border border-black/5 pointer-events-none z-0",
+                            "absolute w-6 h-6 bg-white dark:bg-[#2A2A30] rounded-full border border-black/5 dark:border-white/10 pointer-events-none z-0",
                             "shadow-[0_2px_8px_rgba(0,0,0,0.15)]",
                             "transition-all duration-75 ease-out group-active:scale-110 group-active:shadow-[0_4px_12px_rgba(249,115,22,0.2)]"
                         )}

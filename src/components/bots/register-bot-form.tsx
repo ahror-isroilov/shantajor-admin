@@ -49,7 +49,7 @@ function StepToken({
     return (
         <div className="space-y-6 animate-in">
             <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-2xl bg-primary-100 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-2xl bg-primary-100 dark:bg-primary-500/20 flex items-center justify-center shrink-0">
                     <Bot className="w-4 h-4 text-primary-500" />
                 </div>
                 <div>
@@ -68,15 +68,15 @@ function StepToken({
                 {...register("plainToken")}
             />
 
-            <div className="bg-amber-50 border border-amber-100 rounded-2xl p-4">
-                <div className="text-xs font-semibold text-amber-800 mb-2">How to get a bot token</div>
+            <div className="bg-amber-50 dark:bg-amber-500/10 border border-amber-100 dark:border-amber-500/20 rounded-2xl p-4">
+                <div className="text-xs font-semibold text-amber-800 dark:text-amber-400 mb-2">How to get a bot token</div>
                 <ol className="space-y-1">
                     {[
                         "Open Telegram and search for @BotFather",
                         "Send /newbot and follow the prompts",
                         "Copy the token BotFather gives you",
                     ].map((s, i) => (
-                        <li key={i} className="flex gap-2 text-xs text-amber-700">
+                        <li key={i} className="flex gap-2 text-xs text-amber-700 dark:text-amber-400">
                             <span className="font-bold shrink-0">{i + 1}.</span>
                             <span>{s}</span>
                         </li>
@@ -114,7 +114,7 @@ function PersonaIntroPanel({ onChoose }: { onChoose: () => void }) {
     return (
         <div className="space-y-5 animate-in">
             {/* Hero */}
-            <div className="rounded-3xl bg-gradient-to-br from-primary-50 via-orange-50 to-amber-50 border border-orange-100 p-5 space-y-3">
+            <div className="rounded-3xl bg-gradient-to-br from-primary-50 via-orange-50 to-amber-50 dark:from-white/[0.04] dark:via-white/[0.03] dark:to-transparent border border-orange-100 dark:border-white/[0.08] p-5 space-y-3">
                 <div>
                     <div className="text-base font-bold text-text-primary mb-1">What is a Persona?</div>
                     <p className="text-sm text-text-secondary leading-relaxed">

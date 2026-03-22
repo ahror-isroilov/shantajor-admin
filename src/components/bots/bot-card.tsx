@@ -83,7 +83,7 @@ export function BotCard({bot, onAddToGroup, onPermanentDeleteConfirm}: BotCardPr
                     <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
                             <div
-                                className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center shrink-0">
+                                className="w-10 h-10 rounded-xl bg-primary-50 dark:bg-primary-500/15 flex items-center justify-center shrink-0">
                                 <Bot className="w-5 h-5 text-primary-500"/>
                             </div>
                             <div className="min-w-0">
@@ -130,7 +130,7 @@ export function BotCard({bot, onAddToGroup, onPermanentDeleteConfirm}: BotCardPr
                                     e.preventDefault();
                                     onAddToGroup(bot.id);
                                 }}
-                                className="text-primary-500 hover:bg-primary-50 -ml-1"
+                                className="text-primary-500 hover:bg-primary-50 dark:hover:bg-primary-500/15 -ml-1"
                             >
                                 <PlusCircle className="w-3.5 h-3.5"/>
                                 Add to Group

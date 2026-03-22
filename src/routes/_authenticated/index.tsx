@@ -120,7 +120,7 @@ function DashboardPage() {
                 <Card>
                     <CardTitle className="mb-4">Quick Actions</CardTitle>
                     <div className="space-y-1">
-                        <QuickLink to="/groups" label="Manage Groups" icon={<Users2 className="w-4 h-4"/>}/>
+                        <QuickLink to="/groups/" label="Manage Groups" icon={<Users2 className="w-4 h-4"/>}/>
                         <QuickLink to="/bots" label="Manage Bots" icon={<Bot className="w-4 h-4"/>}/>
                         <QuickLink to="/bots/new" label="Register New Bot" icon={<Bot className="w-4 h-4"/>}/>
                         <QuickLink to="/theme" label="Choose theme" icon={<Moon className="w-4 h-4"/>}/>
@@ -146,7 +146,7 @@ function QuickLink({
         <Link
             onClick={() => selection()}
             to={to}
-            className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-black/[0.03] transition-colors group"
+            className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-black/[0.03] dark:hover:bg-white/[0.04] transition-colors group"
         >
             <div
                 className="flex items-center gap-3 text-sm text-text-secondary group-hover:text-text-primary transition-colors">

@@ -652,10 +652,10 @@ function BotDetailPage() {
 
             {/* Attention banner */}
             {bot.groupId != null && needsAttention && (
-                <div className="flex items-center gap-3 p-4 rounded-2xl bg-warning-light border border-yellow-200 mb-5 animate-in stagger-1">
+                <div className="flex items-center gap-3 p-4 rounded-2xl bg-warning-light dark:bg-warning/10 border border-yellow-200 dark:border-warning/20 mb-5 animate-in stagger-1">
                     <div>
-                        <div className="text-sm font-medium text-yellow-800">Group needs attention</div>
-                        <div className="text-xs text-yellow-700 mt-0.5">
+                        <div className="text-sm font-medium text-yellow-800 dark:text-yellow-400">Group needs attention</div>
+                        <div className="text-xs text-yellow-700 dark:text-yellow-500 mt-0.5">
                             Go to the Group tab to diagnose and fix
                         </div>
                     </div>
@@ -728,7 +728,7 @@ function BotDetailPage() {
                     {/* Bot identity card */}
                     <Card>
                         <div className="flex items-center gap-3 mb-4">
-                            <div className="w-12 h-12 rounded-2xl bg-primary-50 flex items-center justify-center shrink-0">
+                            <div className="w-12 h-12 rounded-2xl bg-primary-50 dark:bg-primary-500/15 flex items-center justify-center shrink-0">
                                 <Bot className="w-6 h-6 text-primary-500" />
                             </div>
                             <div className="min-w-0">
