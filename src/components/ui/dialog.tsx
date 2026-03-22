@@ -5,6 +5,7 @@ import {
     useCallback,
     useRef,
 } from "react";
+import type React from "react";
 import {createPortal} from "react-dom";
 import {X} from "lucide-react";
 import {cn} from "@/lib/utils";
@@ -27,13 +28,41 @@ export function Dialog({open, onClose, children, panelClassName}: DialogProps) {
     );
 
     useEffect(() => {
-        if (open) {
-            document.addEventListener("keydown", handleKeyDown);
-            document.body.style.overflow = "hidden";
-        }
+        if (!open) return;
+
+        document.addEventListener("keydown", handleKeyDown);
+
+        // Lock scroll — store current position and freeze body
+        const scrollY = window.scrollY;
+        document.body.style.overflow = "hidden";
+        document.body.style.position = "fixed";
+        document.body.style.top = `-${scrollY}px`;
+        document.body.style.width = "100%";
+
+        // Block touchmove on document to prevent background scroll in Telegram WebView
+        const preventTouch = (e: TouchEvent) => {
+            const panel = document.querySelector("[role='dialog']");
+            if (panel?.contains(e.target as Node)) return;
+            e.preventDefault();
+        };
+        document.addEventListener("touchmove", preventTouch, { passive: false });
+
+        // When keyboard opens, Telegram may scroll window — snap it back immediately
+        const preventWindowScroll = () => {
+            window.scrollTo({ top: scrollY, behavior: "instant" as ScrollBehavior });
+        };
+        window.addEventListener("scroll", preventWindowScroll, { passive: true });
+
         return () => {
             document.removeEventListener("keydown", handleKeyDown);
+            document.removeEventListener("touchmove", preventTouch);
+            window.removeEventListener("scroll", preventWindowScroll);
+
             document.body.style.overflow = "";
+            document.body.style.position = "";
+            document.body.style.top = "";
+            document.body.style.width = "";
+            window.scrollTo(0, scrollY);
         };
     }, [open, handleKeyDown]);
 
@@ -43,6 +72,7 @@ export function Dialog({open, onClose, children, panelClassName}: DialogProps) {
         <div
             ref={overlayRef}
             className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/50 animate-[opacity_0.25s_ease-out]"
+            style={{ touchAction: "none", overscrollBehavior: "contain" } as React.CSSProperties}
             onClick={(e) => {
                 if (e.target === overlayRef.current) onClose();
             }}
