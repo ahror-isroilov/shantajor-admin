@@ -13,7 +13,7 @@ export function MobileHeader() {
   return (
       <>
         <header
-            className="lg:hidden sticky top-0 z-30 bg-surface/80 backdrop-blur-lg border-b border-border-subtle transform-gpu"
+            className="lg:hidden sticky top-0 z-30 bg-surface border-b border-border-subtle transform-gpu before:absolute before:inset-x-0 before:bottom-full before:h-screen before:bg-surface"
             style={{
               // Cover all bases:
               // 1. --tg-safe-top: set by our JS from safeAreaInset + contentSafeAreaInset events
