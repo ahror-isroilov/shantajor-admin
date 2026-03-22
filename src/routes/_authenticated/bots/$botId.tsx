@@ -464,18 +464,11 @@ function KnowledgeTab({
                         </button>
                     </div>
                 ) : (
-                    /* Fade mask wrapper — gradient fades at top and bottom edges */
-                    <div className="relative rounded-2xl overflow-hidden">
-                        {/* Top fade */}
-                        <div className="pointer-events-none absolute top-0 inset-x-0 h-10 z-10"
-                             style={{ background: "linear-gradient(to bottom, var(--color-surface-raised) 20%, transparent)" }} />
-                        {/* Bottom fade */}
-                        <div className="pointer-events-none absolute bottom-0 inset-x-0 h-16 z-10"
-                             style={{ background: "linear-gradient(to top, var(--color-surface-raised) 40%, transparent)" }} />
-
+                    /* Scroll container */
+                    <div className="relative">
                         <div
                             ref={scrollRef}
-                            className="overflow-y-auto scrollbar-none max-h-[360px] space-y-2 pt-10 pb-10"
+                            className="overflow-y-auto scrollbar-none max-h-[360px] space-y-2 -mt-2"
                         >
                             {items.map((item) => (
                                 <div
