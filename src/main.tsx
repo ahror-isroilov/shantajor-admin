@@ -53,19 +53,22 @@ if (tg) {
     tg.ready();
     tg.expand();
     tg.disableVerticalSwipes?.();
-    tg.setHeaderColor?.("#FFF7F0");
-    tg.setBackgroundColor?.("#FFF7F0");
 
-    // Apply any values already available synchronously
+    // Read stored theme before React mounts so overscroll color is correct immediately
+    const storedTheme = (() => {
+        try { return localStorage.getItem("shantajor_theme") ?? "system"; } catch { return "system"; }
+    })();
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const isDark = storedTheme === "dark" || (storedTheme === "system" && prefersDark);
+    const bgColor = isDark ? "#111113" : "#FFF7F0";
+    tg.setHeaderColor?.(bgColor);
+    tg.setBackgroundColor?.(bgColor);
+
     applyTgSafeArea();
 
-    // Listen for updates — Telegram fires these after ready()
     tg.onEvent?.("safeAreaChanged", applyTgSafeArea);
     tg.onEvent?.("contentSafeAreaChanged", applyTgSafeArea);
 
-    // Explicitly request safe area values via the native bridge.
-    // Per the docs, calling these causes Telegram to emit the events above
-    // with the real pixel values.
     tgPostEvent("web_app_request_safe_area");
     tgPostEvent("web_app_request_content_safe_area");
 }

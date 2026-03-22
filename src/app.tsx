@@ -39,8 +39,6 @@ export function App() {
         if (WebApp.initData) {
             WebApp.ready();
             WebApp.expand();
-            WebApp.setBackgroundColor("#FFF7F0");
-            WebApp.setHeaderColor("#FFF7F0");
         }
     }, []);
 
