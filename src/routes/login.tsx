@@ -53,10 +53,10 @@ function LoginPage() {
         // Replaced fixed inset-0 with a min-h-[100dvh] scrolling container
         <div className="relative min-h-[100dvh] bg-surface flex flex-col items-center px-8 overflow-x-hidden">
 
-            {/* Background - fixed to the screen so it doesn't move when scrolling */}
+            {/* Background */}
             <div className="fixed inset-0 pointer-events-none z-0">
-                <div className="absolute -top-20 right-0 w-64 h-64 bg-primary-100/30 rounded-full blur-[80px]" />
-                <div className="absolute bottom-32 -left-20 w-72 h-72 bg-primary-50/40 rounded-full blur-[80px]" />
+                <div className="absolute -top-20 right-0 w-48 h-48 bg-primary-100/20 rounded-full blur-[60px]" />
+                <div className="absolute bottom-32 -left-20 w-56 h-56 bg-primary-50/25 rounded-full blur-[60px]" />
             </div>
 
             {/* Content Wrapper - pushes content to the center natively */}
@@ -95,7 +95,7 @@ function LoginPage() {
                     className="w-full shrink-0"
                     style={{ animation: "login-slide-up 0.5s ease 0.2s both" }}
                 >
-                    <div className="rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white/60 dark:bg-white/[0.05] backdrop-blur-sm overflow-hidden mb-4">
+                    <div className="rounded-3xl border border-black/[0.08] dark:border-white/[0.08] bg-white/60 dark:bg-white/[0.05] backdrop-blur-sm overflow-hidden mb-4">
 
                         <input
                             placeholder="Username"
@@ -107,7 +107,7 @@ function LoginPage() {
                             {...register("username")}
                         />
 
-                        <div className="h-px bg-black/[0.06] dark:bg-white/[0.08] mx-4" />
+                        <div className="h-px bg-black/[0.06] dark:bg-white/[0.08]" />
 
                         <div className="relative">
                             <input

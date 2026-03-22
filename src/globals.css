@@ -172,13 +172,12 @@ a,
   touch-action: manipulation;
 }
 
-/* Password dots — slightly smaller than text, clean look */
+/* Password dots — spaced out for readability */
 input[type="password"] {
-  font-size: 11px;
   letter-spacing: 0.12em;
 }
 input[type="password"]::placeholder {
-  font-size: 15px;
+  font-size: inherit;
   letter-spacing: normal;
 }
 

@@ -89,7 +89,7 @@ export function useUpdateGroupConfig(groupId: number) {
       qc.invalidateQueries({ queryKey: queryKeys.groups.detail(groupId) });
       toast.success("Config updated");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: () => toast.error("Failed to save config. Please try again."),
   });
 }
 
@@ -133,7 +133,7 @@ export function useVerifyGroup(groupId: number) {
       qc.invalidateQueries({ queryKey: queryKeys.groups.detail(groupId) });
       qc.invalidateQueries({ queryKey: queryKeys.groups.all() });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: () => toast.error("Health check failed. Make sure the bot is added to the group first."),
   });
 }
 

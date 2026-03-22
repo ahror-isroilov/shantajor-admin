@@ -153,6 +153,7 @@ function HealthTab({
                         variant="secondary"
                         onClick={handleVerify}
                         loading={verify.isPending}
+                        disabled={verify.isPending || onboardingStatus === "pending"}
                     >
                         <RefreshCw className="w-3.5 h-3.5" />
                         Re-check
@@ -177,6 +178,11 @@ function HealthTab({
                     <p className="text-[11px] text-text-tertiary">
                         Last checked{" "}
                         {formatDistanceToNow(new Date(checkedAt), {addSuffix: true})}
+                    </p>
+                )}
+                {!checkedAt && onboardingStatus === "pending" && (
+                    <p className="text-xs text-text-tertiary mt-1">
+                        Add the bot to this group in Telegram, then come back to run a health check.
                     </p>
                 )}
             </Card>
