@@ -475,7 +475,7 @@ function KnowledgeTab({
 
                         <div
                             ref={scrollRef}
-                            className="overflow-y-auto scrollbar-none max-h-[360px] space-y-2"
+                            className="overflow-y-auto scrollbar-none max-h-[360px] space-y-2 pt-10 pb-10"
                         >
                             {items.map((item) => (
                                 <div
