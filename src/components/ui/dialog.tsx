@@ -52,7 +52,7 @@ export function Dialog({open, onClose, children, panelClassName}: DialogProps) {
                 aria-modal="true"
                 className={cn(
                     "w-full sm:max-w-md",
-                    "bg-white border border-black/[0.06]",
+                    "bg-white dark:bg-[#1A1A1E] border border-black/[0.06] dark:border-white/[0.08]",
                     "rounded-t-4xl sm:rounded-4xl shadow-[var(--shadow-float)]",
                     "max-h-[85dvh] overflow-y-auto",
                     panelClassName ?? "animate-in",

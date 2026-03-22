@@ -32,7 +32,8 @@ export function BotCard({bot, onAddToGroup, onPermanentDeleteConfirm}: BotCardPr
                 <div className="p-5 opacity-60">
                     <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-10 h-10 rounded-xl bg-black/5 flex items-center justify-center shrink-0">
+                            <div
+                                className="w-10 h-10 rounded-xl bg-black/5 dark:bg-white/[0.06] flex items-center justify-center shrink-0">
                                 <Bot className="w-5 h-5 text-text-tertiary"/>
                             </div>
                             <div className="min-w-0">

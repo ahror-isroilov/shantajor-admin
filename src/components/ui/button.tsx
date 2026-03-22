@@ -17,11 +17,11 @@ const variantStyles: Record<ButtonVariant, string> = {
     primary:
         "bg-primary-500 text-white hover:bg-primary-600 active:bg-primary-700 shadow-sm shadow-primary-500/25",
     secondary:
-        "bg-primary-50 text-primary-700 hover:bg-primary-100 active:bg-primary-200",
+        "bg-primary-50 dark:bg-primary-500/15 text-primary-700 dark:text-primary-400 hover:bg-primary-100 dark:hover:bg-primary-500/25 active:bg-primary-200",
     ghost:
-        "text-text-secondary hover:bg-black/5 active:bg-black/10",
+        "text-text-secondary hover:bg-black/5 dark:hover:bg-white/6 active:bg-black/10 dark:active:bg-white/10",
     danger:
-        "bg-danger/10 text-danger hover:bg-danger/20 active:bg-danger/30",
+        "bg-danger/10 dark:bg-danger/15 text-danger hover:bg-danger/20 dark:hover:bg-danger/25 active:bg-danger/30",
 };
 
 const sizeStyles: Record<ButtonSize, string> = {

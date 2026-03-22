@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@variant dark (&:where(.dark, .dark *));
 
 /*
  * Shantajor Admin — Design Tokens
@@ -65,6 +66,58 @@
 
 :root {
   --tg-safe-top: 0px;
+}
+
+/* ── Dark mode token overrides ───────────────────── */
+
+html.dark {
+  /* Surfaces */
+  --color-surface: #111113;
+  --color-surface-raised: rgba(26, 26, 30, 0.95);
+  --color-surface-overlay: rgba(18, 18, 22, 0.92);
+
+  /* Borders */
+  --color-border-glass: rgba(255, 255, 255, 0.08);
+  --color-border-subtle: rgba(255, 255, 255, 0.07);
+
+  /* Text */
+  --color-text-primary: #F2F2F4;
+  --color-text-secondary: #9494A0;
+  --color-text-tertiary: #5A5A68;
+
+  /* Status backgrounds */
+  --color-success-light: #052E16;
+  --color-warning-light: #1C1400;
+  --color-danger-light: #1C0505;
+  --color-info-light: #0A1929;
+
+  /* Status foregrounds — brighter for dark backgrounds */
+  --color-success: #4ADE80;
+  --color-warning: #FCD34D;
+  --color-danger: #F87171;
+  --color-info: #60A5FA;
+
+  /* Shadows — more subtle on dark */
+  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-glass-hover: 0 12px 40px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow-float: 0 20px 60px rgba(0, 0, 0, 0.6), 0 8px 20px rgba(0, 0, 0, 0.4);
+  --shadow-nav: 0 -4px 30px rgba(0, 0, 0, 0.4);
+}
+
+html.dark body,
+html.dark #root {
+  background-color: #111113;
+}
+
+html.dark .glass-card,
+html.dark .glass-card-hover {
+  background: rgba(26, 26, 30, 0.95);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+html.dark .glass-nav {
+  background: rgba(18, 18, 22, 0.92);
+  border-color: rgba(255, 255, 255, 0.08);
 }
 
 html {
@@ -261,5 +314,6 @@ input[type="password"]::placeholder {
 }
 
 @utility animate-pop {
+  /* Using your existing --ease-spring curve for the bouncy overshoot */
   animation: pop-in 0.3s var(--ease-spring) both;
 }

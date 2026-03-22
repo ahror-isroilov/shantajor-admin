@@ -30,16 +30,16 @@ export const PERSONAS: PersonaConfig[] = [
         description:
             "Opinionated, sarcastic, with a Tashkent soul. Knows everyone's business, roasts with love, never boring.",
         badge: "Community",
-        bg: "bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50",
-        border: "border-orange-100",
-        selectedBorder: "border-orange-400",
-        selectedRing: "ring-orange-300",
+        bg: "bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 dark:from-orange-950/40 dark:via-amber-950/30 dark:to-yellow-950/20",
+        border: "border-orange-100 dark:border-orange-800/30",
+        selectedBorder: "border-orange-400 dark:border-orange-500",
+        selectedRing: "ring-orange-300 dark:ring-orange-700",
         iconBg: "bg-gradient-to-br from-orange-400 to-amber-500",
         iconColor: "text-white",
-        badgeBg: "bg-orange-100",
-        badgeText: "text-orange-700",
+        badgeBg: "bg-orange-100 dark:bg-orange-500/20",
+        badgeText: "text-orange-700 dark:text-orange-400",
         accentDot: "bg-orange-400",
-        glowClass: "shadow-orange-200",
+        glowClass: "shadow-orange-200 dark:shadow-orange-900/50",
     },
     {
         value: "BUSINESS_ASSISTANT",
@@ -48,16 +48,16 @@ export const PERSONAS: PersonaConfig[] = [
         description:
             "Answers questions, handles complaints, guides purchases. Friendly, fast, on-brand — never sleeps.",
         badge: "Commerce",
-        bg: "bg-gradient-to-br from-blue-50 via-indigo-50 to-violet-50",
-        border: "border-blue-100",
-        selectedBorder: "border-blue-400",
-        selectedRing: "ring-blue-300",
+        bg: "bg-gradient-to-br from-blue-50 via-indigo-50 to-violet-50 dark:from-blue-950/40 dark:via-indigo-950/30 dark:to-violet-950/20",
+        border: "border-blue-100 dark:border-blue-800/30",
+        selectedBorder: "border-blue-400 dark:border-blue-500",
+        selectedRing: "ring-blue-300 dark:ring-blue-700",
         iconBg: "bg-gradient-to-br from-blue-500 to-indigo-600",
         iconColor: "text-white",
-        badgeBg: "bg-blue-100",
-        badgeText: "text-blue-700",
+        badgeBg: "bg-blue-100 dark:bg-blue-500/20",
+        badgeText: "text-blue-700 dark:text-blue-400",
         accentDot: "bg-blue-400",
-        glowClass: "shadow-blue-200",
+        glowClass: "shadow-blue-200 dark:shadow-blue-900/50",
     },
     {
         value: "COMMUNITY_MANAGER",
@@ -66,16 +66,16 @@ export const PERSONAS: PersonaConfig[] = [
         description:
             "Sparks conversations, celebrates milestones, keeps energy alive. Turns quiet groups into active communities.",
         badge: "Engagement",
-        bg: "bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50",
-        border: "border-emerald-100",
-        selectedBorder: "border-emerald-400",
-        selectedRing: "ring-emerald-300",
+        bg: "bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 dark:from-emerald-950/40 dark:via-teal-950/30 dark:to-cyan-950/20",
+        border: "border-emerald-100 dark:border-emerald-800/30",
+        selectedBorder: "border-emerald-400 dark:border-emerald-500",
+        selectedRing: "ring-emerald-300 dark:ring-emerald-700",
         iconBg: "bg-gradient-to-br from-emerald-400 to-teal-500",
         iconColor: "text-white",
-        badgeBg: "bg-emerald-100",
-        badgeText: "text-emerald-700",
+        badgeBg: "bg-emerald-100 dark:bg-emerald-500/20",
+        badgeText: "text-emerald-700 dark:text-emerald-400",
         accentDot: "bg-emerald-400",
-        glowClass: "shadow-emerald-200",
+        glowClass: "shadow-emerald-200 dark:shadow-emerald-900/50",
     },
     {
         value: "CUSTOM",
@@ -85,16 +85,16 @@ export const PERSONAS: PersonaConfig[] = [
         description:
             "Write your own system prompt. Full control over tone, knowledge, and behavior. Enterprise tier.",
         badge: "Enterprise",
-        bg: "bg-gradient-to-br from-slate-50 via-gray-50 to-zinc-50",
-        border: "border-slate-200",
-        selectedBorder: "border-slate-300",
-        selectedRing: "ring-slate-200",
+        bg: "bg-gradient-to-br from-slate-50 via-gray-50 to-zinc-50 dark:from-slate-900/40 dark:via-gray-900/30 dark:to-zinc-900/20",
+        border: "border-slate-200 dark:border-slate-700/30",
+        selectedBorder: "border-slate-300 dark:border-slate-500",
+        selectedRing: "ring-slate-200 dark:ring-slate-700",
         iconBg: "bg-gradient-to-br from-slate-300 to-slate-400",
         iconColor: "text-white",
-        badgeBg: "bg-slate-100",
-        badgeText: "text-slate-400",
+        badgeBg: "bg-slate-100 dark:bg-slate-500/20",
+        badgeText: "text-slate-400 dark:text-slate-500",
         accentDot: "bg-slate-300",
-        glowClass: "shadow-slate-100",
+        glowClass: "shadow-slate-100 dark:shadow-slate-900/50",
     },
 ];
 
@@ -248,7 +248,7 @@ export function PersonaCard({
 
             {/* Lock badge */}
             {p.locked && (
-                <div className="absolute top-4 right-4 flex items-center gap-1 bg-white/80 rounded-full px-2 py-0.5 backdrop-blur-sm">
+                <div className="absolute top-4 right-4 flex items-center gap-1 bg-white/80 dark:bg-black/50 rounded-full px-2 py-0.5 backdrop-blur-sm">
                     <LockIcon className="w-2.5 h-2.5 text-slate-400" />
                     <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Soon</span>
                 </div>

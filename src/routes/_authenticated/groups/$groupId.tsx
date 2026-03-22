@@ -146,7 +146,7 @@ function GroupDetailPage() {
             </div>
 
             {/* Tab bar — pill style, more rounded */}
-            <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] mb-6 animate-in stagger-1">
+            <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] mb-6 animate-in stagger-1">
                 {tabs.map((tab) => (
                     <button
                         key={tab.id}
@@ -157,7 +157,7 @@ function GroupDetailPage() {
                         className={cn(
                             "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-full text-sm font-medium transition-all duration-200",
                             activeTab === tab.id
-                                ? "bg-white shadow-sm text-text-primary"
+                                ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary"
                                 : "text-text-tertiary hover:text-text-secondary",
                         )}
                     >
@@ -193,7 +193,7 @@ function GroupDetailPage() {
                                     </div>
 
                                     <div className="mb-3">
-                                        <div className="h-2 rounded-full bg-black/[0.04] overflow-hidden">
+                                        <div className="h-2 rounded-full bg-black/[0.04] dark:bg-white/[0.08] overflow-hidden">
                                             <div
                                                 className={cn(
                                                     "h-full rounded-full transition-all duration-700",

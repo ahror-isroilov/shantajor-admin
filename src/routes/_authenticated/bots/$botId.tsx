@@ -160,8 +160,8 @@ function ConfigTab({
                                     className={cn(
                                         "flex items-center gap-2.5 rounded-2xl border-2 px-4 py-3 cursor-pointer transition-all duration-200 select-none",
                                         isActive
-                                            ? "border-primary-300 bg-primary-50"
-                                            : "border-transparent bg-black/[0.03] hover:bg-black/[0.05]",
+                                            ? "border-primary-300 bg-primary-50 dark:border-primary-500/50 dark:bg-primary-500/10"
+                                            : "border-transparent bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/[0.05] dark:hover:bg-white/[0.06]",
                                     )}
                                 >
                                     <input
@@ -174,7 +174,7 @@ function ConfigTab({
                                         "w-3.5 h-3.5 rounded-full border-2 shrink-0 transition-all duration-200",
                                         isActive
                                             ? "bg-primary-500 border-primary-500"
-                                            : "border-black/20 bg-white",
+                                            : "border-black/20 dark:border-white/20 bg-white dark:bg-white/10",
                                     )} />
                                     <span className={cn(
                                         "text-sm font-medium transition-colors",
@@ -252,11 +252,11 @@ const CATEGORY_LABELS: Record<KnowledgeCategory, string> = {
 };
 
 const CATEGORY_COLORS: Record<KnowledgeCategory, string> = {
-    PRODUCT: "bg-blue-50 text-blue-700",
-    FAQ:     "bg-violet-50 text-violet-700",
-    POLICY:  "bg-amber-50 text-amber-700",
-    HOURS:   "bg-emerald-50 text-emerald-700",
-    CONTACT: "bg-rose-50 text-rose-700",
+    PRODUCT: "bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400",
+    FAQ:     "bg-violet-50 dark:bg-violet-500/15 text-violet-700 dark:text-violet-400",
+    POLICY:  "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400",
+    HOURS:   "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
+    CONTACT: "bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400",
 };
 
 const CATEGORY_ORDER: KnowledgeCategory[] = ["PRODUCT", "FAQ", "POLICY", "HOURS", "CONTACT"];
@@ -308,7 +308,7 @@ function KnowledgeFormDialog({
                         <label className="block text-sm font-medium text-text-primary">Category</label>
                         <div className="relative">
                             <select
-                                className="w-full appearance-none rounded-xl border border-border-subtle bg-white/50 px-4 pr-10 py-2.5 text-sm focus-ring focus:border-primary-300"
+                                className="w-full appearance-none rounded-xl border border-border-subtle bg-white/50 dark:bg-white/[0.06] px-4 pr-10 py-2.5 text-sm text-text-primary focus-ring focus:border-primary-300"
                                 {...register("category")}
                             >
                                 {CATEGORY_ORDER.map((c) => (
@@ -432,8 +432,8 @@ function KnowledgeTab({
                                 className={cn(
                                     "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200",
                                     isActive
-                                        ? `${CATEGORY_COLORS[cat]} ring-2 ring-offset-1 ring-current/30 shadow-sm`
-                                        : "bg-black/[0.04] text-text-tertiary hover:bg-black/[0.07] hover:text-text-secondary",
+                                        ? `${CATEGORY_COLORS[cat]} ring-2 ring-current/25 shadow-sm`
+                                        : "bg-black/[0.04] dark:bg-white/[0.05] text-text-tertiary hover:bg-black/[0.07] dark:hover:bg-white/[0.08] hover:text-text-secondary",
                                 )}
                             >
                                 {CATEGORY_LABELS[cat]}
@@ -452,7 +452,7 @@ function KnowledgeTab({
                 {isLoading ? (
                     <div className="space-y-2">
                         {[1, 2, 3].map((i) => (
-                            <div key={i} className="h-14 rounded-2xl bg-black/[0.03] animate-pulse" />
+                            <div key={i} className="h-14 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] animate-pulse" />
                         ))}
                     </div>
                 ) : items.length === 0 ? (
@@ -480,7 +480,7 @@ function KnowledgeTab({
                             {items.map((item) => (
                                 <div
                                     key={item.id}
-                                    className="flex items-center gap-3 rounded-2xl px-4 py-3 bg-black/[0.025] hover:bg-black/[0.04] transition-colors"
+                                    className="flex items-center gap-3 rounded-2xl px-4 py-3 bg-black/[0.025] dark:bg-white/[0.04] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors"
                                 >
                                     <div className="flex-1 min-w-0">
                                         <div className="text-sm font-semibold text-text-primary truncate">{item.itemKey}</div>
@@ -490,7 +490,7 @@ function KnowledgeTab({
                                     <div className="flex gap-1.5 shrink-0">
                                         <button
                                             onClick={() => openEdit(item)}
-                                            className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-black/[0.04] hover:bg-primary-50 text-text-tertiary hover:text-primary-600 text-[11px] font-semibold transition-all active:scale-95"
+                                            className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-black/[0.04] dark:bg-white/[0.05] hover:bg-primary-50 dark:hover:bg-primary-500/15 text-text-tertiary hover:text-primary-600 text-[11px] font-semibold transition-all active:scale-95"
                                         >
                                             <Pencil className="w-3 h-3" />
                                             <span className="hidden sm:inline">Edit</span>
@@ -498,7 +498,7 @@ function KnowledgeTab({
                                         <button
                                             onClick={() => deleteItem.mutate(item.id)}
                                             disabled={deleteItem.isPending}
-                                            className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-black/[0.04] hover:bg-red-50 text-text-tertiary hover:text-red-500 text-[11px] font-semibold transition-all active:scale-95 disabled:opacity-40"
+                                            className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-black/[0.04] dark:bg-white/[0.05] hover:bg-red-50 dark:hover:bg-red-500/15 text-text-tertiary hover:text-red-500 text-[11px] font-semibold transition-all active:scale-95 disabled:opacity-40"
                                         >
                                             {deleteItem.isPending
                                                 ? <Loader2 className="w-3 h-3 animate-spin" />
@@ -666,7 +666,7 @@ function BotDetailPage() {
 
             {/* ── Mobile tab bar ── */}
             <div className="lg:hidden">
-                <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] mb-6 animate-in stagger-1">
+                <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] mb-6 animate-in stagger-1">
                     {TABS.map((t) => (
                         <button
                             key={t.id}
@@ -674,7 +674,7 @@ function BotDetailPage() {
                             className={cn(
                                 "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-full text-sm font-medium transition-all duration-200",
                                 tab === t.id
-                                    ? "bg-white shadow-sm text-text-primary"
+                                    ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary"
                                     : "text-text-tertiary hover:text-text-secondary",
                             )}
                         >
@@ -697,7 +697,7 @@ function BotDetailPage() {
                 {/* Left column: vertical tabs */}
                 <div>
                     {/* Inline tab strip — horizontal, same pill style */}
-                    <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] mb-6">
+                    <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] mb-6">
                         {TABS.map((t) => (
                             <button
                                 key={t.id}
@@ -705,7 +705,7 @@ function BotDetailPage() {
                                 className={cn(
                                     "flex items-center gap-2 py-2 px-4 rounded-full text-sm font-medium transition-all duration-200",
                                     tab === t.id
-                                        ? "bg-white shadow-sm text-text-primary"
+                                        ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary"
                                         : "text-text-tertiary hover:text-text-secondary",
                                 )}
                             >

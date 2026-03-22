@@ -19,11 +19,6 @@ function LoginPage() {
     const navigate = useNavigate();
     const [showPassword, setShowPassword] = useState(false);
 
-    if (isAuthenticated) {
-        navigate({ to: "/" });
-        return null;
-    }
-
     const {
         register,
         handleSubmit,
@@ -32,6 +27,11 @@ function LoginPage() {
     } = useForm<LoginRequest>({
         resolver: zodResolver(LoginRequestSchema),
     });
+
+    if (isAuthenticated) {
+        navigate({ to: "/" });
+        return null;
+    }
 
     const onSubmit = async (data: LoginRequest) => {
         try {
@@ -95,7 +95,7 @@ function LoginPage() {
                     className="w-full shrink-0"
                     style={{ animation: "login-slide-up 0.5s ease 0.2s both" }}
                 >
-                    <div className="rounded-2xl border border-black/[0.08] bg-white/60 backdrop-blur-sm overflow-hidden mb-4">
+                    <div className="rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white/60 dark:bg-white/[0.05] backdrop-blur-sm overflow-hidden mb-4">
 
                         <input
                             placeholder="Username"
@@ -103,18 +103,18 @@ function LoginPage() {
                             autoCapitalize="none"
                             autoCorrect="off"
                             spellCheck={false}
-                            className="w-full bg-transparent px-4 h-14 text-base caret-primary-500 placeholder:text-text-tertiary focus:outline-none focus:bg-white/30 transition-colors duration-200"
+                            className="w-full bg-transparent px-4 h-14 text-base caret-primary-500 placeholder:text-text-tertiary focus:outline-none focus:bg-white/30 dark:focus:bg-white/8 transition-colors duration-200"
                             {...register("username")}
                         />
 
-                        <div className="h-px bg-black/[0.06] mx-4" />
+                        <div className="h-px bg-black/[0.06] dark:bg-white/[0.08] mx-4" />
 
                         <div className="relative">
                             <input
                                 type={showPassword ? "text" : "password"}
                                 placeholder="Password"
                                 autoComplete="current-password"
-                                className="w-full bg-transparent px-4 h-14 pr-12 text-base caret-primary-500 placeholder:text-text-tertiary focus:outline-none focus:bg-white/30 transition-colors duration-200"
+                                className="w-full bg-transparent px-4 h-14 pr-12 text-base caret-primary-500 placeholder:text-text-tertiary focus:outline-none focus:bg-white/30 dark:focus:bg-white/8 transition-colors duration-200"
                                 {...register("password")}
                             />
                             <button

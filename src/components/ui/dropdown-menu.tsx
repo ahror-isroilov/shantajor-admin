@@ -80,7 +80,7 @@ export function DropdownMenu({
                         ref={menuRef}
                         className={cn(
                             "fixed z-[9999] min-w-[160px]",
-                            "bg-white border border-black/[0.06]",
+                            "bg-white dark:bg-[#1A1A1E] border border-black/[0.06] dark:border-white/[0.08]",
                             "rounded-3xl shadow-[var(--shadow-float)]",
                             "py-1",
                             "animate-pop",
@@ -126,8 +126,8 @@ export function DropdownMenuItem({
             className={cn(
                 "w-full flex items-center gap-2 px-3 py-2 text-sm text-left transition-colors",
                 destructive
-                    ? "text-danger hover:bg-danger/5"
-                    : "text-text-primary hover:bg-black/5",
+                    ? "text-danger hover:bg-danger/5 dark:hover:bg-danger/10"
+                    : "text-text-primary hover:bg-black/5 dark:hover:bg-white/6",
                 className,
             )}
             {...props}

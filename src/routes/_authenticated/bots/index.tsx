@@ -88,11 +88,11 @@ function BotsPage() {
               {inactiveBots.length > 0 && (
                   <div className="mt-6">
                     <div className="flex items-center gap-2 mb-3">
-                      <div className="flex-1 h-px bg-border-subtle" />
+                      <div className="flex-1 h-px bg-border-subtle dark:bg-white/[0.08]" />
                       <span className="text-[11px] font-semibold uppercase tracking-widest text-text-tertiary px-2">
                   Deactivated
                 </span>
-                      <div className="flex-1 h-px bg-border-subtle" />
+                      <div className="flex-1 h-px bg-border-subtle dark:bg-white/[0.08]" />
                     </div>
                     <div className="space-y-3">
                       {inactiveBots.map((bot) => (

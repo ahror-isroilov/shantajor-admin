@@ -7,6 +7,7 @@ import {
     Radio,
     Network,
     ArrowRight,
+    Moon,
 } from "lucide-react";
 import {PageHeader} from "@/components/ui/page-header";
 import {Card, CardTitle} from "@/components/ui/card";
@@ -122,6 +123,7 @@ function DashboardPage() {
                         <QuickLink to="/groups" label="Manage Groups" icon={<Users2 className="w-4 h-4"/>}/>
                         <QuickLink to="/bots" label="Manage Bots" icon={<Bot className="w-4 h-4"/>}/>
                         <QuickLink to="/bots/new" label="Register New Bot" icon={<Bot className="w-4 h-4"/>}/>
+                        <QuickLink to="/theme" label="Choose theme" icon={<Moon className="w-4 h-4"/>}/>
                     </div>
                 </Card>
             </div>

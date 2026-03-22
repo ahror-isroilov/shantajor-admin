@@ -2,13 +2,13 @@ import { type HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
 type BadgeVariant =
-  | "default"
-  | "success"
-  | "warning"
-  | "danger"
-  | "info"
-  | "neutral"
-  | "primary";
+    | "default"
+    | "success"
+    | "warning"
+    | "danger"
+    | "info"
+    | "neutral"
+    | "primary";
 
 interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   variant?: BadgeVariant;
@@ -16,13 +16,13 @@ interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const variantStyles: Record<BadgeVariant, string> = {
-  default: "bg-black/5 text-text-secondary",
-  success: "bg-success-light text-green-700",
-  warning: "bg-warning-light text-yellow-700",
-  danger: "bg-danger-light text-red-700",
-  info: "bg-info-light text-blue-700",
-  neutral: "bg-black/5 text-text-tertiary",
-  primary: "bg-primary-50 text-primary-700",
+  default: "bg-black/5 dark:bg-white/8 text-text-secondary",
+  success: "bg-success-light dark:bg-success/15 text-green-700 dark:text-green-400",
+  warning: "bg-warning-light dark:bg-warning/15 text-yellow-700 dark:text-yellow-400",
+  danger: "bg-danger-light dark:bg-danger/15 text-red-700 dark:text-red-400",
+  info: "bg-info-light dark:bg-info/15 text-blue-700 dark:text-blue-400",
+  neutral: "bg-black/5 dark:bg-white/8 text-text-tertiary",
+  primary: "bg-primary-50 dark:bg-primary-500/15 text-primary-700 dark:text-primary-400",
 };
 
 const dotColors: Record<BadgeVariant, string> = {
@@ -36,27 +36,27 @@ const dotColors: Record<BadgeVariant, string> = {
 };
 
 export function Badge({
-  className,
-  variant = "default",
-  dot = false,
-  children,
-  ...props
-}: BadgeProps) {
+                        className,
+                        variant = "default",
+                        dot = false,
+                        children,
+                        ...props
+                      }: BadgeProps) {
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium",
-        variantStyles[variant],
-        className,
-      )}
-      {...props}
-    >
+      <span
+          className={cn(
+              "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium",
+              variantStyles[variant],
+              className,
+          )}
+          {...props}
+      >
       {dot && (
-        <span
-          className={cn("w-1.5 h-1.5 rounded-full shrink-0", dotColors[variant])}
-        />
+          <span
+              className={cn("w-1.5 h-1.5 rounded-full shrink-0", dotColors[variant])}
+          />
       )}
-      {children}
+        {children}
     </span>
   );
 }
