@@ -2,12 +2,15 @@ import { type ReactNode } from "react";
 import { Sidebar } from "./sidebar";
 import { BottomNav } from "./bottom-nav";
 import { MobileHeader } from "./mobile-header";
+import { useTelegramBackButton } from "@/hooks/use-telegram-back-button";
 
 interface AppLayoutProps {
   children: ReactNode;
 }
 
 export function AppLayout({ children }: AppLayoutProps) {
+  useTelegramBackButton();
+
   return (
     <div className="min-h-dvh bg-surface">
       <Sidebar />
