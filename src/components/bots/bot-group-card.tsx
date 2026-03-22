@@ -16,9 +16,7 @@ export function BotGroupCard({ bot, onVerify, verifying }: BotGroupCardProps) {
   const [verifyResult, setVerifyResult] = useState<VerifyBotResponse | null>(null);
 
   const displayStatus = verifyResult ? verifyResult.status : bot.onboardingStatus;
-  const displayNotes = verifyResult ? verifyResult.notes : bot.onboardingNotes;
-  const fixStepsA = verifyResult?.fixStepsA ?? bot.fixStepsA;
-  const fixStepsB = verifyResult?.fixStepsB ?? bot.fixStepsB;
+  const fixSteps = verifyResult?.fixSteps ?? bot.fixSteps ?? [];
   const needsFix = displayStatus === "warning" || displayStatus === "blocked";
 
   const handleVerify = async () => {
@@ -62,14 +60,8 @@ export function BotGroupCard({ bot, onVerify, verifying }: BotGroupCardProps) {
             </Button>
           </div>
 
-          {displayNotes && (
-              <p className="text-xs text-text-secondary mt-2 bg-warning-light/50 rounded-lg px-3 py-2">
-                {displayNotes}
-              </p>
-          )}
-
-          {needsFix && (
-              <FixStepsAccordion stepsA={fixStepsA} stepsB={fixStepsB} />
+          {needsFix && fixSteps.length > 0 && (
+              <FixStepsAccordion steps={fixSteps} />
           )}
 
           {bot.lastVerifiedAt && (

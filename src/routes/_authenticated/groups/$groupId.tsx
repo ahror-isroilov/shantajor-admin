@@ -106,21 +106,18 @@ function HealthTab({
                        groupId,
                        onboardingStatus,
                        lastVerifiedAt,
-                       fixStepsA: initialFixStepsA,
-                       fixStepsB: initialFixStepsB,
+                       fixSteps: initialFixSteps,
                    }: {
     groupId: number;
     onboardingStatus: OnboardingStatus;
     lastVerifiedAt?: string | null;
-    fixStepsA?: string[];
-    fixStepsB?: string[];
+    fixSteps?: string[];
 }) {
     const verify = useVerifyGroup(groupId);
     const [verifyResult, setVerifyResult] = useState<GroupVerifyResponse | null>(null);
 
     const status = verifyResult?.status ?? onboardingStatus;
-    const fixStepsA = verifyResult?.fixStepsA ?? initialFixStepsA ?? [];
-    const fixStepsB = verifyResult?.fixStepsB ?? initialFixStepsB ?? [];
+    const fixSteps = verifyResult?.fixSteps ?? initialFixSteps ?? [];
     const checkedAt = verifyResult?.checkedAt ?? lastVerifiedAt;
 
     const friendlyNotes: Record<HealthStatusKey, string | null> = {
@@ -193,13 +190,10 @@ function HealthTab({
             </Card>
 
             {/* Fix steps */}
-            {fixStepsA.length > 0 && (
+            {(status === "warning" || status === "blocked") && fixSteps.length > 0 && (
                 <Card>
                     <CardTitle className="mb-4">How to fix</CardTitle>
-                    <FixStepsAccordion
-                        stepsA={fixStepsA}
-                        stepsB={fixStepsB}
-                    />
+                    <FixStepsAccordion steps={fixSteps} />
                 </Card>
             )}
 
@@ -469,8 +463,7 @@ function GroupDetailPage() {
                         groupId={groupId}
                         onboardingStatus={healthStatus}
                         lastVerifiedAt={group.lastVerifiedAt}
-                        fixStepsA={(group as any).fixStepsA}
-                        fixStepsB={(group as any).fixStepsB}
+                        fixSteps={(group as any).fixSteps}
                     />
                 )}
             </div>

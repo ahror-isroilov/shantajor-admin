@@ -94,8 +94,7 @@ export const GroupSummarySchema = z.object({
 });
 
 export const GroupDetailSchema = GroupSummarySchema.extend({
-  fixStepsA: z.array(z.string()).optional().default([]),
-  fixStepsB: z.array(z.string()).optional().default([]),
+  fixSteps: z.array(z.string()).optional().default([]),
 });
 
 export const GroupVerifyResponseSchema = z.object({
@@ -103,8 +102,7 @@ export const GroupVerifyResponseSchema = z.object({
   groupTitle: z.string(),
   status: OnboardingStatus,
   notes: z.string().nullable(),
-  fixStepsA: z.array(z.string()),
-  fixStepsB: z.array(z.string()),
+  fixSteps: z.array(z.string()),
   checkedAt: z.string(),
 });
 
@@ -256,8 +254,7 @@ export const RegisteredBotDetailSchema = z.object({
   groupActive: z.boolean().nullable(),
   onboardingStatus: OnboardingStatus,
   onboardingNotes: z.string().nullable(),
-  fixStepsA: z.array(z.string()),
-  fixStepsB: z.array(z.string()),
+  fixSteps: z.array(z.string()),
   lastVerifiedAt: z.string().nullable(),
   registeredAt: z.string(),
   // New config fields
@@ -286,8 +283,7 @@ export const SetupInstructionsSchema = z.object({
 export const VerifyBotResponseSchema = z.object({
   status: OnboardingStatus,
   notes: z.string().nullable(),
-  fixStepsA: z.array(z.string()),
-  fixStepsB: z.array(z.string()),
+  fixSteps: z.array(z.string()),
   checkedAt: z.string(),
 });
 
