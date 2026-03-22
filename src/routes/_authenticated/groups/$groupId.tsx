@@ -169,7 +169,7 @@ function HealthTab({
                     <div className="min-w-0">
                         <div className="text-sm font-semibold text-text-primary">{cfg.label}</div>
                         {notes && (
-                            <p className="text-xs text-text-secondary mt-1 leading-relaxed">{notes}</p>
+                            <p className="text-xs text-text-secondary mt-1 leading-relaxed line-clamp-3">{notes}</p>
                         )}
                     </div>
                 </div>
