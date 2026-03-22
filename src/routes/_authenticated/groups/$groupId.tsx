@@ -284,35 +284,76 @@ function GroupDetailPage() {
 
     return (
         <div className="animate-in">
-            {/* Back nav */}
-            <div className="mb-4">
-                <Link to="/groups">
-                    <Button variant="ghost" size="sm">
-                        <ArrowLeft className="w-4 h-4"/>
-                        Back to groups
-                    </Button>
-                </Link>
-            </div>
-
-            {/* Header */}
-            <PageHeader
-                title={group.title}
-                description={`ID: ${group.groupId}`}
-                action={
+            {/* ── Compact mobile header ── */}
+            <div className="lg:hidden mb-3">
+                {/* Row 1: back + title + action */}
+                <div className="flex items-center gap-2 mb-2">
+                    <Link to="/groups">
+                        <button className="p-1.5 -ml-1.5 rounded-xl text-text-tertiary hover:text-text-primary hover:bg-black/5 dark:hover:bg-white/6 transition-colors">
+                            <ArrowLeft className="w-4 h-4"/>
+                        </button>
+                    </Link>
+                    <div className="flex-1 min-w-0">
+                        <div className="text-base font-bold text-text-primary truncate leading-tight">{group.title}</div>
+                    </div>
                     <Button
                         variant={group.active ? "danger" : "secondary"}
                         size="sm"
                         onClick={handleToggleStatus}
                         loading={toggleStatus.isPending}
                     >
-                        {group.active ? (
-                            <><PowerOff className="w-4 h-4"/> Deactivate</>
-                        ) : (
-                            <><Power className="w-4 h-4"/> Activate</>
-                        )}
+                        {group.active ? <PowerOff className="w-3.5 h-3.5"/> : <Power className="w-3.5 h-3.5"/>}
+                        {group.active ? "Deactivate" : "Activate"}
                     </Button>
-                }
-            />
+                </div>
+                {/* Row 2: status badges */}
+                <div className="flex items-center gap-1.5 flex-wrap">
+                    <Badge variant={group.active ? "success" : "neutral"} dot>
+                        {group.active ? "Active" : "Inactive"}
+                    </Badge>
+                    <MoodBadge mood={group.currentMood}/>
+                    <Badge variant="default">
+                        {group.memberCount} member{group.memberCount !== 1 ? "s" : ""}
+                    </Badge>
+                </div>
+            </div>
+
+            {/* ── Desktop header ── */}
+            <div className="hidden lg:block mb-4">
+                <Link to="/groups">
+                    <Button variant="ghost" size="sm"><ArrowLeft className="w-4 h-4"/> Back to groups</Button>
+                </Link>
+            </div>
+            <div className="hidden lg:block">
+                <PageHeader
+                    title={group.title}
+                    description={`ID: ${group.groupId}`}
+                    action={
+                        <Button
+                            variant={group.active ? "danger" : "secondary"}
+                            size="sm"
+                            onClick={handleToggleStatus}
+                            loading={toggleStatus.isPending}
+                        >
+                            {group.active ? <><PowerOff className="w-4 h-4"/> Deactivate</> : <><Power className="w-4 h-4"/> Activate</>}
+                        </Button>
+                    }
+                />
+                <div className="flex items-center gap-2 mb-5 flex-wrap">
+                    <Badge variant={group.active ? "success" : "neutral"} dot>
+                        {group.active ? "Active" : "Inactive"}
+                    </Badge>
+                    <MoodBadge mood={group.currentMood}/>
+                    <Badge variant="default">
+                        {group.memberCount} member{group.memberCount !== 1 ? "s" : ""}
+                    </Badge>
+                    {group.lastActiveAt && (
+                        <span className="text-[11px] text-text-tertiary">
+                            Active {formatDistanceToNow(new Date(group.lastActiveAt), {addSuffix: true})}
+                        </span>
+                    )}
+                </div>
+            </div>
 
             {/* Reactivate error banner */}
             {reactivateError && (
@@ -342,25 +383,8 @@ function GroupDetailPage() {
                 </div>
             )}
 
-            {/* Status row */}
-            <div className="flex items-center gap-2 mb-5 flex-wrap">
-                <Badge variant={group.active ? "success" : "neutral"} dot>
-                    {group.active ? "Active" : "Inactive"}
-                </Badge>
-                <MoodBadge mood={group.currentMood}/>
-                <Badge variant="default">
-                    {group.memberCount} member{group.memberCount !== 1 ? "s" : ""}
-                </Badge>
-                {group.lastActiveAt && (
-                    <span className="text-[11px] text-text-tertiary">
-                        Active{" "}
-                        {formatDistanceToNow(new Date(group.lastActiveAt), {addSuffix: true})}
-                    </span>
-                )}
-            </div>
-
             {/* Tab bar */}
-            <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] mb-6 animate-in stagger-1">
+            <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] mb-4 animate-in stagger-1">
                 {tabs.map((tab) => (
                     <button
                         key={tab.id}

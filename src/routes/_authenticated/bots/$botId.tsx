@@ -618,41 +618,63 @@ function BotDetailPage() {
 
     return (
         <div className="animate-in">
-            {/* Back nav */}
-            <div className="mb-4">
-                <Link to="/bots">
-                    <Button variant="ghost" size="sm">
-                        <ArrowLeft className="w-4 h-4" />
-                        Back to bots
-                    </Button>
-                </Link>
-            </div>
-
-            {/* Header */}
-            <PageHeader
-                title={`@${bot.botUsername}`}
-                description={bot.botName}
-                action={
+            {/* ── Compact mobile header ── */}
+            <div className="lg:hidden mb-3">
+                {/* Row 1: back + title + action */}
+                <div className="flex items-center gap-2 mb-2">
+                    <Link to="/bots">
+                        <button className="p-1.5 -ml-1.5 rounded-xl text-text-tertiary hover:text-text-primary hover:bg-black/5 dark:hover:bg-white/6 transition-colors">
+                            <ArrowLeft className="w-4 h-4" />
+                        </button>
+                    </Link>
+                    <div className="flex-1 min-w-0">
+                        <div className="text-base font-bold text-text-primary truncate leading-tight">@{bot.botUsername}</div>
+                    </div>
                     <Button variant="danger" size="sm" onClick={() => setDeleteOpen(true)}>
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="w-3.5 h-3.5" />
                         Deactivate
                     </Button>
-                }
-            />
+                </div>
+                {/* Row 2: status badges */}
+                <div className="flex items-center gap-1.5 flex-wrap">
+                    <Badge variant={bot.active ? "success" : "neutral"} dot>
+                        Bot {bot.active ? "active" : "inactive"}
+                    </Badge>
+                    {bot.groupId != null && (
+                        <OnboardingStatusBadge status={bot.onboardingStatus} />
+                    )}
+                </div>
+            </div>
 
-            {/* Status row */}
-            <div className="flex items-center gap-2 mb-5 flex-wrap lg:hidden">
-                <Badge variant={bot.active ? "success" : "neutral"} dot>
-                    Bot {bot.active ? "active" : "inactive"}
-                </Badge>
-                {bot.groupId != null && (
-                    <OnboardingStatusBadge status={bot.onboardingStatus} />
-                )}
+            {/* ── Desktop header ── */}
+            <div className="hidden lg:block mb-4">
+                <Link to="/bots">
+                    <Button variant="ghost" size="sm"><ArrowLeft className="w-4 h-4" /> Back to bots</Button>
+                </Link>
+            </div>
+            <div className="hidden lg:block">
+                <PageHeader
+                    title={`@${bot.botUsername}`}
+                    description={bot.botName}
+                    action={
+                        <Button variant="danger" size="sm" onClick={() => setDeleteOpen(true)}>
+                            <Trash2 className="w-4 h-4" /> Deactivate
+                        </Button>
+                    }
+                />
+                <div className="flex items-center gap-2 mb-5 flex-wrap">
+                    <Badge variant={bot.active ? "success" : "neutral"} dot>
+                        Bot {bot.active ? "active" : "inactive"}
+                    </Badge>
+                    {bot.groupId != null && (
+                        <OnboardingStatusBadge status={bot.onboardingStatus} />
+                    )}
+                </div>
             </div>
 
             {/* Attention banner */}
             {bot.groupId != null && needsAttention && (
-                <div className="flex items-center gap-3 p-4 rounded-2xl bg-warning-light dark:bg-warning/10 border border-yellow-200 dark:border-warning/20 mb-5 animate-in stagger-1">
+                <div className="flex items-center gap-3 p-3 rounded-2xl bg-warning-light dark:bg-warning/10 border border-yellow-200 dark:border-warning/20 mb-4 animate-in stagger-1">
                     <div>
                         <div className="text-sm font-medium text-yellow-800 dark:text-yellow-400">Group needs attention</div>
                         <div className="text-xs text-yellow-700 dark:text-yellow-500 mt-0.5">
@@ -666,7 +688,7 @@ function BotDetailPage() {
 
             {/* ── Mobile tab bar ── */}
             <div className="lg:hidden">
-                <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] mb-6 animate-in stagger-1">
+                <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] mb-4 animate-in stagger-1">
                     {TABS.map((t) => (
                         <button
                             key={t.id}
