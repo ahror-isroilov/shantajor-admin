@@ -31,8 +31,8 @@ export function useMediaList(filters: MediaFilters = {}) {
         params.set("size", String(filters.size ?? 20));
 
         const raw = await api
-          .get("admin/media", { searchParams: params })
-          .json<unknown>();
+            .get("admin/media", { searchParams: params })
+            .json<unknown>();
         return normalizePage<MediaItem>(raw);
       } catch (error) {
         return handleApiError(error);
@@ -62,8 +62,8 @@ export function useCreateMedia() {
     mutationFn: async (data: CreateMedia) => {
       try {
         return await api
-          .post("admin/media", { json: data })
-          .json<MediaItem>();
+            .post("admin/media", { json: data })
+            .json<MediaItem>();
       } catch (error) {
         return handleApiError(error);
       }
@@ -72,7 +72,7 @@ export function useCreateMedia() {
       qc.invalidateQueries({ queryKey: queryKeys.media.all() });
       toast.success("Media item created");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: () => toast.error("Something went wrong. Please try again."),
   });
 }
 
@@ -83,8 +83,8 @@ export function useUpdateMedia(id: number) {
     mutationFn: async (data: UpdateMedia) => {
       try {
         return await api
-          .put(`admin/media/${id}`, { json: data })
-          .json<MediaItem>();
+            .put(`admin/media/${id}`, { json: data })
+            .json<MediaItem>();
       } catch (error) {
         return handleApiError(error);
       }
@@ -94,7 +94,7 @@ export function useUpdateMedia(id: number) {
       qc.invalidateQueries({ queryKey: queryKeys.media.detail(id) });
       toast.success("Media item updated");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: () => toast.error("Something went wrong. Please try again."),
   });
 }
 
@@ -113,6 +113,6 @@ export function useDeleteMedia() {
       qc.invalidateQueries({ queryKey: queryKeys.media.all() });
       toast.success("Media item deactivated");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: () => toast.error("Something went wrong. Please try again."),
   });
 }

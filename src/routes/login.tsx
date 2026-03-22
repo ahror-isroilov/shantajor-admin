@@ -43,7 +43,7 @@ function LoginPage() {
                 if (err.status === 401 || err.status === 405) {
                     setError("password", { message: "Invalid username or password" });
                 } else {
-                    toast.error(err.message);
+                    toast.error("Login failed. Please try again.");
                 }
             }
         }

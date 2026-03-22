@@ -80,7 +80,7 @@ export function useRegisterBot() {
       qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
       toast.success("Bot registered successfully");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: () => toast.error("Something went wrong. Please try again."),
   });
 }
 
@@ -102,7 +102,7 @@ export function useUpdateBot(botId: number) {
       qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
       toast.success("Bot updated");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: () => toast.error("Something went wrong. Please try again."),
   });
 }
 
@@ -121,7 +121,7 @@ export function useDeleteBot() {
       qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
       toast.success("Bot deactivated");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: () => toast.error("Something went wrong. Please try again."),
   });
 }
 
@@ -142,7 +142,7 @@ export function useReactivateBot() {
       qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
       toast.success("Bot reactivated");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: () => toast.error("Something went wrong. Please try again."),
   });
 }
 
@@ -161,7 +161,7 @@ export function usePermanentDeleteBot() {
       qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
       toast.success("Bot permanently deleted");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: () => toast.error("Something went wrong. Please try again."),
   });
 }
 
@@ -198,7 +198,7 @@ export function useVerifyBot(botId: number) {
       qc.invalidateQueries({ queryKey: queryKeys.bots.detail(botId) });
       qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: () => toast.error("Something went wrong. Please try again."),
   });
 }
 
@@ -237,7 +237,7 @@ export function useUpdateBotConfig(botId: number) {
       qc.invalidateQueries({ queryKey: queryKeys.bots.detail(botId) });
       toast.success("Config saved");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: () => toast.error("Something went wrong. Please try again."),
   });
 }
 
@@ -298,7 +298,7 @@ export function useUpsertKnowledge(botId: number) {
       qc.invalidateQueries({ queryKey: queryKeys.bots.knowledge(botId) });
       qc.invalidateQueries({ queryKey: queryKeys.bots.knowledgeSummary(botId) });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: () => toast.error("Something went wrong. Please try again."),
   });
 }
 
@@ -316,6 +316,6 @@ export function useDeleteKnowledge(botId: number) {
       qc.invalidateQueries({ queryKey: queryKeys.bots.knowledge(botId) });
       qc.invalidateQueries({ queryKey: queryKeys.bots.knowledgeSummary(botId) });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: () => toast.error("Something went wrong. Please try again."),
   });
 }

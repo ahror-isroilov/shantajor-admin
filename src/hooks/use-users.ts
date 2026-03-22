@@ -27,8 +27,8 @@ export function useAdminUsers(params: UserListParams = {}) {
         searchParams.set("page", String(page));
         searchParams.set("size", String(size));
         const raw = await api
-          .get("admin/users", { searchParams })
-          .json<unknown>();
+            .get("admin/users", { searchParams })
+            .json<unknown>();
         return normalizePage<AdminUser>(raw);
       } catch (error) {
         return handleApiError(error);
@@ -58,8 +58,8 @@ export function useCreateAdminUser() {
     mutationFn: async (data: CreateAdminUser) => {
       try {
         return await api
-          .post("admin/users", { json: data })
-          .json<AdminUser>();
+            .post("admin/users", { json: data })
+            .json<AdminUser>();
       } catch (error) {
         return handleApiError(error);
       }
@@ -68,7 +68,7 @@ export function useCreateAdminUser() {
       qc.invalidateQueries({ queryKey: queryKeys.users.all() });
       toast.success("User created");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: () => toast.error("Something went wrong. Please try again."),
   });
 }
 
@@ -79,8 +79,8 @@ export function useUpdateAdminUser(id: number) {
     mutationFn: async (data: UpdateAdminUser) => {
       try {
         return await api
-          .put(`admin/users/${id}`, { json: data })
-          .json<AdminUser>();
+            .put(`admin/users/${id}`, { json: data })
+            .json<AdminUser>();
       } catch (error) {
         return handleApiError(error);
       }
@@ -90,7 +90,7 @@ export function useUpdateAdminUser(id: number) {
       qc.invalidateQueries({ queryKey: queryKeys.users.detail(id) });
       toast.success("User updated");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: () => toast.error("Something went wrong. Please try again."),
   });
 }
 
@@ -104,7 +104,7 @@ export function useChangePassword(id: number) {
       }
     },
     onSuccess: () => toast.success("Password changed"),
-    onError: (err: Error) => toast.error(err.message),
+    onError: () => toast.error("Something went wrong. Please try again."),
   });
 }
 
@@ -123,6 +123,6 @@ export function useDeleteAdminUser() {
       qc.invalidateQueries({ queryKey: queryKeys.users.all() });
       toast.success("User deactivated");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: () => toast.error("Something went wrong. Please try again."),
   });
 }

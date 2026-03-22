@@ -240,7 +240,7 @@ function GroupDetailPage() {
                     // Switch to health tab to show the issue
                     setActiveTab("health");
                 } else {
-                    toast.error(err.message);
+                    toast.error("Something went wrong. Please try again.");
                 }
             },
         });
