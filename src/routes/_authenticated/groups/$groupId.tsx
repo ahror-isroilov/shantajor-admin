@@ -105,14 +105,12 @@ const statusConfig: Record<HealthStatusKey, HealthStatusCfg> = {
 function HealthTab({
                        groupId,
                        onboardingStatus,
-                       onboardingNotes,
                        lastVerifiedAt,
                        fixStepsA: initialFixStepsA,
                        fixStepsB: initialFixStepsB,
                    }: {
     groupId: number;
     onboardingStatus: OnboardingStatus;
-    onboardingNotes?: string | null;
     lastVerifiedAt?: string | null;
     fixStepsA?: string[];
     fixStepsB?: string[];
@@ -121,10 +119,17 @@ function HealthTab({
     const [verifyResult, setVerifyResult] = useState<GroupVerifyResponse | null>(null);
 
     const status = verifyResult?.status ?? onboardingStatus;
-    const notes = verifyResult?.notes ?? onboardingNotes;
     const fixStepsA = verifyResult?.fixStepsA ?? initialFixStepsA ?? [];
     const fixStepsB = verifyResult?.fixStepsB ?? initialFixStepsB ?? [];
     const checkedAt = verifyResult?.checkedAt ?? lastVerifiedAt;
+
+    const friendlyNotes: Record<HealthStatusKey, string | null> = {
+        healthy:  null,
+        warning:  "The bot is in the group but doesn't have admin permissions. It may miss some messages.",
+        blocked:  "The bot is not in this group or was removed. Add it back to restore functionality.",
+        pending:  null,
+    };
+    const notes = friendlyNotes[(status as HealthStatusKey) in friendlyNotes ? (status as HealthStatusKey) : "pending"];
 
     const cfg: HealthStatusCfg = statusConfig[(status as HealthStatusKey) in statusConfig ? (status as HealthStatusKey) : "pending"];
     const StatusIcon = cfg.icon;
@@ -169,7 +174,7 @@ function HealthTab({
                     <div className="min-w-0">
                         <div className="text-sm font-semibold text-text-primary">{cfg.label}</div>
                         {notes && (
-                            <p className="text-xs text-text-secondary mt-1 leading-relaxed line-clamp-3">{notes}</p>
+                            <p className="text-xs text-text-secondary mt-1 leading-relaxed">{notes}</p>
                         )}
                     </div>
                 </div>
@@ -439,7 +444,6 @@ function GroupDetailPage() {
                     <HealthTab
                         groupId={groupId}
                         onboardingStatus={healthStatus}
-                        onboardingNotes={group.onboardingNotes}
                         lastVerifiedAt={group.lastVerifiedAt}
                         fixStepsA={(group as any).fixStepsA}
                         fixStepsB={(group as any).fixStepsB}
