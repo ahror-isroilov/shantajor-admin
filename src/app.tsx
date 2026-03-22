@@ -1,4 +1,5 @@
 import {useEffect} from "react";
+import type React from "react";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {RouterProvider, createRouter} from "@tanstack/react-router";
 import {Toaster} from "sonner";
@@ -49,6 +50,9 @@ export function App() {
                     <InnerApp/>
                     <Toaster
                         position="top-right"
+                        style={{
+                            top: "max(var(--tg-safe-top, 0px), env(safe-area-inset-top, 0px))",
+                        } as React.CSSProperties}
                         toastOptions={{
                             style: {
                                 background: "var(--color-surface-raised)",
