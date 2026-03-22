@@ -465,10 +465,10 @@ function KnowledgeTab({
                     </div>
                 ) : (
                     /* Scroll container */
-                    <div className="relative">
+                    <div className="relative rounded-2xl overflow-hidden -mt-2">
                         <div
                             ref={scrollRef}
-                            className="overflow-y-auto scrollbar-none max-h-[360px] space-y-2 -mt-2"
+                            className="overflow-y-auto scrollbar-none max-h-[360px] space-y-2"
                         >
                             {items.map((item) => (
                                 <div
