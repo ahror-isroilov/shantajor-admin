@@ -88,9 +88,25 @@ export const GroupSummarySchema = z.object({
   energy: z.number(),
   activeDirectives: z.number(),
   lastActiveAt: z.string().nullable(),
+  onboardingStatus: OnboardingStatus.optional().default("pending"),
+  onboardingNotes: z.string().nullable().optional(),
+  lastVerifiedAt: z.string().nullable().optional(),
 });
 
-export const GroupDetailSchema = GroupSummarySchema;
+export const GroupDetailSchema = GroupSummarySchema.extend({
+  fixStepsA: z.array(z.string()).optional().default([]),
+  fixStepsB: z.array(z.string()).optional().default([]),
+});
+
+export const GroupVerifyResponseSchema = z.object({
+  groupId: z.number(),
+  groupTitle: z.string(),
+  status: OnboardingStatus,
+  notes: z.string().nullable(),
+  fixStepsA: z.array(z.string()),
+  fixStepsB: z.array(z.string()),
+  checkedAt: z.string(),
+});
 
 export const GroupConfigSchema = z.object({
   botName: z.string(),

@@ -34,6 +34,7 @@ import {
   UpdateBotSchema,
   SetupInstructionsSchema,
   VerifyBotResponseSchema,
+  GroupVerifyResponseSchema,
   AdminUserSchema,
   CreateAdminUserSchema,
   UpdateAdminUserSchema,
@@ -67,6 +68,7 @@ export type UpdateGroupStatus = z.infer<typeof UpdateGroupStatusSchema>;
 export type BotMood = z.infer<typeof BotMoodSchema>;
 export type DirectiveSummary = z.infer<typeof DirectiveSummarySchema>;
 export type MemberProfile = z.infer<typeof MemberProfileSchema>;
+export type GroupVerifyResponse = z.infer<typeof GroupVerifyResponseSchema>;
 
 // Media
 export type MediaItem = z.infer<typeof MediaItemSchema>;

@@ -6,6 +6,7 @@ export {
   useGroupConfig,
   useUpdateGroupConfig,
   useToggleGroupStatus,
+  useVerifyGroup,
   useGroupMood,
   useGroupDirectives,
   useGroupMembers,

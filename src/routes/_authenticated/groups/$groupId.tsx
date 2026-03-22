@@ -10,6 +10,12 @@ import {
     Settings,
     Scroll,
     User,
+    ShieldCheck,
+    RefreshCw,
+    CheckCircle2,
+    AlertTriangle,
+    XCircle,
+    Clock,
 } from "lucide-react";
 import {Card, CardTitle} from "@/components/ui/card";
 import {Badge} from "@/components/ui/badge";
@@ -18,6 +24,7 @@ import {PageHeader} from "@/components/ui/page-header";
 import {Skeleton} from "@/components/ui/skeleton";
 import {EmptyState} from "@/components/ui/empty-state";
 import {MoodBadge, GroupConfigForm, DirectiveList, MemberList} from "@/components/groups";
+import {FixStepsAccordion} from "@/components/bots/fix-steps-accordion";
 import {
     useGroupDetail,
     useGroupConfig,
@@ -26,28 +33,183 @@ import {
     useGroupDirectives,
     useInfiniteGroupMembers,
     useToggleGroupStatus,
+    useVerifyGroup,
 } from "@/hooks";
 import {cn} from "@/lib/utils";
-import type {UpdateGroupConfig} from "@/lib/types";
+import type {UpdateGroupConfig, GroupVerifyResponse, OnboardingStatus} from "@/lib/types";
 import {useHaptics} from "@/hooks/use-haptics.ts";
+import {ApiRequestError} from "@/lib/api-client";
+import {toast} from "sonner";
 
 export const Route = createFileRoute("/_authenticated/groups/$groupId")({
     component: GroupDetailPage,
 });
 
-type TabId = "config" | "directives" | "members";
+type TabId = "config" | "directives" | "members" | "health";
 
 const tabs: { id: TabId; label: string; icon: React.ElementType }[] = [
-    {id: "config", label: "Config", icon: Settings},
+    {id: "config",     label: "Config",     icon: Settings},
     {id: "directives", label: "Directives", icon: Scroll},
-    {id: "members", label: "Members", icon: User},
+    {id: "members",    label: "Members",    icon: User},
+    {id: "health",     label: "Health",     icon: ShieldCheck},
 ];
+
+// ── Health status helpers ─────────────────────────────────────────────────────
+
+type HealthStatusKey = "healthy" | "warning" | "blocked" | "pending";
+type HealthStatusCfg = {
+    icon: React.ElementType;
+    iconClass: string;
+    badgeVariant: "success" | "warning" | "danger" | "neutral";
+    label: string;
+    bg: string;
+    border: string;
+};
+const statusConfig: Record<HealthStatusKey, HealthStatusCfg> = {
+    healthy: {
+        icon: CheckCircle2,
+        iconClass: "text-success",
+        badgeVariant: "success",
+        label: "Healthy",
+        bg: "bg-success-light dark:bg-success/10",
+        border: "border-success/30",
+    },
+    warning: {
+        icon: AlertTriangle,
+        iconClass: "text-warning",
+        badgeVariant: "warning",
+        label: "Needs attention",
+        bg: "bg-warning-light dark:bg-warning/10",
+        border: "border-warning/30",
+    },
+    blocked: {
+        icon: XCircle,
+        iconClass: "text-danger",
+        badgeVariant: "danger",
+        label: "Not working",
+        bg: "bg-danger-light dark:bg-danger/10",
+        border: "border-danger/30",
+    },
+    pending: {
+        icon: Clock,
+        iconClass: "text-text-tertiary",
+        badgeVariant: "neutral",
+        label: "Not yet verified",
+        bg: "bg-black/[0.03] dark:bg-white/[0.04]",
+        border: "border-border-subtle",
+    },
+};
+
+// ── Health tab ────────────────────────────────────────────────────────────────
+
+function HealthTab({
+                       groupId,
+                       onboardingStatus,
+                       onboardingNotes,
+                       lastVerifiedAt,
+                       fixStepsA: initialFixStepsA,
+                       fixStepsB: initialFixStepsB,
+                   }: {
+    groupId: number;
+    onboardingStatus: OnboardingStatus;
+    onboardingNotes?: string | null;
+    lastVerifiedAt?: string | null;
+    fixStepsA?: string[];
+    fixStepsB?: string[];
+}) {
+    const verify = useVerifyGroup(groupId);
+    const [verifyResult, setVerifyResult] = useState<GroupVerifyResponse | null>(null);
+
+    const status = verifyResult?.status ?? onboardingStatus;
+    const notes = verifyResult?.notes ?? onboardingNotes;
+    const fixStepsA = verifyResult?.fixStepsA ?? initialFixStepsA ?? [];
+    const fixStepsB = verifyResult?.fixStepsB ?? initialFixStepsB ?? [];
+    const checkedAt = verifyResult?.checkedAt ?? lastVerifiedAt;
+
+    const cfg: HealthStatusCfg = statusConfig[(status as HealthStatusKey) in statusConfig ? (status as HealthStatusKey) : "pending"];
+    const StatusIcon = cfg.icon;
+
+    const handleVerify = () => {
+        verify.mutate(undefined, {
+            onSuccess: (data) => {
+                setVerifyResult(data);
+                if (data.status === "healthy") {
+                    toast.success("Bot is healthy and active in the group");
+                } else {
+                    toast.warning("Issues found — see steps below");
+                }
+            },
+        });
+    };
+
+    return (
+        <div className="space-y-4 animate-in">
+            {/* Status card */}
+            <Card>
+                <div className="flex items-center justify-between mb-4">
+                    <CardTitle>Bot Health</CardTitle>
+                    <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={handleVerify}
+                        loading={verify.isPending}
+                    >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        Re-check
+                    </Button>
+                </div>
+
+                {/* Status banner */}
+                <div className={cn(
+                    "flex items-start gap-3 p-4 rounded-2xl border mb-4",
+                    cfg.bg, cfg.border,
+                )}>
+                    <StatusIcon className={cn("w-5 h-5 shrink-0 mt-0.5", cfg.iconClass)} />
+                    <div className="min-w-0">
+                        <div className="text-sm font-semibold text-text-primary">{cfg.label}</div>
+                        {notes && (
+                            <p className="text-xs text-text-secondary mt-1 leading-relaxed">{notes}</p>
+                        )}
+                    </div>
+                </div>
+
+                {checkedAt && (
+                    <p className="text-[11px] text-text-tertiary">
+                        Last checked{" "}
+                        {formatDistanceToNow(new Date(checkedAt), {addSuffix: true})}
+                    </p>
+                )}
+            </Card>
+
+            {/* Fix steps */}
+            {fixStepsA.length > 0 && (
+                <Card>
+                    <CardTitle className="mb-4">How to fix</CardTitle>
+                    <FixStepsAccordion
+                        stepsA={fixStepsA}
+                        stepsB={fixStepsB}
+                    />
+                </Card>
+            )}
+
+            {status === "healthy" && (
+                <div className="flex items-center justify-center gap-2 py-6 text-sm text-success">
+                    <CheckCircle2 className="w-5 h-5" />
+                    <span>Everything looks good</span>
+                </div>
+            )}
+        </div>
+    );
+}
+
+// ── Main page ─────────────────────────────────────────────────────────────────
 
 function GroupDetailPage() {
     const {groupId: groupIdStr} = Route.useParams();
     const groupId = Number(groupIdStr);
 
     const [activeTab, setActiveTab] = useState<TabId>("config");
+    const [reactivateError, setReactivateError] = useState<string | null>(null);
 
     const {data: group, isLoading: loadingGroup} = useGroupDetail(groupId);
     const {data: config, isLoading: loadingConfig} = useGroupConfig(groupId);
@@ -60,6 +222,22 @@ function GroupDetailPage() {
 
     const handleConfigSubmit = (data: UpdateGroupConfig) => {
         updateConfig.mutate(data);
+    };
+
+    const handleToggleStatus = () => {
+        if (!group) return;
+        setReactivateError(null);
+        toggleStatus.mutate(!group.active, {
+            onError: (err) => {
+                if (err instanceof ApiRequestError && err.status === 400) {
+                    setReactivateError(err.message);
+                    // Switch to health tab to show the issue
+                    setActiveTab("health");
+                } else {
+                    toast.error(err.message);
+                }
+            },
+        });
     };
 
     if (loadingGroup) {
@@ -90,6 +268,9 @@ function GroupDetailPage() {
                 ? "bg-warning"
                 : "bg-danger";
 
+    const healthStatus = group.onboardingStatus ?? "pending";
+    const showHealthWarning = group.active && (healthStatus === "warning" || healthStatus === "blocked");
+
     return (
         <div className="animate-in">
             {/* Back nav */}
@@ -110,21 +291,45 @@ function GroupDetailPage() {
                     <Button
                         variant={group.active ? "danger" : "secondary"}
                         size="sm"
-                        onClick={() => toggleStatus.mutate(!group.active)}
+                        onClick={handleToggleStatus}
                         loading={toggleStatus.isPending}
                     >
                         {group.active ? (
-                            <>
-                                <PowerOff className="w-4 h-4"/> Deactivate
-                            </>
+                            <><PowerOff className="w-4 h-4"/> Deactivate</>
                         ) : (
-                            <>
-                                <Power className="w-4 h-4"/> Activate
-                            </>
+                            <><Power className="w-4 h-4"/> Activate</>
                         )}
                     </Button>
                 }
             />
+
+            {/* Reactivate error banner */}
+            {reactivateError && (
+                <div className="flex items-start gap-3 p-4 rounded-2xl bg-danger-light dark:bg-danger/10 border border-danger/30 mb-5 animate-in">
+                    <XCircle className="w-5 h-5 text-danger shrink-0 mt-0.5" />
+                    <div>
+                        <div className="text-sm font-semibold text-danger">Cannot activate</div>
+                        <p className="text-xs text-text-secondary mt-0.5">{reactivateError}</p>
+                    </div>
+                </div>
+            )}
+
+            {/* Health warning banner (active but unhealthy) */}
+            {showHealthWarning && !reactivateError && (
+                <div className="flex items-center gap-3 p-4 rounded-2xl bg-warning-light dark:bg-warning/10 border border-warning/30 mb-5 animate-in">
+                    <AlertTriangle className="w-4 h-4 text-warning shrink-0" />
+                    <div className="flex-1 min-w-0">
+                        <div className="text-sm font-medium text-text-primary">Bot may not be receiving messages</div>
+                        <div className="text-xs text-text-secondary mt-0.5">Check the Health tab to diagnose</div>
+                    </div>
+                    <button
+                        onClick={() => setActiveTab("health")}
+                        className="text-xs font-semibold text-warning shrink-0"
+                    >
+                        View
+                    </button>
+                </div>
+            )}
 
             {/* Status row */}
             <div className="flex items-center gap-2 mb-5 flex-wrap">
@@ -137,15 +342,13 @@ function GroupDetailPage() {
                 </Badge>
                 {group.lastActiveAt && (
                     <span className="text-[11px] text-text-tertiary">
-            Active{" "}
-                        {formatDistanceToNow(new Date(group.lastActiveAt), {
-                            addSuffix: true,
-                        })}
-          </span>
+                        Active{" "}
+                        {formatDistanceToNow(new Date(group.lastActiveAt), {addSuffix: true})}
+                    </span>
                 )}
             </div>
 
-            {/* Tab bar — pill style, more rounded */}
+            {/* Tab bar */}
             <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] mb-6 animate-in stagger-1">
                 {tabs.map((tab) => (
                     <button
@@ -153,6 +356,7 @@ function GroupDetailPage() {
                         onClick={() => {
                             impact();
                             setActiveTab(tab.id);
+                            if (tab.id !== "health") setReactivateError(null);
                         }}
                         className={cn(
                             "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-full text-sm font-medium transition-all duration-200",
@@ -171,7 +375,6 @@ function GroupDetailPage() {
             <div className="animate-in">
                 {activeTab === "config" && (
                     <div className="space-y-6">
-                        {/* Mood panel inside config tab */}
                         <Card>
                             <CardTitle className="mb-3">Bot Mood</CardTitle>
                             {loadingMood ? (
@@ -185,43 +388,30 @@ function GroupDetailPage() {
                                         <MoodBadge mood={mood.mood}/>
                                         <div className="flex items-center gap-1.5 text-sm">
                                             <Zap className="w-3.5 h-3.5 text-primary-400"/>
-                                            <span className="font-semibold text-text-primary">
-                        {mood.energy}
-                      </span>
+                                            <span className="font-semibold text-text-primary">{mood.energy}</span>
                                             <span className="text-text-tertiary">/100</span>
                                         </div>
                                     </div>
-
                                     <div className="mb-3">
                                         <div className="h-2 rounded-full bg-black/[0.04] dark:bg-white/[0.08] overflow-hidden">
                                             <div
-                                                className={cn(
-                                                    "h-full rounded-full transition-all duration-700",
-                                                    energyColor,
-                                                )}
+                                                className={cn("h-full rounded-full transition-all duration-700", energyColor)}
                                                 style={{width: `${energyPercent}%`}}
                                             />
                                         </div>
                                     </div>
-
                                     {mood.reason && (
-                                        <p className="text-xs text-text-secondary italic">
-                                            "{mood.reason}"
-                                        </p>
+                                        <p className="text-xs text-text-secondary italic">"{mood.reason}"</p>
                                     )}
                                     <p className="text-[10px] text-text-tertiary mt-2">
                                         Updated{" "}
-                                        {formatDistanceToNow(new Date(mood.updatedAt), {
-                                            addSuffix: true,
-                                        })}
+                                        {formatDistanceToNow(new Date(mood.updatedAt), {addSuffix: true})}
                                     </p>
                                 </div>
                             ) : (
                                 <p className="text-sm text-text-tertiary">No mood data</p>
                             )}
                         </Card>
-
-                        {/* Config form */}
                         <GroupConfigForm
                             config={config}
                             isLoading={loadingConfig}
@@ -232,14 +422,22 @@ function GroupDetailPage() {
                 )}
 
                 {activeTab === "directives" && (
-                    <DirectiveList
-                        directives={directives}
-                        isLoading={loadingDirectives}
-                    />
+                    <DirectiveList directives={directives} isLoading={loadingDirectives}/>
                 )}
 
                 {activeTab === "members" && (
                     <MemberList query={membersQuery}/>
+                )}
+
+                {activeTab === "health" && (
+                    <HealthTab
+                        groupId={groupId}
+                        onboardingStatus={healthStatus}
+                        onboardingNotes={group.onboardingNotes}
+                        lastVerifiedAt={group.lastVerifiedAt}
+                        fixStepsA={(group as any).fixStepsA}
+                        fixStepsB={(group as any).fixStepsB}
+                    />
                 )}
             </div>
         </div>

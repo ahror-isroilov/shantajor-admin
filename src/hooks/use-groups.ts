@@ -7,6 +7,7 @@ import type {
   GroupDetail,
   GroupConfig,
   UpdateGroupConfig,
+  GroupVerifyResponse,
   BotMood,
   DirectiveSummary,
   MemberProfile,
@@ -30,8 +31,8 @@ export function useGroups(params: GroupListParams = {}) {
         searchParams.set("page", String(page));
         searchParams.set("size", String(size));
         const raw = await api
-          .get("admin/groups", { searchParams })
-          .json<unknown>();
+            .get("admin/groups", { searchParams })
+            .json<unknown>();
         return normalizePage<GroupSummary>(raw);
       } catch (error) {
         return handleApiError(error);
@@ -60,8 +61,8 @@ export function useGroupConfig(groupId: number) {
     queryFn: async (): Promise<GroupConfig> => {
       try {
         return await api
-          .get(`admin/groups/${groupId}/config`)
-          .json<GroupConfig>();
+            .get(`admin/groups/${groupId}/config`)
+            .json<GroupConfig>();
       } catch (error) {
         return handleApiError(error);
       }
@@ -77,8 +78,8 @@ export function useUpdateGroupConfig(groupId: number) {
     mutationFn: async (data: UpdateGroupConfig) => {
       try {
         return await api
-          .put(`admin/groups/${groupId}/config`, { json: data })
-          .json<GroupConfig>();
+            .put(`admin/groups/${groupId}/config`, { json: data })
+            .json<GroupConfig>();
       } catch (error) {
         return handleApiError(error);
       }
@@ -99,8 +100,8 @@ export function useToggleGroupStatus(groupId: number) {
     mutationFn: async (active: boolean) => {
       try {
         return await api
-          .patch(`admin/groups/${groupId}/status`, { json: { active } })
-          .json();
+            .patch(`admin/groups/${groupId}/status`, { json: { active } })
+            .json();
       } catch (error) {
         return handleApiError(error);
       }
@@ -109,6 +110,28 @@ export function useToggleGroupStatus(groupId: number) {
       qc.invalidateQueries({ queryKey: queryKeys.groups.all() });
       qc.invalidateQueries({ queryKey: queryKeys.groups.detail(groupId) });
       toast.success("Group status updated");
+    },
+    // Don't show a toast — caller handles the 400 error message in UI
+    onError: () => {},
+  });
+}
+
+export function useVerifyGroup(groupId: number) {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (): Promise<GroupVerifyResponse> => {
+      try {
+        return await api
+            .post(`admin/groups/${groupId}/verify`)
+            .json<GroupVerifyResponse>();
+      } catch (error) {
+        return handleApiError(error);
+      }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.groups.detail(groupId) });
+      qc.invalidateQueries({ queryKey: queryKeys.groups.all() });
     },
     onError: (err: Error) => toast.error(err.message),
   });
@@ -135,8 +158,8 @@ export function useGroupDirectives(groupId: number) {
     queryFn: async (): Promise<DirectiveSummary[]> => {
       try {
         return await api
-          .get(`admin/groups/${groupId}/directives`)
-          .json<DirectiveSummary[]>();
+            .get(`admin/groups/${groupId}/directives`)
+            .json<DirectiveSummary[]>();
       } catch (error) {
         return handleApiError(error);
       }
@@ -162,8 +185,8 @@ export function useGroupMembers(groupId: number, params: MemberListParams = {}) 
         searchParams.set("page", String(page));
         searchParams.set("size", String(size));
         const raw = await api
-          .get(`admin/groups/${groupId}/members`, { searchParams })
-          .json<unknown>();
+            .get(`admin/groups/${groupId}/members`, { searchParams })
+            .json<unknown>();
         return normalizePage<MemberProfile>(raw);
       } catch (error) {
         return handleApiError(error);
@@ -182,8 +205,8 @@ export function useInfiniteGroupMembers(groupId: number) {
         searchParams.set("page", String(pageParam));
         searchParams.set("size", "15");
         const raw = await api
-          .get(`admin/groups/${groupId}/members`, { searchParams })
-          .json<unknown>();
+            .get(`admin/groups/${groupId}/members`, { searchParams })
+            .json<unknown>();
         return normalizePage<MemberProfile>(raw);
       } catch (error) {
         return handleApiError(error);
