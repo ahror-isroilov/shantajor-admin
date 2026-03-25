@@ -9,6 +9,7 @@ interface StatCardProps {
     iconColor?: string;
     className?: string;
     loading?: boolean;
+    onClick?: () => void;
 }
 
 export function StatCard({
@@ -18,9 +19,10 @@ export function StatCard({
                              iconColor = "text-primary-400",
                              className,
                              loading = false,
+                             onClick,
                          }: StatCardProps) {
     return (
-        <Card className={cn("relative overflow-hidden", className)}>
+        <Card className={cn("relative overflow-hidden", className)} onClick={onClick}>
             <div className={cn("w-8 h-8 flex items-center justify-center mb-3", iconColor)}>
                 {icon}
             </div>

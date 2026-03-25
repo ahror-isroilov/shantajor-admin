@@ -200,7 +200,7 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
         { label: "Happy customers",value: summary ? `${summary.positiveRatePct.toFixed(0)}%` : "-", icon: <BarChart2 className="w-4 h-4" />, color: "text-success", bg: "bg-success-light dark:bg-success/15" },
     ];
 
-    const MsgTabBar = () => (
+    const MsgTabBar = ({ scrollRefs }: { scrollRefs: { unanswered: React.RefObject<HTMLDivElement | null>; handoff: React.RefObject<HTMLDivElement | null> } }) => (
         <div className="flex border-b border-border-subtle mb-4">
             {([
                 { id: "handoff" as const, label: "Needs a person", icon: PhoneForwarded, count: handoffTotal, activeColor: "border-danger text-danger", badgeColor: "bg-danger/15 text-danger" },
@@ -208,7 +208,12 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
             ]).map(({ id, label, icon: Icon, count, activeColor, badgeColor }) => (
                 <button
                     key={id}
-                    onClick={() => { selection(); setMsgTab(id); }}
+                    onClick={() => {
+                        selection();
+                        setMsgTab(id);
+                        const ref = id === "unanswered" ? scrollRefs.unanswered : scrollRefs.handoff;
+                        ref.current?.scrollTo({ top: 0, behavior: "instant" });
+                    }}
                     className={cn(
                         "flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold transition-colors border-b-2 -mb-px",
                         msgTab === id ? activeColor : "border-transparent text-text-tertiary hover:text-text-secondary",
@@ -291,7 +296,7 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
 
     const MessagesContent = () => (
         <Card padding="none">
-            <MsgTabBar />
+            <MsgTabBar scrollRefs={{ unanswered: unansweredScrollRef, handoff: handoffScrollRef }} />
             <div className="p-4">
                 {renderMessageList(
                     msgTab,
@@ -431,7 +436,7 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
                         <CardTitle className="mb-0.5">Messages needing attention</CardTitle>
                         <p className="text-xs text-text-tertiary mb-1">Tap a message to see details</p>
                     </div>
-                    <MsgTabBar />
+                    <MsgTabBar scrollRefs={{ unanswered: unansweredScrollRef, handoff: handoffScrollRef }} />
                     <div className="px-4 pb-4">
                         {renderMessageList(
                             msgTab,
@@ -453,6 +458,7 @@ function PlatformPanel({ data, isLoading, isFetching }: {
     isLoading: boolean;
     isFetching: boolean;
 }) {
+    const { impact } = useHaptics();
     return (
         <div className="space-y-4">
             {isLoading ? (
@@ -461,15 +467,15 @@ function PlatformPanel({ data, isLoading, isFetching }: {
                 </div>
             ) : data ? (
                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-                    <div className="animate-in stagger-1"><StatCard icon={<Users2 className="w-5 h-5" />} label="Total Groups" value={data.totalGroups} loading={isFetching} /></div>
-                    <div className="animate-in stagger-2"><StatCard icon={<Radio className="w-5 h-5" />} label="Active Groups" value={data.activeGroups} iconColor="text-success" loading={isFetching} /></div>
-                    <div className="animate-in stagger-3"><StatCard icon={<Zap className="w-5 h-5" />} label="Total Members" value={data.totalMembers} iconColor="text-warning" loading={isFetching} /></div>
-                    <div className="animate-in stagger-4"><StatCard icon={<Scroll className="w-5 h-5" />} label="Active Directives" value={data.activeDirectives} iconColor="text-info" loading={isFetching} /></div>
-                    <div className="animate-in stagger-5"><StatCard icon={<Bot className="w-5 h-5" />} label="Registered Bots" value={data.registeredBots} iconColor="text-primary-500" loading={isFetching} /></div>
-                    <div className="animate-in stagger-6"><StatCard icon={<Network className="w-5 h-5" />} label="Assigned Bots" value={data.assignedBots} iconColor="text-primary-300" loading={isFetching} /></div>
+                    <StatCard icon={<Users2 className="w-5 h-5" />} label="Total Groups" value={data.totalGroups} loading={isFetching} onClick={() => impact("light")} />
+                    <StatCard icon={<Radio className="w-5 h-5" />} label="Active Groups" value={data.activeGroups} iconColor="text-success" loading={isFetching} onClick={() => impact("light")} />
+                    <StatCard icon={<Zap className="w-5 h-5" />} label="Total Members" value={data.totalMembers} iconColor="text-warning" loading={isFetching} onClick={() => impact("light")} />
+                    <StatCard icon={<Scroll className="w-5 h-5" />} label="Active Directives" value={data.activeDirectives} iconColor="text-info" loading={isFetching} onClick={() => impact("light")} />
+                    <StatCard icon={<Bot className="w-5 h-5" />} label="Registered Bots" value={data.registeredBots} iconColor="text-primary-500" loading={isFetching} onClick={() => impact("light")} />
+                    <StatCard icon={<Network className="w-5 h-5" />} label="Assigned Bots" value={data.assignedBots} iconColor="text-primary-300" loading={isFetching} onClick={() => impact("light")} />
                 </div>
             ) : null}
-            {data && <div className="animate-in stagger-6"><MoodChart distribution={data.moodDistribution} loading={isFetching} /></div>}
+            {data && <MoodChart distribution={data.moodDistribution} loading={isFetching} />}
         </div>
     );
 }
@@ -498,7 +504,7 @@ function DashboardPage() {
     const handleBotChange = (id: number) => { impact("light"); setSelectedBotId(id); };
 
     return (
-        <div className="animate-in">
+        <div>
             <div className="mb-5">
                 <h1 className="text-xl font-bold text-text-primary font-display">
                     {getGreeting()}, {user?.username ?? "Admin"}
