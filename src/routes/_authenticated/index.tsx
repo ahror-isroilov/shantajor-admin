@@ -108,6 +108,11 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
     const unansweredScrollRef = useRef<HTMLDivElement>(null);
     const handoffScrollRef    = useRef<HTMLDivElement>(null);
 
+    useEffect(() => {
+        const ref = msgTab === "unanswered" ? unansweredScrollRef : handoffScrollRef;
+        ref.current?.scrollTo({ top: 0 });
+    }, [msgTab]);
+
     const { data: summary, isLoading: ls, isFetching: fs } = useInsightsSummary(bot.id, days);
     const { data: unansweredData, isLoading: lu, isFetching: fu, isFetchingNextPage: luNext, hasNextPage: luHasNext, fetchNextPage: luFetch } = useInsightsUnanswered(bot.id, days);
     const { data: topQuestions, isLoading: lt, isFetching: ft } = useInsightsTopQuestions(bot.id, days);
@@ -200,7 +205,7 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
         { label: "Happy customers",value: summary ? `${summary.positiveRatePct.toFixed(0)}%` : "-", icon: <BarChart2 className="w-4 h-4" />, color: "text-success", bg: "bg-success-light dark:bg-success/15" },
     ];
 
-    const MsgTabBar = ({ scrollRefs }: { scrollRefs: { unanswered: React.RefObject<HTMLDivElement | null>; handoff: React.RefObject<HTMLDivElement | null> } }) => (
+    const MsgTabBar = () => (
         <div className="flex border-b border-border-subtle mb-4">
             {([
                 { id: "handoff" as const, label: "Needs a person", icon: PhoneForwarded, count: handoffTotal, activeColor: "border-danger text-danger", badgeColor: "bg-danger/15 text-danger" },
@@ -211,8 +216,6 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
                     onClick={() => {
                         selection();
                         setMsgTab(id);
-                        const ref = id === "unanswered" ? scrollRefs.unanswered : scrollRefs.handoff;
-                        setTimeout(() => ref.current?.scrollTo({ top: 0, behavior: "instant" }), 0);
                     }}
                     className={cn(
                         "flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold transition-colors border-b-2 -mb-px",
@@ -296,7 +299,7 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
 
     const MessagesContent = () => (
         <Card padding="none">
-            <MsgTabBar scrollRefs={{ unanswered: unansweredScrollRef, handoff: handoffScrollRef }} />
+            <MsgTabBar />
             <div className="p-4">
                 {renderMessageList(
                     msgTab,
@@ -436,7 +439,7 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
                         <CardTitle className="mb-0.5">Messages needing attention</CardTitle>
                         <p className="text-xs text-text-tertiary mb-1">Tap a message to see details</p>
                     </div>
-                    <MsgTabBar scrollRefs={{ unanswered: unansweredScrollRef, handoff: handoffScrollRef }} />
+                    <MsgTabBar />
                     <div className="px-4 pb-4">
                         {renderMessageList(
                             msgTab,
@@ -486,22 +489,29 @@ function DashboardPage() {
     const { user } = useAuth();
     const { impact, selection } = useHaptics();
     const { data, isLoading, isFetching: platformFetching } = useAnalyticsSummary();
-    const { data: botsData } = useBots({ page: 0, size: 50, includeInactive: false });
+    const { data: botsData, isSuccess: botsLoaded } = useBots({ page: 0, size: 50, includeInactive: false });
     const activeBots = botsData?.content ?? [];
     const hasBots = activeBots.length > 0;
 
     const [activeTab, setActiveTab] = useState<DashTab>("insights");
-    const [selectedBotId, setSelectedBotId] = useState<number | null>(null);
+    const [selectedBotId, setSelectedBotId] = useState<number | null>(() => {
+        const stored = sessionStorage.getItem("dashboard_selected_bot");
+        return stored ? Number(stored) : null;
+    });
     const [days, setDays] = useState<7 | 14 | 30>(7);
 
     useEffect(() => {
-        if (!hasBots) setActiveTab("platform");
-    }, [hasBots]);
+        if (botsLoaded && !hasBots) setActiveTab("platform");
+    }, [botsLoaded, hasBots]);
 
     const selectedBot = activeBots.find((b) => b.id === selectedBotId) ?? activeBots[0] ?? null;
 
     const handleTabChange = (tab: DashTab) => { selection(); setActiveTab(tab); };
-    const handleBotChange = (id: number) => { impact("light"); setSelectedBotId(id); };
+    const handleBotChange = (id: number) => {
+        impact("light");
+        setSelectedBotId(id);
+        sessionStorage.setItem("dashboard_selected_bot", String(id));
+    };
 
     return (
         <div>
