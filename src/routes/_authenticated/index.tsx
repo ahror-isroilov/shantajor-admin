@@ -212,7 +212,7 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
                         selection();
                         setMsgTab(id);
                         const ref = id === "unanswered" ? scrollRefs.unanswered : scrollRefs.handoff;
-                        ref.current?.scrollTo({ top: 0, behavior: "instant" });
+                        setTimeout(() => ref.current?.scrollTo({ top: 0, behavior: "instant" }), 0);
                     }}
                     className={cn(
                         "flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold transition-colors border-b-2 -mb-px",
