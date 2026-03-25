@@ -1,4 +1,5 @@
 import { LogOut } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth";
 import {
     DropdownMenu,
@@ -23,8 +24,8 @@ export function MobileHeader() {
                 }}
             >
                 <div className="flex items-center justify-between px-4 h-14 max-w-[640px] mx-auto">
-                    {/* Logo */}
-                    <div className="flex items-center gap-2.5 h-16 shrink-0">
+                    {/* Logo — tapping navigates home */}
+                    <Link to="/" className="flex items-center gap-2.5 h-16 shrink-0 active:opacity-70 transition-opacity">
                         <div className="w-8 h-8 rounded-xl bg-primary-500 flex items-center justify-center">
                             <svg
                                 viewBox="0 0 32 32"
@@ -51,7 +52,7 @@ export function MobileHeader() {
                         <span className="text-base font-semibold tracking-tight font-display">
               Shantajor
             </span>
-                    </div>
+                    </Link>
 
                     {/* User */}
                     <DropdownMenu

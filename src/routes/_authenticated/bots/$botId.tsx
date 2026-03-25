@@ -38,7 +38,7 @@ export const Route = createFileRoute("/_authenticated/bots/$botId")({
     component: BotDetailPage,
 });
 
-// ── Tab definition ────────────────────────────────────────────────────────────
+// ?? Tab definition ????????????????????????????????????????????????????????????
 
 type TabId = "persona" | "config" | "knowledge" | "group";
 
@@ -49,7 +49,7 @@ const TABS: { id: TabId; label: string; icon: React.ElementType }[] = [
     { id: "group",     label: "Group",      icon: Users2 },
 ];
 
-// ── Persona tab ───────────────────────────────────────────────────────────────
+// ?? Persona tab ???????????????????????????????????????????????????????????????
 
 function PersonaTab({
                         bot,
@@ -57,10 +57,17 @@ function PersonaTab({
     bot: NonNullable<ReturnType<typeof useBotDetail>["data"]>;
 }) {
     const updateBot = useUpdateBot(bot.id);
+    const updateConfig = useUpdateBotConfig(bot.id);
+    const { data: styles = [] } = useBotStyles(bot.personaTemplate);
     const [editing, setEditing] = useState(false);
 
     const { control, handleSubmit, reset, formState: { errors } } =
         useForm<UpdateBot>({ resolver: zodResolver(UpdateBotSchema) });
+
+    const { register, handleSubmit: handleStyleSubmit, watch, formState: { isDirty: isStyleDirty } } =
+        useForm<Pick<BotConfig, "communicationStyle">>({
+            defaultValues: { communicationStyle: bot.communicationStyle ?? null },
+        });
 
     const handleSave = (data: UpdateBot) => {
         updateBot.mutate(data, { onSuccess: () => setEditing(false) });
@@ -68,6 +75,7 @@ function PersonaTab({
 
     return (
         <div className="space-y-4 animate-in">
+            {/* Persona card */}
             <Card>
                 {!editing && (
                     <div className="flex items-center justify-between mb-4">
@@ -113,11 +121,53 @@ function PersonaTab({
                     <PersonaDisplay persona={bot.personaTemplate} />
                 )}
             </Card>
+
+            {/* Communication style � directly below persona */}
+            {styles.length > 0 && (
+                <form onSubmit={handleStyleSubmit((d) => updateConfig.mutate(d))}>
+                    <Card>
+                        <div className="flex items-center justify-between mb-4">
+                            <CardTitle>Communication Style</CardTitle>
+                            {isStyleDirty && (
+                                <Button type="submit" size="sm" loading={updateConfig.isPending}>
+                                    <Save className="w-3.5 h-3.5" /> Save
+                                </Button>
+                            )}
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                            {styles.map((s) => {
+                                const current = watch("communicationStyle");
+                                const isActive = current === s.value;
+                                return (
+                                    <label
+                                        key={s.value}
+                                        className={cn(
+                                            "flex items-center gap-2.5 rounded-2xl border-2 px-4 py-3 cursor-pointer transition-all duration-200 select-none",
+                                            isActive
+                                                ? "border-primary-300 bg-primary-50 dark:border-primary-500/50 dark:bg-primary-500/10"
+                                                : "border-transparent bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/[0.05] dark:hover:bg-white/[0.06]",
+                                        )}
+                                    >
+                                        <input type="radio" className="sr-only" value={s.value} {...register("communicationStyle")} />
+                                        <span className={cn(
+                                            "w-3.5 h-3.5 rounded-full border-2 shrink-0 transition-all duration-200",
+                                            isActive ? "bg-primary-500 border-primary-500" : "border-black/20 dark:border-white/20 bg-white dark:bg-white/10",
+                                        )} />
+                                        <span className={cn("text-sm font-medium transition-colors", isActive ? "text-primary-700" : "text-text-secondary")}>
+                      {s.displayName}
+                    </span>
+                                    </label>
+                                );
+                            })}
+                        </div>
+                    </Card>
+                </form>
+            )}
         </div>
     );
 }
 
-// ── Config tab ────────────────────────────────────────────────────────────────
+// ?? Config tab ????????????????????????????????????????????????????????????????
 
 function ConfigTab({
                        bot,
@@ -125,13 +175,12 @@ function ConfigTab({
     bot: NonNullable<ReturnType<typeof useBotDetail>["data"]>;
 }) {
     const updateConfig = useUpdateBotConfig(bot.id);
-    const { data: styles = [] } = useBotStyles(bot.personaTemplate);
 
     const isBusinessPersona =
         bot.personaTemplate === "BUSINESS_ASSISTANT" ||
         bot.personaTemplate === "COMMUNITY_MANAGER";
 
-    const { register, handleSubmit, watch, formState: { isDirty } } =
+    const { register, handleSubmit, formState: { isDirty } } =
         useForm<BotConfig>({
             resolver: zodResolver(BotConfigSchema),
             defaultValues: {
@@ -145,49 +194,6 @@ function ConfigTab({
 
     return (
         <form onSubmit={handleSubmit((d) => updateConfig.mutate(d))} className="space-y-4 animate-in">
-
-            {/* Communication style */}
-            {styles.length > 0 && (
-                <Card>
-                    <CardTitle className="mb-4">Communication Style</CardTitle>
-                    <div className="grid grid-cols-2 gap-2">
-                        {styles.map((s) => {
-                            const current = watch("communicationStyle");
-                            const isActive = current === s.value;
-                            return (
-                                <label
-                                    key={s.value}
-                                    className={cn(
-                                        "flex items-center gap-2.5 rounded-2xl border-2 px-4 py-3 cursor-pointer transition-all duration-200 select-none",
-                                        isActive
-                                            ? "border-primary-300 bg-primary-50 dark:border-primary-500/50 dark:bg-primary-500/10"
-                                            : "border-transparent bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/[0.05] dark:hover:bg-white/[0.06]",
-                                    )}
-                                >
-                                    <input
-                                        type="radio"
-                                        className="sr-only"
-                                        value={s.value}
-                                        {...register("communicationStyle")}
-                                    />
-                                    <span className={cn(
-                                        "w-3.5 h-3.5 rounded-full border-2 shrink-0 transition-all duration-200",
-                                        isActive
-                                            ? "bg-primary-500 border-primary-500"
-                                            : "border-black/20 dark:border-white/20 bg-white dark:bg-white/10",
-                                    )} />
-                                    <span className={cn(
-                                        "text-sm font-medium transition-colors",
-                                        isActive ? "text-primary-700" : "text-text-secondary",
-                                    )}>
-                    {s.displayName}
-                  </span>
-                                </label>
-                            );
-                        })}
-                    </div>
-                </Card>
-            )}
 
             {/* Business details */}
             {isBusinessPersona && (
@@ -221,7 +227,7 @@ function ConfigTab({
                     Optional extra instructions appended to the system prompt
                 </p>
                 <Textarea
-                    placeholder="Always mention our loyalty card program when relevant…"
+                    placeholder="Always mention our loyalty card program when relevant�"
                     className="min-h-[96px]"
                     {...register("customInstructions")}
                 />
@@ -241,7 +247,7 @@ function ConfigTab({
     );
 }
 
-// ── Knowledge tab ─────────────────────────────────────────────────────────────
+// ?? Knowledge tab ?????????????????????????????????????????????????????????????
 
 const CATEGORY_LABELS: Record<KnowledgeCategory, string> = {
     PRODUCT: "Product",
@@ -327,7 +333,7 @@ function KnowledgeFormDialog({
                 </div>
                 <Textarea
                     label="Value"
-                    placeholder="12,000 UZS — double shot, served hot or iced"
+                    placeholder="12,000 UZS � double shot, served hot or iced"
                     error={errors.itemValue?.message}
                     className="min-h-[80px]"
                     {...register("itemValue")}
@@ -410,7 +416,7 @@ function KnowledgeTab({
                     <div>
                         <CardTitle>Knowledge Base</CardTitle>
                         <p className="text-xs text-text-tertiary mt-0.5">
-                            {summaryLoading ? "Loading…" : `${summary?.totalItems ?? 0} total items`}
+                            {summaryLoading ? "Loading�" : `${summary?.totalItems ?? 0} total items`}
                         </p>
                     </div>
                     <Button size="sm" variant="secondary" onClick={openAdd}>
@@ -441,7 +447,7 @@ function KnowledgeTab({
                                     "min-w-[16px] text-center leading-none px-1 py-0.5 rounded-full text-[10px] font-bold",
                                     isActive ? "bg-white/40" : "bg-black/[0.06]",
                                 )}>
-                  {summaryLoading ? "·" : count}
+                  {summaryLoading ? "�" : count}
                 </span>
                             </button>
                         );
@@ -530,7 +536,7 @@ function KnowledgeTab({
     );
 }
 
-// ── Group tab ─────────────────────────────────────────────────────────────────
+// ?? Group tab ?????????????????????????????????????????????????????????????????
 
 function GroupTab({
                       bot,
@@ -571,7 +577,9 @@ function GroupTab({
     );
 }
 
-// ── Main page ─────────────────────────────────────────────────────────────────
+// ?? Insights tab ?????????????????????????????????????????????????????????????
+
+// ?? Main page ?????????????????????????????????????????????????????????????????
 
 function BotDetailPage() {
     const { botId: botIdStr } = Route.useParams();
@@ -611,7 +619,7 @@ function BotDetailPage() {
 
     return (
         <div className="animate-in">
-            {/* ── Compact mobile header ── */}
+            {/* ?? Compact mobile header ?? */}
             <div className="lg:hidden mb-3">
                 {/* Row 1: back + title + action */}
                 <div className="flex items-center gap-2 mb-2">
@@ -639,7 +647,7 @@ function BotDetailPage() {
                 </div>
             </div>
 
-            {/* ── Desktop header ── */}
+            {/* ?? Desktop header ?? */}
             <div className="hidden lg:block mb-4">
                 <Link to="/bots">
                     <Button variant="ghost" size="sm"><ArrowLeft className="w-4 h-4" /> Back to bots</Button>
@@ -679,7 +687,7 @@ function BotDetailPage() {
 
             {/* Desktop: two-column layout; mobile: tab bar + single pane */}
 
-            {/* ── Mobile tab bar ── */}
+            {/* ?? Mobile tab bar ?? */}
             <div className="lg:hidden">
                 <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] mb-4 animate-in stagger-1">
                     {TABS.map((t) => (
@@ -707,11 +715,11 @@ function BotDetailPage() {
                 </div>
             </div>
 
-            {/* ── Desktop two-column layout ── */}
+            {/* ?? Desktop two-column layout ?? */}
             <div className="hidden lg:grid lg:grid-cols-[1fr_360px] lg:gap-6">
                 {/* Left column: vertical tabs */}
                 <div>
-                    {/* Inline tab strip — horizontal, same pill style */}
+                    {/* Inline tab strip � horizontal, same pill style */}
                     <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] mb-6">
                         {TABS.map((t) => (
                             <button

@@ -5,301 +5,301 @@ import { z } from "zod";
 export const AdminRole = z.enum(["SUPER_ADMIN", "OWNER"]);
 
 export const MoodValue = z.enum([
-  "neutral",
-  "amused",
-  "engaged",
-  "bored",
-  "annoyed",
-  "tired",
+    "neutral",
+    "amused",
+    "engaged",
+    "bored",
+    "annoyed",
+    "tired",
 ]);
 
 export const MediaTypeEnum = z.enum(["ST", "GIF", "VOICE"]);
 
 export const MediaGroupEnum = z.enum([
-  "lmao",
-  "roast",
-  "cringe",
-  "clown",
-  "fire",
-  "respect",
-  "award",
-  "aura",
-  "npc",
-  "malades",
-  "sad",
-  "wtf",
-  "awkward",
-  "excited",
-  "weird",
-  "agree",
-  "disgusted",
-  "disappointed",
-  "politician",
+    "lmao",
+    "roast",
+    "cringe",
+    "clown",
+    "fire",
+    "respect",
+    "award",
+    "aura",
+    "npc",
+    "malades",
+    "sad",
+    "wtf",
+    "awkward",
+    "excited",
+    "weird",
+    "agree",
+    "disgusted",
+    "disappointed",
+    "politician",
 ]);
 
 export const PersonaTemplate = z.enum([
-  "SHANTAJOR",
-  "BUSINESS_ASSISTANT",
-  "COMMUNITY_MANAGER",
-  "CUSTOM",
+    "SHANTAJOR",
+    "BUSINESS_ASSISTANT",
+    "COMMUNITY_MANAGER",
+    "CUSTOM",
 ]);
 
 export const OnboardingStatus = z.enum([
-  "pending",
-  "healthy",
-  "warning",
-  "blocked",
+    "pending",
+    "healthy",
+    "warning",
+    "blocked",
 ]);
 
 // ── Auth ─────────────────────────────────────────────────────────────────────
 
 export const LoginRequestSchema = z.object({
-  username: z.string().min(1, "Username is required"),
-  password: z.string().min(1, "Password is required"),
+    username: z.string().min(1, "Username is required"),
+    password: z.string().min(1, "Password is required"),
 });
 
 export const LoginResponseSchema = z.object({
-  token: z.string(),
-  username: z.string(),
-  role: AdminRole,
-  ownerId: z.number().nullable(),
+    token: z.string(),
+    username: z.string(),
+    role: AdminRole,
+    ownerId: z.number().nullable(),
 });
 
 // ── Analytics ────────────────────────────────────────────────────────────────
 
 export const AnalyticsSummarySchema = z.object({
-  totalGroups: z.number(),
-  activeGroups: z.number(),
-  totalMembers: z.number(),
-  activeDirectives: z.number(),
-  registeredBots: z.number(),
-  assignedBots: z.number(),
-  moodDistribution: z.record(z.string(), z.number()),
+    totalGroups: z.number(),
+    activeGroups: z.number(),
+    totalMembers: z.number(),
+    activeDirectives: z.number(),
+    registeredBots: z.number(),
+    assignedBots: z.number(),
+    moodDistribution: z.record(z.string(), z.number()),
 });
 
 // ── Groups ───────────────────────────────────────────────────────────────────
 
 export const GroupSummarySchema = z.object({
-  groupId: z.number(),
-  title: z.string(),
-  active: z.boolean(),
-  memberCount: z.number(),
-  currentMood: MoodValue,
-  energy: z.number(),
-  activeDirectives: z.number(),
-  lastActiveAt: z.string().nullable(),
-  onboardingStatus: OnboardingStatus.optional().default("pending"),
-  onboardingNotes: z.string().nullable().optional(),
-  lastVerifiedAt: z.string().nullable().optional(),
+    groupId: z.number(),
+    title: z.string(),
+    active: z.boolean(),
+    memberCount: z.number(),
+    currentMood: MoodValue,
+    energy: z.number(),
+    activeDirectives: z.number(),
+    lastActiveAt: z.string().nullable(),
+    onboardingStatus: OnboardingStatus.optional().default("pending"),
+    onboardingNotes: z.string().nullable().optional(),
+    lastVerifiedAt: z.string().nullable().optional(),
 });
 
 export const GroupDetailSchema = GroupSummarySchema.extend({
-  fixSteps: z.array(z.string()).optional().default([]),
+    fixSteps: z.array(z.string()).optional().default([]),
 });
 
 export const GroupVerifyResponseSchema = z.object({
-  groupId: z.number(),
-  groupTitle: z.string(),
-  status: OnboardingStatus,
-  notes: z.string().nullable(),
-  fixSteps: z.array(z.string()),
-  checkedAt: z.string(),
+    groupId: z.number(),
+    groupTitle: z.string(),
+    status: OnboardingStatus,
+    notes: z.string().nullable(),
+    fixSteps: z.array(z.string()),
+    checkedAt: z.string(),
 });
 
 export const GroupConfigSchema = z.object({
-  botName: z.string(),
-  baseMood: MoodValue,
-  responseRate: z.number(),
-  customPrompt: z.string().nullable(),
+    botName: z.string(),
+    baseMood: MoodValue,
+    responseRate: z.number(),
+    customPrompt: z.string().nullable(),
 });
 
 export const UpdateGroupConfigSchema = z.object({
-  baseMood: MoodValue.optional(),
-  responseRate: z.number().min(0).max(100).optional(),
-  customPrompt: z.string().optional(),
+    baseMood: MoodValue.optional(),
+    responseRate: z.number().min(0).max(100).optional(),
+    customPrompt: z.string().optional(),
 });
 
 export const UpdateGroupStatusSchema = z.object({
-  active: z.boolean(),
+    active: z.boolean(),
 });
 
 export const BotMoodSchema = z.object({
-  mood: MoodValue,
-  energy: z.number(),
-  reason: z.string().nullable(),
-  updatedAt: z.string(),
+    mood: MoodValue,
+    energy: z.number(),
+    reason: z.string().nullable(),
+    updatedAt: z.string(),
 });
 
 export const DirectiveSummarySchema = z.object({
-  id: z.number(),
-  directive: z.string(),
-  rawText: z.string(),
-  active: z.boolean(),
-  issuedAt: z.string(),
-  expiresAt: z.string().nullable(),
-  revokedAt: z.string().nullable(),
+    id: z.number(),
+    directive: z.string(),
+    rawText: z.string(),
+    active: z.boolean(),
+    issuedAt: z.string(),
+    expiresAt: z.string().nullable(),
+    revokedAt: z.string().nullable(),
 });
 
 export const MemberProfileSchema = z.object({
-  groupId: z.number(),
-  userId: z.number(),
-  name: z.string().nullable(),
-  username: z.string().nullable().optional(),
-  traits: z.string().nullable(),
-  botAttitude: z.string().nullable(),
-  speechStyle: z.string().nullable(),
-  catchphrases: z.string().nullable(),
-  jokePatterns: z.string().nullable(),
-  lastUpdated: z.string().nullable(),
+    groupId: z.number(),
+    userId: z.number(),
+    name: z.string().nullable(),
+    username: z.string().nullable().optional(),
+    traits: z.string().nullable(),
+    botAttitude: z.string().nullable(),
+    speechStyle: z.string().nullable(),
+    catchphrases: z.string().nullable(),
+    jokePatterns: z.string().nullable(),
+    lastUpdated: z.string().nullable(),
 });
 
 // ── Media ────────────────────────────────────────────────────────────────────
 
 export const MediaItemSchema = z.object({
-  id: z.number(),
-  type: MediaTypeEnum,
-  group: MediaGroupEnum,
-  fileId: z.string(),
-  description: z.string().nullable(),
-  active: z.boolean(),
+    id: z.number(),
+    type: MediaTypeEnum,
+    group: MediaGroupEnum,
+    fileId: z.string(),
+    description: z.string().nullable(),
+    active: z.boolean(),
 });
 
 export const CreateMediaSchema = z.object({
-  type: MediaTypeEnum,
-  group: MediaGroupEnum,
-  fileId: z.string().min(1, "File ID is required"),
-  description: z.string().optional(),
+    type: MediaTypeEnum,
+    group: MediaGroupEnum,
+    fileId: z.string().min(1, "File ID is required"),
+    description: z.string().optional(),
 });
 
 export const UpdateMediaSchema = z.object({
-  type: MediaTypeEnum.optional(),
-  group: MediaGroupEnum.optional(),
-  description: z.string().optional(),
+    type: MediaTypeEnum.optional(),
+    group: MediaGroupEnum.optional(),
+    description: z.string().optional(),
 });
 
 // ── White-label Bots ─────────────────────────────────────────────────────────
 
 export const CommunicationStyle = z.enum([
-  "FRIENDLY",
-  "PROFESSIONAL",
-  "CONCISE",
-  "ENTHUSIASTIC",
-  "WARM",
+    "FRIENDLY",
+    "PROFESSIONAL",
+    "CONCISE",
+    "ENTHUSIASTIC",
+    "WARM",
 ]);
 
 export const KnowledgeCategory = z.enum([
-  "PRODUCT",
-  "FAQ",
-  "POLICY",
-  "HOURS",
-  "CONTACT",
+    "PRODUCT",
+    "FAQ",
+    "POLICY",
+    "HOURS",
+    "CONTACT",
 ]);
 
 export const CommunicationStyleOptionSchema = z.object({
-  value: CommunicationStyle,
-  displayName: z.string(),
+    value: CommunicationStyle,
+    displayName: z.string(),
 });
 
 export const KnowledgeItemSchema = z.object({
-  id: z.number(),
-  category: KnowledgeCategory,
-  itemKey: z.string(),
-  itemValue: z.string(),
+    id: z.number(),
+    category: KnowledgeCategory,
+    itemKey: z.string(),
+    itemValue: z.string(),
 });
 
 export const KnowledgeCategorySummarySchema = z.object({
-  category: KnowledgeCategory,
-  count: z.number(),
+    category: KnowledgeCategory,
+    count: z.number(),
 });
 
 export const KnowledgeSummarySchema = z.object({
-  categories: z.array(KnowledgeCategorySummarySchema),
-  totalItems: z.number(),
+    categories: z.array(KnowledgeCategorySummarySchema),
+    totalItems: z.number(),
 });
 
 export const UpsertKnowledgeSchema = z.object({
-  category: KnowledgeCategory,
-  itemKey: z.string().min(1, "Key is required"),
-  itemValue: z.string().min(1, "Value is required"),
+    category: KnowledgeCategory,
+    itemKey: z.string().min(1, "Key is required"),
+    itemValue: z.string().min(1, "Value is required"),
 });
 
 export const BotConfigSchema = z.object({
-  communicationStyle: CommunicationStyle.nullable().optional(),
-  businessName: z.string().optional(),
-  businessDescription: z.string().optional(),
-  escalationContact: z.string().optional(),
-  customInstructions: z.string().optional(),
+    communicationStyle: CommunicationStyle.nullable().optional(),
+    businessName: z.string().optional(),
+    businessDescription: z.string().optional(),
+    escalationContact: z.string().optional(),
+    customInstructions: z.string().optional(),
 });
 
 export const RegisteredBotSchema = z.object({
-  id: z.number(),
-  botUsername: z.string(),
-  botName: z.string(),
-  personaTemplate: PersonaTemplate,
-  active: z.boolean(),
-  groupId: z.number().nullable(),
-  groupTitle: z.string().nullable(),
-  onboardingStatus: OnboardingStatus,
-  registeredAt: z.string(),
+    id: z.number(),
+    botUsername: z.string(),
+    botName: z.string(),
+    personaTemplate: PersonaTemplate,
+    active: z.boolean(),
+    groupId: z.number().nullable(),
+    groupTitle: z.string().nullable(),
+    onboardingStatus: OnboardingStatus,
+    registeredAt: z.string(),
 });
 
 export const RegisteredBotDetailSchema = z.object({
-  id: z.number(),
-  botUsername: z.string(),
-  botName: z.string(),
-  personaTemplate: PersonaTemplate,
-  active: z.boolean(),
-  groupId: z.number().nullable(),
-  groupTitle: z.string().nullable(),
-  groupActive: z.boolean().nullable(),
-  onboardingStatus: OnboardingStatus,
-  onboardingNotes: z.string().nullable(),
-  fixSteps: z.array(z.string()),
-  lastVerifiedAt: z.string().nullable(),
-  registeredAt: z.string(),
-  // New config fields
-  communicationStyle: CommunicationStyle.nullable().optional(),
-  businessName: z.string().nullable().optional(),
-  businessDescription: z.string().nullable().optional(),
-  escalationContact: z.string().nullable().optional(),
-  customInstructions: z.string().nullable().optional(),
+    id: z.number(),
+    botUsername: z.string(),
+    botName: z.string(),
+    personaTemplate: PersonaTemplate,
+    active: z.boolean(),
+    groupId: z.number().nullable(),
+    groupTitle: z.string().nullable(),
+    groupActive: z.boolean().nullable(),
+    onboardingStatus: OnboardingStatus,
+    onboardingNotes: z.string().nullable(),
+    fixSteps: z.array(z.string()),
+    lastVerifiedAt: z.string().nullable(),
+    registeredAt: z.string(),
+    // New config fields
+    communicationStyle: CommunicationStyle.nullable().optional(),
+    businessName: z.string().nullable().optional(),
+    businessDescription: z.string().nullable().optional(),
+    escalationContact: z.string().nullable().optional(),
+    customInstructions: z.string().nullable().optional(),
 });
 
 export const RegisterBotSchema = z.object({
-  plainToken: z.string().min(1, "Bot token is required"),
-  personaTemplate: PersonaTemplate,
+    plainToken: z.string().min(1, "Bot token is required"),
+    personaTemplate: PersonaTemplate,
 });
 
 export const UpdateBotSchema = z.object({
-  personaTemplate: PersonaTemplate,
+    personaTemplate: PersonaTemplate,
 });
 
 export const SetupInstructionsSchema = z.object({
-  botUsername: z.string(),
-  botName: z.string(),
-  steps: z.array(z.string()),
+    botUsername: z.string(),
+    botName: z.string(),
+    steps: z.array(z.string()),
 });
 
 export const VerifyBotResponseSchema = z.object({
-  status: OnboardingStatus,
-  notes: z.string().nullable(),
-  fixSteps: z.array(z.string()),
-  checkedAt: z.string(),
+    status: OnboardingStatus,
+    notes: z.string().nullable(),
+    fixSteps: z.array(z.string()),
+    checkedAt: z.string(),
 });
 
 // Kept for type compatibility — no longer used for group assignments
 export const BotGroupAssignmentSchema = z.object({
-  id: z.number(),
-  groupId: z.number(),
-  groupTitle: z.string().nullable(),
-  onboardingStatus: OnboardingStatus,
-  onboardingNotes: z.string().nullable(),
-  lastCheckedAt: z.string().nullable(),
-  addedAt: z.string(),
+    id: z.number(),
+    groupId: z.number(),
+    groupTitle: z.string().nullable(),
+    onboardingStatus: OnboardingStatus,
+    onboardingNotes: z.string().nullable(),
+    lastCheckedAt: z.string().nullable(),
+    addedAt: z.string(),
 });
 
 export const AddGroupSchema = z.object({
-  groupId: z.number({ required_error: "Group ID is required" }),
+    groupId: z.number({ required_error: "Group ID is required" }),
 });
 
 export const VerifyGroupResponseSchema = VerifyBotResponseSchema;
@@ -307,41 +307,41 @@ export const VerifyGroupResponseSchema = VerifyBotResponseSchema;
 // ── Admin Users ──────────────────────────────────────────────────────────────
 
 export const AdminUserSchema = z.object({
-  id: z.number(),
-  username: z.string(),
-  role: AdminRole,
-  ownerId: z.number().nullable(),
-  active: z.boolean(),
-  createdAt: z.string(),
+    id: z.number(),
+    username: z.string(),
+    role: AdminRole,
+    ownerId: z.number().nullable(),
+    active: z.boolean(),
+    createdAt: z.string(),
 });
 
 export const CreateAdminUserSchema = z.object({
-  username: z.string().min(3, "Min 3 characters"),
-  password: z.string().min(6, "Min 6 characters"),
-  role: AdminRole,
-  ownerId: z.number().nullable().optional(),
+    username: z.string().min(3, "Min 3 characters"),
+    password: z.string().min(6, "Min 6 characters"),
+    role: AdminRole,
+    ownerId: z.number().nullable().optional(),
 });
 
 export const UpdateAdminUserSchema = z.object({
-  role: AdminRole.optional(),
-  ownerId: z.number().nullable().optional(),
-  active: z.boolean().optional(),
+    role: AdminRole.optional(),
+    ownerId: z.number().nullable().optional(),
+    active: z.boolean().optional(),
 });
 
 export const ChangePasswordSchema = z.object({
-  password: z.string().min(6, "Min 6 characters"),
+    password: z.string().min(6, "Min 6 characters"),
 });
 
 // ── Pagination wrapper ───────────────────────────────────────────────────────
 
 export function pageSchema<T extends z.ZodTypeAny>(itemSchema: T) {
-  return z.object({
-    content: z.array(itemSchema),
-    page: z.number(),
-    size: z.number(),
-    totalElements: z.number(),
-    totalPages: z.number(),
-  });
+    return z.object({
+        content: z.array(itemSchema),
+        page: z.number(),
+        size: z.number(),
+        totalElements: z.number(),
+        totalPages: z.number(),
+    });
 }
 
 export const MediaPageSchema = pageSchema(MediaItemSchema);
@@ -349,9 +349,49 @@ export const MediaPageSchema = pageSchema(MediaItemSchema);
 // ── Error responses ──────────────────────────────────────────────────────────
 
 export const ApiErrorSchema = z.object({
-  status: z.number(),
-  error: z.string(),
-  message: z.string().optional(),
-  fields: z.record(z.string(), z.string()).optional(),
-  timestamp: z.string().optional(),
+    status: z.number(),
+    error: z.string(),
+    message: z.string().optional(),
+    fields: z.record(z.string(), z.string()).optional(),
+    timestamp: z.string().optional(),
+});
+
+// ── Business Insights ────────────────────────────────────────────────────────
+
+export const InsightsSummarySchema = z.object({
+    totalInteractions: z.number(),
+    unansweredCount: z.number(),
+    pendingHandoffCount: z.number(),
+    positiveRatePct: z.number(),
+    since: z.string(),
+});
+
+export const UnansweredMessageSchema = z.object({
+    id: z.number(),
+    messageText: z.string(),
+    userName: z.string(),
+    sentiment: z.string(),
+    occurredAt: z.string(),
+});
+
+export const TopQuestionSchema = z.object({
+    messageText: z.string(),
+    count: z.number(),
+});
+
+export const HandoffMessageSchema = z.object({
+    id: z.number(),
+    messageText: z.string(),
+    userName: z.string(),
+    userId: z.number(),
+    sentiment: z.string(),
+    occurredAt: z.string(),
+});
+
+export const SentimentDaySchema = z.object({
+    date: z.string(),
+    positive: z.number(),
+    neutral: z.number(),
+    negative: z.number(),
+    frustrated: z.number(),
 });

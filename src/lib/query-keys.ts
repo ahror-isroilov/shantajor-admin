@@ -1,49 +1,60 @@
 export const queryKeys = {
-  analytics: {
-    summary: () => ["analytics", "summary"] as const,
-  },
+    analytics: {
+        summary: () => ["analytics", "summary"] as const,
+    },
 
-  groups: {
-    all: () => ["groups"] as const,
-    list: (params: Record<string, unknown>) =>
-        ["groups", "list", params] as const,
-    detail: (groupId: number) => ["groups", groupId] as const,
-    config: (groupId: number) => ["groups", groupId, "config"] as const,
-    mood: (groupId: number) => ["groups", groupId, "mood"] as const,
-    directives: (groupId: number) =>
-        ["groups", groupId, "directives"] as const,
-    members: (groupId: number) => ["groups", groupId, "members"] as const,
-    membersList: (groupId: number, params: Record<string, unknown>) =>
-        ["groups", groupId, "members", "list", params] as const,
-  },
+    groups: {
+        all: () => ["groups"] as const,
+        list: (params: Record<string, unknown>) =>
+            ["groups", "list", params] as const,
+        detail: (groupId: number) => ["groups", groupId] as const,
+        config: (groupId: number) => ["groups", groupId, "config"] as const,
+        mood: (groupId: number) => ["groups", groupId, "mood"] as const,
+        directives: (groupId: number) =>
+            ["groups", groupId, "directives"] as const,
+        members: (groupId: number) => ["groups", groupId, "members"] as const,
+        membersList: (groupId: number, params: Record<string, unknown>) =>
+            ["groups", groupId, "members", "list", params] as const,
+    },
 
-  media: {
-    all: () => ["media"] as const,
-    list: (filters: Record<string, unknown>) =>
-        ["media", "list", filters] as const,
-    detail: (id: number) => ["media", id] as const,
-  },
+    media: {
+        all: () => ["media"] as const,
+        list: (filters: Record<string, unknown>) =>
+            ["media", "list", filters] as const,
+        detail: (id: number) => ["media", id] as const,
+    },
 
-  bots: {
-    all: () => ["bots"] as const,
-    list: (params: Record<string, unknown>) =>
-        ["bots", "list", params] as const,
-    detail: (botId: number) => ["bots", botId] as const,
-    setupInstructions: (botId: number) =>
-        ["bots", botId, "setup-instructions"] as const,
-    styles: (personaTemplate: string) =>
-        ["bots", "styles", personaTemplate] as const,
-    knowledge: (botId: number) => ["bots", botId, "knowledge"] as const,
-    knowledgePage: (botId: number, category: string, page: number) =>
-        ["bots", botId, "knowledge", category, page] as const,
-    knowledgeSummary: (botId: number) =>
-        ["bots", botId, "knowledge", "summary"] as const,
-  },
+    bots: {
+        all: () => ["bots"] as const,
+        list: (params: Record<string, unknown>) =>
+            ["bots", "list", params] as const,
+        detail: (botId: number) => ["bots", botId] as const,
+        setupInstructions: (botId: number) =>
+            ["bots", botId, "setup-instructions"] as const,
+        styles: (personaTemplate: string) =>
+            ["bots", "styles", personaTemplate] as const,
+        knowledge: (botId: number) => ["bots", botId, "knowledge"] as const,
+        knowledgePage: (botId: number, category: string, page: number) =>
+            ["bots", botId, "knowledge", category, page] as const,
+        knowledgeSummary: (botId: number) =>
+            ["bots", botId, "knowledge", "summary"] as const,
+        insights: (botId: number) => ["bots", botId, "insights"] as const,
+        insightsSummary: (botId: number, days: number) =>
+            ["bots", botId, "insights", "summary", days] as const,
+        insightsUnanswered: (botId: number, days: number) =>
+            ["bots", botId, "insights", "unanswered", days] as const,
+        insightsTopQuestions: (botId: number, days: number) =>
+            ["bots", botId, "insights", "top-questions", days] as const,
+        insightsHandoff: (botId: number, days: number) =>
+            ["bots", botId, "insights", "handoff", days] as const,
+        insightsSentiment: (botId: number, days: number) =>
+            ["bots", botId, "insights", "sentiment", days] as const,
+    },
 
-  users: {
-    all: () => ["users"] as const,
-    list: (params: Record<string, unknown>) =>
-        ["users", "list", params] as const,
-    detail: (id: number) => ["users", id] as const,
-  },
+    users: {
+        all: () => ["users"] as const,
+        list: (params: Record<string, unknown>) =>
+            ["users", "list", params] as const,
+        detail: (id: number) => ["users", id] as const,
+    },
 } as const;

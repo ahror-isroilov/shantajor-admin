@@ -1,45 +1,50 @@
 import { z } from "zod";
 import {
-  AdminRole,
-  MoodValue,
-  MediaTypeEnum,
-  MediaGroupEnum,
-  OnboardingStatus,
-  PersonaTemplate,
-  CommunicationStyle,
-  KnowledgeCategory,
-  CommunicationStyleOptionSchema,
-  KnowledgeItemSchema,
-  KnowledgeSummarySchema,
-  UpsertKnowledgeSchema,
-  BotConfigSchema,
-  LoginRequestSchema,
-  LoginResponseSchema,
-  AnalyticsSummarySchema,
-  GroupSummarySchema,
-  GroupDetailSchema,
-  GroupConfigSchema,
-  UpdateGroupConfigSchema,
-  UpdateGroupStatusSchema,
-  BotMoodSchema,
-  DirectiveSummarySchema,
-  MemberProfileSchema,
-  MediaItemSchema,
-  CreateMediaSchema,
-  UpdateMediaSchema,
-  MediaPageSchema,
-  RegisteredBotSchema,
-  RegisteredBotDetailSchema,
-  RegisterBotSchema,
-  UpdateBotSchema,
-  SetupInstructionsSchema,
-  VerifyBotResponseSchema,
-  GroupVerifyResponseSchema,
-  AdminUserSchema,
-  CreateAdminUserSchema,
-  UpdateAdminUserSchema,
-  ChangePasswordSchema,
-  ApiErrorSchema,
+    AdminRole,
+    MoodValue,
+    MediaTypeEnum,
+    MediaGroupEnum,
+    OnboardingStatus,
+    PersonaTemplate,
+    CommunicationStyle,
+    KnowledgeCategory,
+    CommunicationStyleOptionSchema,
+    KnowledgeItemSchema,
+    KnowledgeSummarySchema,
+    UpsertKnowledgeSchema,
+    BotConfigSchema,
+    LoginRequestSchema,
+    LoginResponseSchema,
+    AnalyticsSummarySchema,
+    GroupSummarySchema,
+    GroupDetailSchema,
+    GroupConfigSchema,
+    UpdateGroupConfigSchema,
+    UpdateGroupStatusSchema,
+    BotMoodSchema,
+    DirectiveSummarySchema,
+    MemberProfileSchema,
+    MediaItemSchema,
+    CreateMediaSchema,
+    UpdateMediaSchema,
+    MediaPageSchema,
+    RegisteredBotSchema,
+    RegisteredBotDetailSchema,
+    RegisterBotSchema,
+    UpdateBotSchema,
+    SetupInstructionsSchema,
+    VerifyBotResponseSchema,
+    InsightsSummarySchema,
+    UnansweredMessageSchema,
+    TopQuestionSchema,
+    HandoffMessageSchema,
+    SentimentDaySchema,
+    GroupVerifyResponseSchema,
+    AdminUserSchema,
+    CreateAdminUserSchema,
+    UpdateAdminUserSchema,
+    ChangePasswordSchema,
+    ApiErrorSchema,
 } from "./schemas";
 
 // Enums
@@ -70,6 +75,13 @@ export type DirectiveSummary = z.infer<typeof DirectiveSummarySchema>;
 export type MemberProfile = z.infer<typeof MemberProfileSchema>;
 export type GroupVerifyResponse = z.infer<typeof GroupVerifyResponseSchema>;
 
+// Insights
+export type InsightsSummary = z.infer<typeof InsightsSummarySchema>;
+export type UnansweredMessage = z.infer<typeof UnansweredMessageSchema>;
+export type TopQuestion = z.infer<typeof TopQuestionSchema>;
+export type HandoffMessage = z.infer<typeof HandoffMessageSchema>;
+export type SentimentDay = z.infer<typeof SentimentDaySchema>;
+
 // Media
 export type MediaItem = z.infer<typeof MediaItemSchema>;
 export type CreateMedia = z.infer<typeof CreateMediaSchema>;
@@ -97,11 +109,11 @@ export type ChangePassword = z.infer<typeof ChangePasswordSchema>;
 
 // Pagination
 export interface PageDto<T> {
-  content: T[];
-  page: number;
-  size: number;
-  totalElements: number;
-  totalPages: number;
+    content: T[];
+    page: number;
+    size: number;
+    totalElements: number;
+    totalPages: number;
 }
 
 // Errors
@@ -109,17 +121,17 @@ export type ApiError = z.infer<typeof ApiErrorSchema>;
 
 // JWT payload shape (decoded from token)
 export interface JwtPayload {
-  sub: string;
-  role: AdminRole;
-  oid: number | null;
-  iat: number;
-  exp: number;
+    sub: string;
+    role: AdminRole;
+    oid: number | null;
+    iat: number;
+    exp: number;
 }
 
 // Auth user stored in context
 export interface AuthUser {
-  username: string;
-  role: AdminRole;
-  ownerId: number | null;
-  token: string;
+    username: string;
+    role: AdminRole;
+    ownerId: number | null;
+    token: string;
 }
