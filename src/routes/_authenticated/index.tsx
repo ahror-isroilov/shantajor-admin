@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { Card, CardTitle } from "@/components/ui/card";
 import { SkeletonStatCard } from "@/components/ui/skeleton";
-import { StatCard, MoodChart } from "@/components/dashboard";
+import { MoodChart } from "@/components/dashboard";
 import {
     useAnalyticsSummary, useBots,
     useInsightsSummary, useInsightsUnanswered,
@@ -102,34 +102,113 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
     days: 7 | 14 | 30;
     onDaysChange: (d: 7 | 14 | 30) => void;
 }) {
+    const { impact } = useHaptics();
+    const { data: summary, isLoading: ls, isFetching: fs } = useInsightsSummary(bot.id, days);
+    const { data: sentiment, isLoading: lsen, isFetching: fsen } = useInsightsSentiment(bot.id, 30);
+
+    const numLoading = ls || fs;
+    const chartFetch = lsen || fsen;
+
+    const sentimentMax = sentiment?.length
+        ? Math.max(...sentiment.map((d) => d.positive + d.neutral + d.negative + d.frustrated), 1)
+        : 1;
+
+    const summaryStats = [
+        { label: "Total chats",    value: summary?.totalInteractions ?? 0,    icon: <TrendingUp className="w-4 h-4" />,            color: "text-primary-500", bg: "bg-primary-50 dark:bg-primary-500/15" },
+        { label: "Not answered",   value: summary?.unansweredCount ?? 0,       icon: <MessageCircleQuestion className="w-4 h-4" />, color: "text-warning",    bg: "bg-warning-light dark:bg-warning/15" },
+        { label: "Needs a person", value: summary?.pendingHandoffCount ?? 0,   icon: <PhoneForwarded className="w-4 h-4" />,        color: "text-danger",     bg: "bg-danger-light dark:bg-danger/15" },
+        { label: "Happy customers",value: summary ? `${summary.positiveRatePct.toFixed(0)}%` : "-", icon: <BarChart2 className="w-4 h-4" />, color: "text-success", bg: "bg-success-light dark:bg-success/15" },
+    ];
+
+    const SentimentCard = ({ tall }: { tall?: boolean }) => (
+        <Card onClick={() => impact("light")}>
+            <CardTitle className="mb-1">Customer mood</CardTitle>
+            <p className="text-xs text-text-tertiary mb-4">30-day sentiment trend</p>
+            {lsen
+                ? <div className={cn("rounded-xl bg-black/[0.03] dark:bg-white/[0.04] animate-pulse", tall ? "h-44" : "h-24")} />
+                : sentiment && sentiment.length > 0 ? (
+                    <div className="space-y-3">
+                        <div className={cn("flex items-end gap-0.5 transition-opacity duration-200", tall ? "h-44" : "h-24", chartFetch && "opacity-50")}>
+                            {sentiment.slice(-21).map((day) => (
+                                <div key={day.date} className="flex-1 flex flex-col justify-end gap-0.5">
+                                    {SENT_STACKED.map((k) => day[k] > 0 && (
+                                        <div key={k} className={cn("w-full rounded-sm", SENT_COLORS[k])}
+                                             style={{ height: `${(day[k] / sentimentMax) * 100}%`, minHeight: 2 }} />
+                                    ))}
+                                </div>
+                            ))}
+                        </div>
+                        <div className="flex gap-3 flex-wrap">
+                            {SENT_LEGEND.map((k) => (
+                                <div key={k} className="flex items-center gap-1.5">
+                                    <div className={cn("w-1.5 h-1.5 rounded-full shrink-0", SENT_COLORS[k])} />
+                                    <span className="text-[10px] text-text-tertiary">{SENT_LABELS[k]}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                ) : <p className="text-sm text-text-tertiary text-center py-8">No data yet</p>
+            }
+        </Card>
+    );
+
+    return (
+        <div className="space-y-4">
+            <div className="flex items-center gap-2">
+                <span className="text-xs text-text-tertiary">Show data from last</span>
+                {([7, 14, 30] as const).map((d) => (
+                    <button key={d}
+                            onClick={() => { impact("light"); onDaysChange(d); }}
+                            className={cn(
+                                "px-3 py-1 rounded-full text-xs font-semibold transition-all active:scale-95",
+                                days === d ? "bg-primary-500 text-white" : "bg-black/[0.04] dark:bg-white/[0.06] text-text-tertiary hover:text-text-secondary",
+                            )}
+                    >{d} days</button>
+                ))}
+            </div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                {summaryStats.map(({ label, value, icon, color, bg }) => (
+                    <Card key={label} padding="sm" className="active:scale-[0.97] transition-transform" onClick={() => impact("light")}>
+                        <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center mb-2", bg, color)}>{icon}</div>
+                        <StatValue value={value} loading={numLoading} className="text-xl font-bold text-text-primary block" />
+                        <div className="text-[11px] text-text-secondary mt-0.5">{label}</div>
+                    </Card>
+                ))}
+            </div>
+
+            {/* Mobile: single column */}
+            <div className="lg:hidden">
+                <SentimentCard />
+            </div>
+
+            {/* Desktop: sentiment full width (tall) */}
+            <div className="hidden lg:block">
+                <SentimentCard tall />
+            </div>
+        </div>
+    );
+}
+
+function MessagesPanel({ bot, days, onDaysChange }: {
+    bot: RegisteredBot;
+    days: 7 | 14 | 30;
+    onDaysChange: (d: 7 | 14 | 30) => void;
+}) {
     const { impact, selection } = useHaptics();
-    const [insightTab, setInsightTab] = useState<"overview" | "messages">("overview");
     const [msgTab, setMsgTab] = useState<"handoff" | "unanswered">("handoff");
     const unansweredScrollRef = useRef<HTMLDivElement>(null);
     const handoffScrollRef    = useRef<HTMLDivElement>(null);
 
-    useEffect(() => {
-        const ref = msgTab === "unanswered" ? unansweredScrollRef : handoffScrollRef;
-        ref.current?.scrollTo({ top: 0 });
-    }, [msgTab]);
-
-    const { data: summary, isLoading: ls, isFetching: fs } = useInsightsSummary(bot.id, days);
     const { data: unansweredData, isLoading: lu, isFetching: fu, isFetchingNextPage: luNext, hasNextPage: luHasNext, fetchNextPage: luFetch } = useInsightsUnanswered(bot.id, days);
     const { data: topQuestions, isLoading: lt, isFetching: ft } = useInsightsTopQuestions(bot.id, days);
     const { data: handoffData, isLoading: lh, isFetching: fh, isFetchingNextPage: lhNext, hasNextPage: lhHasNext, fetchNextPage: lhFetch } = useInsightsHandoff(bot.id, days);
-    const { data: sentiment, isLoading: lsen, isFetching: fsen } = useInsightsSentiment(bot.id, 30);
 
     const unansweredItems = unansweredData?.pages.flatMap((p) => p.content) ?? [];
     const handoffItems    = handoffData?.pages.flatMap((p) => p.content) ?? [];
     const unansweredTotal = unansweredData?.pages[0]?.totalElements ?? 0;
     const handoffTotal    = handoffData?.pages[0]?.totalElements ?? 0;
-    const numLoading  = ls || fs;
-    const chartFetch  = lsen || fsen;
-    const topFetch    = lt || ft;
-
-    const sentimentMax = sentiment?.length
-        ? Math.max(...sentiment.map((d) => d.positive + d.neutral + d.negative + d.frustrated), 1)
-        : 1;
+    const topFetch        = lt || ft;
 
     const handleUnansweredScroll = useCallback(() => {
         const el = unansweredScrollRef.current;
@@ -177,7 +256,7 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
             </div>
         );
         return (
-            <div ref={scrollRef} className={cn("overflow-y-auto scrollbar-none max-h-[60vh] space-y-2 rounded-2xl overflow-hidden transition-opacity duration-200", fetching && "opacity-60")}>
+            <div ref={scrollRef} className={cn("overflow-y-auto scrollbar-none max-h-[60vh] lg:max-h-[400px] space-y-2 rounded-2xl overflow-hidden transition-opacity duration-200", fetching && "opacity-60")}>
                 {items.map((msg) => (
                     <MessageRow
                         key={msg.id}
@@ -198,12 +277,37 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
         );
     };
 
-    const summaryStats = [
-        { label: "Total chats",    value: summary?.totalInteractions ?? 0,    icon: <TrendingUp className="w-4 h-4" />,            color: "text-primary-500", bg: "bg-primary-50 dark:bg-primary-500/15" },
-        { label: "Not answered",   value: summary?.unansweredCount ?? 0,       icon: <MessageCircleQuestion className="w-4 h-4" />, color: "text-warning",    bg: "bg-warning-light dark:bg-warning/15" },
-        { label: "Needs a person", value: summary?.pendingHandoffCount ?? 0,   icon: <PhoneForwarded className="w-4 h-4" />,        color: "text-danger",     bg: "bg-danger-light dark:bg-danger/15" },
-        { label: "Happy customers",value: summary ? `${summary.positiveRatePct.toFixed(0)}%` : "-", icon: <BarChart2 className="w-4 h-4" />, color: "text-success", bg: "bg-success-light dark:bg-success/15" },
-    ];
+    const TopQuestionsCard = () => (
+        <Card onClick={() => impact("light")}>
+            <CardTitle className="mb-1">Most asked questions</CardTitle>
+            <p className="text-xs text-text-tertiary mb-3">Questions customers ask your bot most often</p>
+            {lt
+                ? <div className="space-y-2">{[1,2,3,4,5].map(i => <div key={i} className="h-7 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] animate-pulse" />)}</div>
+                : topQuestions && topQuestions.length > 0 ? (
+                    <div className="overflow-y-auto scrollbar-none max-h-[280px] space-y-2 rounded-2xl overflow-hidden">
+                        {topQuestions.map((q, i) => {
+                            const maxCount = topQuestions[0]?.count ?? 1;
+                            return (
+                                <div key={i}
+                                     onClick={(e) => { e.stopPropagation(); impact("light"); }}
+                                     className="space-y-1.5 px-3 py-2.5 rounded-2xl bg-black/[0.025] dark:bg-white/[0.04] active:scale-[0.98] transition-transform"
+                                >
+                                    <div className="flex items-start justify-between gap-3">
+                                        <span className="text-xs text-text-secondary leading-snug flex-1">{q.messageText}</span>
+                                        <StatValue value={`${q.count}?`} loading={topFetch} className="text-[11px] font-bold text-text-tertiary shrink-0" />
+                                    </div>
+                                    <div className="h-1 rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
+                                        <div className="h-full bg-primary-400 rounded-full transition-all duration-500"
+                                             style={{ width: `${(q.count / maxCount) * 100}%` }} />
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                ) : <p className="text-sm text-text-tertiary text-center py-6">No data yet</p>
+            }
+        </Card>
+    );
 
     const MsgTabBar = () => (
         <div className="flex border-b border-border-subtle mb-4">
@@ -213,10 +317,7 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
             ]).map(({ id, label, icon: Icon, count, activeColor, badgeColor }) => (
                 <button
                     key={id}
-                    onClick={() => {
-                        selection();
-                        setMsgTab(id);
-                    }}
+                    onClick={() => { selection(); setMsgTab(id); }}
                     className={cn(
                         "flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold transition-colors border-b-2 -mb-px",
                         msgTab === id ? activeColor : "border-transparent text-text-tertiary hover:text-text-secondary",
@@ -234,73 +335,14 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
         </div>
     );
 
-    const OverviewContent = () => (
-        <div className="space-y-4">
-            {/* Sentiment */}
-            <Card>
-                <CardTitle className="mb-1">Customer mood - last 30 days</CardTitle>
-                <p className="text-xs text-text-tertiary mb-3">How customers felt when talking to your bot</p>
-                {lsen
-                    ? <div className="h-24 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] animate-pulse" />
-                    : sentiment && sentiment.length > 0 ? (
-                        <div className="space-y-2">
-                            <div className={cn("flex items-end gap-0.5 h-24 transition-opacity duration-200", chartFetch && "opacity-50")}>
-                                {sentiment.slice(-21).map((day) => (
-                                    <div key={day.date} className="flex-1 flex flex-col justify-end gap-0.5">
-                                        {SENT_STACKED.map((k) => day[k] > 0 && (
-                                            <div key={k} className={cn("w-full rounded-sm", SENT_COLORS[k])}
-                                                 style={{ height: `${(day[k] / sentimentMax) * 100}%`, minHeight: 2 }} />
-                                        ))}
-                                    </div>
-                                ))}
-                            </div>
-                            <div className="flex gap-3 flex-wrap">
-                                {SENT_LEGEND.map((k) => (
-                                    <div key={k} className="flex items-center gap-1">
-                                        <div className={cn("w-1.5 h-1.5 rounded-full", SENT_COLORS[k])} />
-                                        <span className="text-[10px] text-text-tertiary">{SENT_LABELS[k]}</span>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    ) : <p className="text-sm text-text-tertiary text-center py-6">No data yet</p>
-                }
-            </Card>
-
-            {/* Top questions */}
-            <Card>
-                <CardTitle className="mb-1">Most asked questions</CardTitle>
-                <p className="text-xs text-text-tertiary mb-3">Questions customers ask your bot most often</p>
-                {lt
-                    ? <div className="space-y-2">{[1,2,3].map(i => <div key={i} className="h-6 rounded-lg bg-black/[0.03] dark:bg-white/[0.04] animate-pulse" />)}</div>
-                    : topQuestions && topQuestions.length > 0 ? (
-                        <div className="space-y-2.5">
-                            {topQuestions.map((q, i) => {
-                                const maxCount = topQuestions[0]?.count ?? 1;
-                                return (
-                                    <div key={i} className="space-y-1">
-                                        <div className="flex items-center justify-between gap-3">
-                                            <span className="text-xs text-text-secondary truncate flex-1">{q.messageText}</span>
-                                            <StatValue value={`${q.count}?`} loading={topFetch} className="text-[11px] font-semibold text-text-tertiary shrink-0" />
-                                        </div>
-                                        <div className="h-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] overflow-hidden">
-                                            <div className="h-full bg-primary-400 rounded-full transition-all duration-500"
-                                                 style={{ width: `${(q.count / maxCount) * 100}%` }} />
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    ) : <p className="text-sm text-text-tertiary text-center py-6">No data yet</p>
-                }
-            </Card>
-        </div>
-    );
-
-    const MessagesContent = () => (
+    const MessageListCard = () => (
         <Card padding="none">
+            <div className="px-5 pt-5 pb-0">
+                <CardTitle className="mb-0.5">Messages needing attention</CardTitle>
+                <p className="text-xs text-text-tertiary">Customer messages that need a response</p>
+            </div>
             <MsgTabBar />
-            <div className="p-4">
+            <div className="px-4 pb-4">
                 {renderMessageList(
                     msgTab,
                     msgTab === "unanswered" ? unansweredItems : handoffItems,
@@ -315,7 +357,6 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
 
     return (
         <div className="space-y-4">
-            {/* Time range */}
             <div className="flex items-center gap-2">
                 <span className="text-xs text-text-tertiary">Show data from last</span>
                 {([7, 14, 30] as const).map((d) => (
@@ -329,139 +370,36 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
                 ))}
             </div>
 
-            {/* Summary stat cards */}
-            <div className="grid grid-cols-2 gap-3">
-                {summaryStats.map(({ label, value, icon, color, bg }) => (
-                    <Card key={label} padding="sm" className="active:scale-[0.97] transition-transform">
-                        <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center mb-2", bg, color)}>{icon}</div>
-                        <StatValue value={value} loading={numLoading} className="text-xl font-bold text-text-primary block" />
-                        <div className="text-[11px] text-text-secondary mt-0.5">{label}</div>
-                    </Card>
-                ))}
+            {/* Mobile: stacked */}
+            <div className="lg:hidden space-y-4">
+                <TopQuestionsCard />
+                <MessageListCard />
             </div>
 
-            {/* ?? Mobile: Overview / Messages tab strip ?? */}
-            <div className="lg:hidden">
-                <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] mb-4">
-                    <button
-                        onClick={() => { selection(); setInsightTab("overview"); }}
-                        className={cn(
-                            "flex-1 flex items-center justify-center gap-1.5 py-2 rounded-full text-xs font-semibold transition-all duration-200",
-                            insightTab === "overview" ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary" : "text-text-tertiary",
-                        )}
-                    >
-                        <BarChart2 className="w-3.5 h-3.5" />
-                        Overview
-                    </button>
-                    <button
-                        onClick={() => { selection(); setInsightTab("messages"); }}
-                        className={cn(
-                            "flex-1 flex items-center justify-center gap-1.5 py-2 rounded-full text-xs font-semibold transition-all duration-200",
-                            insightTab === "messages" ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary" : "text-text-tertiary",
-                        )}
-                    >
-                        <MessagesSquare className="w-3.5 h-3.5" />
-                        Messages
-                        {(handoffTotal + unansweredTotal) > 0 && (
-                            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-black/[0.06] dark:bg-white/[0.08] text-text-tertiary">
-                {handoffTotal + unansweredTotal}
-              </span>
-                        )}
-                    </button>
-                </div>
-
-                {insightTab === "overview" ? <OverviewContent /> : <MessagesContent />}
-            </div>
-
-            {/* ?? Desktop: 3-col grid ?? */}
-            <div className="hidden lg:grid lg:grid-cols-[1fr_1fr_1.3fr] lg:gap-4">
-                {/* Col 1: Sentiment */}
-                <Card>
-                    <CardTitle className="mb-1">Customer mood</CardTitle>
-                    <p className="text-xs text-text-tertiary mb-3">30-day sentiment trend</p>
-                    {lsen
-                        ? <div className="h-32 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] animate-pulse" />
-                        : sentiment && sentiment.length > 0 ? (
-                            <div className="space-y-2">
-                                <div className={cn("flex items-end gap-1 h-32 transition-opacity duration-200", chartFetch && "opacity-50")}>
-                                    {sentiment.slice(-20).map((day) => (
-                                        <div key={day.date} className="flex-1 flex flex-col justify-end gap-0.5">
-                                            {SENT_STACKED.map((k) => day[k] > 0 && (
-                                                <div key={k} className={cn("w-full rounded-sm", SENT_COLORS[k])}
-                                                     style={{ height: `${(day[k] / sentimentMax) * 100}%`, minHeight: 2 }} />
-                                            ))}
-                                        </div>
-                                    ))}
-                                </div>
-                                <div className="flex gap-2 flex-wrap">
-                                    {SENT_LEGEND.map((k) => (
-                                        <div key={k} className="flex items-center gap-1">
-                                            <div className={cn("w-2 h-2 rounded-full", SENT_COLORS[k])} />
-                                            <span className="text-[10px] text-text-tertiary">{SENT_LABELS[k]}</span>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        ) : <p className="text-sm text-text-tertiary text-center py-10">No data yet</p>
-                    }
-                </Card>
-
-                {/* Col 2: Top questions */}
-                <Card>
-                    <CardTitle className="mb-1">Most asked questions</CardTitle>
-                    <p className="text-xs text-text-tertiary mb-3">What customers ask most</p>
-                    {lt
-                        ? <div className="space-y-2">{[1,2,3,4,5].map(i => <div key={i} className="h-7 rounded-lg bg-black/[0.03] dark:bg-white/[0.04] animate-pulse" />)}</div>
-                        : topQuestions && topQuestions.length > 0 ? (
-                            <div className="space-y-2.5">
-                                {topQuestions.map((q, i) => {
-                                    const maxCount = topQuestions[0]?.count ?? 1;
-                                    return (
-                                        <div key={i} className="space-y-1">
-                                            <div className="flex items-center justify-between gap-3">
-                                                <span className="text-xs text-text-secondary truncate flex-1">{q.messageText}</span>
-                                                <StatValue value={`${q.count}?`} loading={topFetch} className="text-xs font-semibold text-text-tertiary shrink-0" />
-                                            </div>
-                                            <div className="h-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] overflow-hidden">
-                                                <div className="h-full bg-primary-400 rounded-full" style={{ width: `${(q.count / maxCount) * 100}%` }} />
-                                            </div>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        ) : <p className="text-sm text-text-tertiary text-center py-10">No data yet</p>
-                    }
-                </Card>
-
-                {/* Col 3: Messages */}
-                <Card padding="none">
-                    <div className="p-4 pb-0">
-                        <CardTitle className="mb-0.5">Messages needing attention</CardTitle>
-                        <p className="text-xs text-text-tertiary mb-1">Tap a message to see details</p>
-                    </div>
-                    <MsgTabBar />
-                    <div className="px-4 pb-4">
-                        {renderMessageList(
-                            msgTab,
-                            msgTab === "unanswered" ? unansweredItems : handoffItems,
-                            msgTab === "unanswered" ? lu : lh,
-                            msgTab === "unanswered" ? fu : fh,
-                            msgTab === "unanswered" ? luNext : lhNext,
-                            msgTab === "unanswered" ? unansweredScrollRef : handoffScrollRef,
-                        )}
-                    </div>
-                </Card>
+            {/* Desktop: 2-col — top questions left, messages right */}
+            <div className="hidden lg:grid lg:grid-cols-[1fr_1.4fr] lg:gap-5 lg:items-start">
+                <TopQuestionsCard />
+                <MessageListCard />
             </div>
         </div>
     );
 }
+
 
 function PlatformPanel({ data, isLoading, isFetching }: {
     data: ReturnType<typeof useAnalyticsSummary>["data"];
     isLoading: boolean;
     isFetching: boolean;
 }) {
-    const { impact } = useHaptics();
+    const platformStats = data ? [
+        { label: "Total Groups",      value: data.totalGroups,      icon: <Users2 className="w-4 h-4" />,   color: "text-primary-400",  bg: "bg-primary-50 dark:bg-primary-500/15" },
+        { label: "Active Groups",     value: data.activeGroups,     icon: <Radio className="w-4 h-4" />,    color: "text-success",      bg: "bg-success-light dark:bg-success/15" },
+        { label: "Total Members",     value: data.totalMembers,     icon: <Zap className="w-4 h-4" />,      color: "text-warning",      bg: "bg-warning-light dark:bg-warning/15" },
+        { label: "Active Directives", value: data.activeDirectives, icon: <Scroll className="w-4 h-4" />,   color: "text-info",         bg: "bg-info-light dark:bg-info/15" },
+        { label: "Registered Bots",   value: data.registeredBots,   icon: <Bot className="w-4 h-4" />,      color: "text-primary-500",  bg: "bg-primary-50 dark:bg-primary-500/15" },
+        { label: "Assigned Bots",     value: data.assignedBots,     icon: <Network className="w-4 h-4" />,  color: "text-primary-300",  bg: "bg-primary-50/70 dark:bg-primary-500/10" },
+    ] : [];
+
     return (
         <div className="space-y-4">
             {isLoading ? (
@@ -470,12 +408,18 @@ function PlatformPanel({ data, isLoading, isFetching }: {
                 </div>
             ) : data ? (
                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-                    <StatCard icon={<Users2 className="w-5 h-5" />} label="Total Groups" value={data.totalGroups} loading={isFetching} onClick={() => impact("light")} />
-                    <StatCard icon={<Radio className="w-5 h-5" />} label="Active Groups" value={data.activeGroups} iconColor="text-success" loading={isFetching} onClick={() => impact("light")} />
-                    <StatCard icon={<Zap className="w-5 h-5" />} label="Total Members" value={data.totalMembers} iconColor="text-warning" loading={isFetching} onClick={() => impact("light")} />
-                    <StatCard icon={<Scroll className="w-5 h-5" />} label="Active Directives" value={data.activeDirectives} iconColor="text-info" loading={isFetching} onClick={() => impact("light")} />
-                    <StatCard icon={<Bot className="w-5 h-5" />} label="Registered Bots" value={data.registeredBots} iconColor="text-primary-500" loading={isFetching} onClick={() => impact("light")} />
-                    <StatCard icon={<Network className="w-5 h-5" />} label="Assigned Bots" value={data.assignedBots} iconColor="text-primary-300" loading={isFetching} onClick={() => impact("light")} />
+                    {platformStats.map(({ label, value, icon, color, bg }) => (
+                        <Card key={label} padding="sm">
+                            <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center mb-3", bg, color)}>
+                                {icon}
+                            </div>
+                            {isFetching
+                                ? <div className="h-7 w-12 rounded-lg bg-black/[0.06] dark:bg-white/[0.08] animate-pulse mb-1" />
+                                : <div className="text-2xl font-semibold text-text-primary tracking-tight">{value}</div>
+                            }
+                            <div className="text-[11px] text-text-tertiary uppercase tracking-wider mt-0.5">{label}</div>
+                        </Card>
+                    ))}
                 </div>
             ) : null}
             {data && <MoodChart distribution={data.moodDistribution} loading={isFetching} />}
@@ -483,7 +427,7 @@ function PlatformPanel({ data, isLoading, isFetching }: {
     );
 }
 
-type DashTab = "insights" | "platform";
+type DashTab = "insights" | "platform" | "messages";
 
 function DashboardPage() {
     const { user } = useAuth();
@@ -523,8 +467,8 @@ function DashboardPage() {
             </div>
 
             <div className="flex items-center justify-between gap-3 mb-5">
-                {hasBots ? (
-                    <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06]">
+                <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06]">
+                    {hasBots && (
                         <button
                             onClick={() => handleTabChange("insights")}
                             className={cn(
@@ -535,20 +479,32 @@ function DashboardPage() {
                             <BarChart2 className="w-3.5 h-3.5" />
                             Insights
                         </button>
+                    )}
+                    <button
+                        onClick={() => handleTabChange("platform")}
+                        className={cn(
+                            "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200",
+                            activeTab === "platform" ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary" : "text-text-tertiary hover:text-text-secondary",
+                        )}
+                    >
+                        <Layers className="w-3.5 h-3.5" />
+                        Platform
+                    </button>
+                    {hasBots && (
                         <button
-                            onClick={() => handleTabChange("platform")}
+                            onClick={() => handleTabChange("messages")}
                             className={cn(
                                 "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200",
-                                activeTab === "platform" ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary" : "text-text-tertiary hover:text-text-secondary",
+                                activeTab === "messages" ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary" : "text-text-tertiary hover:text-text-secondary",
                             )}
                         >
-                            <Layers className="w-3.5 h-3.5" />
-                            Platform
+                            <MessagesSquare className="w-3.5 h-3.5" />
+                            Messages
                         </button>
-                    </div>
-                ) : <div />}
+                    )}
+                </div>
 
-                {hasBots && activeTab === "insights" && selectedBot && (
+                {hasBots && (activeTab === "insights" || activeTab === "messages") && selectedBot && (
                     activeBots.length > 1 ? (
                         <div className="relative">
                             <select
@@ -570,16 +526,9 @@ function DashboardPage() {
 
             {activeTab === "insights" && selectedBot ? (
                 <BotInsightsPanel bot={selectedBot} days={days} onDaysChange={setDays} />
-            ) : activeTab === "insights" ? (
-                <Card>
-                    <div className="py-10 text-center">
-                        <Bot className="w-10 h-10 text-text-tertiary mx-auto mb-3" />
-                        <p className="text-sm font-semibold text-text-primary mb-1">No bots yet</p>
-                        <p className="text-xs text-text-secondary mb-4">Add a bot to your Telegram group to start seeing insights</p>
-                        <Link to="/bots/new" className="text-xs font-semibold text-primary-500">Register a bot ?</Link>
-                    </div>
-                </Card>
-            ) : (
+            ) : activeTab === "messages" && selectedBot ? (
+                <MessagesPanel bot={selectedBot} days={days} onDaysChange={setDays} />
+            ) : activeTab === "platform" ? (
                 <div className="space-y-5">
                     <PlatformPanel data={data} isLoading={isLoading} isFetching={platformFetching} />
                     <Card>
@@ -592,19 +541,15 @@ function DashboardPage() {
                         </div>
                     </Card>
                 </div>
-            )}
-
-            {activeTab === "insights" && selectedBot && (
-                <div className="mt-4 lg:hidden">
-                    <Card>
-                        <CardTitle className="mb-3">Quick Actions</CardTitle>
-                        <div className="space-y-1">
-                            <QuickLink to="/groups/" label="Manage Groups" icon={<Users2 className="w-4 h-4" />} />
-                            <QuickLink to="/bots" label="Manage Bots" icon={<Bot className="w-4 h-4" />} />
-                            <QuickLink to="/theme" label="Choose theme" icon={<Moon className="w-4 h-4" />} />
-                        </div>
-                    </Card>
-                </div>
+            ) : (
+                <Card>
+                    <div className="py-10 text-center">
+                        <Bot className="w-10 h-10 text-text-tertiary mx-auto mb-3" />
+                        <p className="text-sm font-semibold text-text-primary mb-1">No bots yet</p>
+                        <p className="text-xs text-text-secondary mb-4">Add a bot to your Telegram group to start seeing insights</p>
+                        <Link to="/bots/new" className="text-xs font-semibold text-primary-500">Register a bot</Link>
+                    </div>
+                </Card>
             )}
         </div>
     );
