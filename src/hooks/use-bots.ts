@@ -342,16 +342,19 @@ export function useInsightsSummary(botId: number, days = 7) {
 }
 
 export function useInsightsUnanswered(botId: number, days = 7) {
-    return useQuery({
+    return useInfiniteQuery({
         queryKey: queryKeys.bots.insightsUnanswered(botId, days),
-        queryFn: async (): Promise<PageDto<UnansweredMessage>> => {
+        queryFn: async ({ pageParam = 0 }): Promise<PageDto<UnansweredMessage>> => {
             try {
                 const raw = await api
-                    .get(`admin/bots/${botId}/insights/unanswered`, { searchParams: { days, page: 0, size: 10 } })
+                    .get(`admin/bots/${botId}/insights/unanswered`, { searchParams: { days, page: pageParam, size: 20 } })
                     .json<unknown>();
                 return normalizePage<UnansweredMessage>(raw);
             } catch (error) { return handleApiError(error); }
         },
+        initialPageParam: 0,
+        getNextPageParam: (lastPage) =>
+            lastPage.page + 1 < lastPage.totalPages ? lastPage.page + 1 : undefined,
         enabled: !!botId,
     });
 }
@@ -371,16 +374,19 @@ export function useInsightsTopQuestions(botId: number, days = 7) {
 }
 
 export function useInsightsHandoff(botId: number, days = 7) {
-    return useQuery({
+    return useInfiniteQuery({
         queryKey: queryKeys.bots.insightsHandoff(botId, days),
-        queryFn: async (): Promise<PageDto<HandoffMessage>> => {
+        queryFn: async ({ pageParam = 0 }): Promise<PageDto<HandoffMessage>> => {
             try {
                 const raw = await api
-                    .get(`admin/bots/${botId}/insights/handoff`, { searchParams: { days, page: 0, size: 10 } })
+                    .get(`admin/bots/${botId}/insights/handoff`, { searchParams: { days, page: pageParam, size: 20 } })
                     .json<unknown>();
                 return normalizePage<HandoffMessage>(raw);
             } catch (error) { return handleApiError(error); }
         },
+        initialPageParam: 0,
+        getNextPageParam: (lastPage) =>
+            lastPage.page + 1 < lastPage.totalPages ? lastPage.page + 1 : undefined,
         enabled: !!botId,
     });
 }

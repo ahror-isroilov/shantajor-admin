@@ -371,6 +371,7 @@ export const UnansweredMessageSchema = z.object({
     messageText: z.string(),
     userName: z.string(),
     sentiment: z.string(),
+    messageLink: z.string().nullable(),
     occurredAt: z.string(),
 });
 
@@ -385,6 +386,7 @@ export const HandoffMessageSchema = z.object({
     userName: z.string(),
     userId: z.number(),
     sentiment: z.string(),
+    messageLink: z.string().nullable(),
     occurredAt: z.string(),
 });
 
