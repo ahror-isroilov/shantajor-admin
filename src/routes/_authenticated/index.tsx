@@ -376,7 +376,7 @@ function MessagesPanel({ bot, days, onDaysChange }: {
                 <MessageListCard />
             </div>
 
-            {/* Desktop: 2-col — top questions left, messages right */}
+            {/* Desktop: 2-col ? top questions left, messages right */}
             <div className="hidden lg:grid lg:grid-cols-[1fr_1.4fr] lg:gap-5 lg:items-start">
                 <TopQuestionsCard />
                 <MessageListCard />
@@ -466,7 +466,8 @@ function DashboardPage() {
                 <p className="text-sm text-text-secondary mt-0.5">Here's what's happening today</p>
             </div>
 
-            <div className="flex items-center justify-between gap-3 mb-5">
+            {/* Tab bar */}
+            <div className="flex items-center gap-3 mb-3">
                 <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06]">
                     {hasBots && (
                         <button
@@ -480,16 +481,6 @@ function DashboardPage() {
                             Insights
                         </button>
                     )}
-                    <button
-                        onClick={() => handleTabChange("platform")}
-                        className={cn(
-                            "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200",
-                            activeTab === "platform" ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary" : "text-text-tertiary hover:text-text-secondary",
-                        )}
-                    >
-                        <Layers className="w-3.5 h-3.5" />
-                        Platform
-                    </button>
                     {hasBots && (
                         <button
                             onClick={() => handleTabChange("messages")}
@@ -502,28 +493,65 @@ function DashboardPage() {
                             Messages
                         </button>
                     )}
+                    <button
+                        onClick={() => handleTabChange("platform")}
+                        className={cn(
+                            "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200",
+                            activeTab === "platform" ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary" : "text-text-tertiary hover:text-text-secondary",
+                        )}
+                    >
+                        <Layers className="w-3.5 h-3.5" />
+                        Platform
+                    </button>
                 </div>
 
-                {hasBots && (activeTab === "insights" || activeTab === "messages") && selectedBot && (
-                    activeBots.length > 1 ? (
-                        <div className="relative">
+                {/* Bot name badge — desktop only, shown inline when selector not needed */}
+                {hasBots && (activeTab === "insights" || activeTab === "messages") && selectedBot && activeBots.length === 1 && (
+                    <span className="hidden lg:inline-flex items-center gap-1.5 text-xs text-text-tertiary">
+                        <Bot className="w-3.5 h-3.5" />
+                        @{selectedBot.botUsername}
+                    </span>
+                )}
+
+                {/* Bot selector — desktop only, shown inline when multiple bots */}
+                {hasBots && (activeTab === "insights" || activeTab === "messages") && selectedBot && activeBots.length > 1 && (
+                    <div className="relative hidden lg:block">
+                        <select
+                            value={selectedBot.id}
+                            onChange={(e) => handleBotChange(Number(e.target.value))}
+                            className="appearance-none rounded-xl border border-border-subtle bg-white/50 dark:bg-white/[0.06] text-text-primary pl-3 pr-7 py-1.5 text-xs font-semibold focus-ring focus:border-primary-300 max-w-[180px]"
+                        >
+                            {activeBots.map((b) => (
+                                <option key={b.id} value={b.id}>@{b.botUsername}</option>
+                            ))}
+                        </select>
+                        <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-text-tertiary pointer-events-none" />
+                    </div>
+                )}
+            </div>
+
+            {/* Bot selector — mobile only, below tabs, only when on bot-scoped tabs */}
+            {hasBots && (activeTab === "insights" || activeTab === "messages") && selectedBot && (
+                <div className="flex items-center gap-2 mb-4 lg:hidden">
+                    <Bot className="w-3.5 h-3.5 text-text-tertiary shrink-0" />
+                    {activeBots.length > 1 ? (
+                        <div className="relative flex-1">
                             <select
                                 value={selectedBot.id}
                                 onChange={(e) => handleBotChange(Number(e.target.value))}
-                                className="appearance-none rounded-xl border border-border-subtle bg-white/50 dark:bg-white/[0.06] text-text-primary pl-3 pr-7 py-1.5 text-xs font-semibold focus-ring focus:border-primary-300 max-w-[140px]"
+                                className="w-full appearance-none rounded-xl border border-border-subtle bg-white/50 dark:bg-white/[0.06] text-text-primary pl-3 pr-8 py-1.5 text-xs font-semibold focus-ring focus:border-primary-300"
                             >
                                 {activeBots.map((b) => (
                                     <option key={b.id} value={b.id}>@{b.botUsername}</option>
                                 ))}
                             </select>
-                            <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-text-tertiary pointer-events-none" />
+                            <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-tertiary pointer-events-none" />
                         </div>
                     ) : (
-                        <span className="text-xs text-text-tertiary">@{selectedBot.botUsername}</span>
-                    )
-                )}
-            </div>
-
+                        <span className="text-xs font-semibold text-text-secondary">@{selectedBot.botUsername}</span>
+                    )}
+                </div>
+            )}
             {activeTab === "insights" && selectedBot ? (
                 <BotInsightsPanel bot={selectedBot} days={days} onDaysChange={setDays} />
             ) : activeTab === "messages" && selectedBot ? (
