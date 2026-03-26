@@ -106,53 +106,65 @@ function PhonePreview({ mode }: { mode: "light" | "dark" | "split" }) {
 
 function ThemeSection({ theme, onSelect }: { theme: Theme; onSelect: (v: Theme) => void }) {
     return (
-        <div className="flex flex-col gap-2.5 lg:grid lg:grid-cols-3 lg:gap-4">
-            {THEME_OPTIONS.map((opt) => {
-                const active = theme === opt.value;
-                return (
-                    <button key={opt.value} onClick={() => onSelect(opt.value)}
-                            className={cn(
-                                "relative w-full text-left rounded-3xl border-2 transition-all duration-200 active:scale-[0.98]",
-                                active
-                                    ? "border-primary-400 bg-primary-50 dark:bg-primary-500/10 shadow-lg shadow-primary-200/20 dark:shadow-primary-900/20"
-                                    : "border-transparent bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/[0.05] hover:border-black/[0.06]",
+        <>
+            {/* Mobile: compact segmented row */}
+            <div className="flex gap-2 lg:hidden">
+                {THEME_OPTIONS.map((opt) => {
+                    const active = theme === opt.value;
+                    return (
+                        <button key={opt.value} onClick={() => onSelect(opt.value)}
+                                className={cn(
+                                    "flex-1 flex flex-col items-center gap-1.5 py-3 rounded-2xl border-2 transition-all active:scale-[0.97]",
+                                    active
+                                        ? "border-primary-400 bg-primary-50 dark:bg-primary-500/10"
+                                        : "border-transparent bg-black/[0.03] dark:bg-white/[0.04]",
+                                )}
+                        >
+                            <opt.icon className={cn("w-4 h-4", active ? "text-primary-500" : "text-text-tertiary")} />
+                            <span className={cn("text-[11px] font-semibold", active ? "text-primary-700 dark:text-primary-400" : "text-text-secondary")}>
+                {opt.label}
+              </span>
+                            {active && <div className="w-1 h-1 rounded-full bg-primary-500" />}
+                        </button>
+                    );
+                })}
+            </div>
+
+            {/* Desktop: tile grid */}
+            <div className="hidden lg:grid lg:grid-cols-3 lg:gap-4">
+                {THEME_OPTIONS.map((opt) => {
+                    const active = theme === opt.value;
+                    return (
+                        <button key={opt.value} onClick={() => onSelect(opt.value)}
+                                className={cn(
+                                    "relative w-full text-left rounded-3xl border-2 transition-all duration-200 active:scale-[0.98]",
+                                    active
+                                        ? "border-primary-400 bg-primary-50 dark:bg-primary-500/10 shadow-lg shadow-primary-200/20 dark:shadow-primary-900/20"
+                                        : "border-transparent bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/[0.05] hover:border-black/[0.06]",
+                                )}
+                        >
+                            {active && (
+                                <div className="absolute top-3 right-3 w-5 h-5 rounded-full bg-primary-500 flex items-center justify-center">
+                                    <Check className="w-3 h-3 text-white" />
+                                </div>
                             )}
-                    >
-                        {active && (
-                            <div className="absolute top-3 right-3 w-5 h-5 rounded-full bg-primary-500 flex items-center justify-center">
-                                <Check className="w-3 h-3 text-white" />
-                            </div>
-                        )}
-                        {/* Mobile: horizontal */}
-                        <div className="flex items-center gap-4 p-4 lg:hidden">
-                            <PhonePreview mode={opt.preview} />
-                            <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2 mb-0.5">
-                                    <opt.icon className={cn("w-4 h-4", active ? "text-primary-500" : "text-text-tertiary")} />
-                                    <span className={cn("text-sm font-bold", active ? "text-primary-700 dark:text-primary-400" : "text-text-primary")}>
-                    {opt.label}
-                  </span>
+                            <div className="flex flex-col items-center gap-3 p-5">
+                                <PhonePreview mode={opt.preview} />
+                                <div className="text-center">
+                                    <div className="flex items-center justify-center gap-1.5 mb-0.5">
+                                        <opt.icon className={cn("w-4 h-4", active ? "text-primary-500" : "text-text-tertiary")} />
+                                        <span className={cn("text-sm font-bold", active ? "text-primary-700 dark:text-primary-400" : "text-text-primary")}>
+                      {opt.label}
+                    </span>
+                                    </div>
+                                    <p className="text-xs text-text-secondary">{opt.description}</p>
                                 </div>
-                                <p className="text-xs text-text-secondary">{opt.description}</p>
                             </div>
-                        </div>
-                        {/* Desktop: vertical */}
-                        <div className="hidden lg:flex flex-col items-center gap-3 p-5">
-                            <PhonePreview mode={opt.preview} />
-                            <div className="text-center">
-                                <div className="flex items-center justify-center gap-1.5 mb-0.5">
-                                    <opt.icon className={cn("w-4 h-4", active ? "text-primary-500" : "text-text-tertiary")} />
-                                    <span className={cn("text-sm font-bold", active ? "text-primary-700 dark:text-primary-400" : "text-text-primary")}>
-                    {opt.label}
-                  </span>
-                                </div>
-                                <p className="text-xs text-text-secondary">{opt.description}</p>
-                            </div>
-                        </div>
-                    </button>
-                );
-            })}
-        </div>
+                        </button>
+                    );
+                })}
+            </div>
+        </>
     );
 }
 
@@ -219,7 +231,7 @@ function ProfilePage() {
     const planName  = sub?.plan ? sub.plan.charAt(0) + sub.plan.slice(1).toLowerCase() : "Free";
 
     return (
-        <>
+        <div className="animate-in" style={{ animationDelay: "30ms" }}>
             {/* ── Mobile header ── */}
             <div className="flex items-center gap-3 mb-5 lg:hidden">
                 <button onClick={handleBack}
@@ -289,16 +301,16 @@ function ProfilePage() {
             {/* ── Mobile: stacked ── */}
             <div className="space-y-4 lg:hidden">
                 <div>
+                    <SectionLabel label="Subscription & Billing" />
+                    <BillingNavCard planName={planName} subLoading={subLoading} />
+                </div>
+                <div>
                     <SectionLabel label="Appearance" />
                     <ThemeSection theme={theme} onSelect={handleTheme} />
                 </div>
                 <div>
                     <SectionLabel label="Language" />
                     <LocaleSection locale={locale} loading={localeLoading} onSelect={handleLocale} />
-                </div>
-                <div>
-                    <SectionLabel label="Subscription & Billing" />
-                    <BillingNavCard planName={planName} subLoading={subLoading} />
                 </div>
                 <div>
                     <SectionLabel label="Account" />
@@ -331,7 +343,7 @@ function ProfilePage() {
                     <Button variant="danger" onClick={handleLogout}>Sign out</Button>
                 </DialogFooter>
             </Dialog>
-        </>
+        </div>
     );
 }
 

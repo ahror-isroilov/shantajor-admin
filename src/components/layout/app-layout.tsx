@@ -29,13 +29,8 @@ export function AppLayout({ children }: AppLayoutProps) {
 
             <Sidebar />
 
-            {/* Mobile header — always rendered, collapses smoothly when hidden */}
-            <div className={cn(
-                "lg:hidden overflow-hidden transition-all duration-200 ease-in-out",
-                hideHeader ? "max-h-0 opacity-0 pointer-events-none" : "max-h-20 opacity-100",
-            )}>
-                <MobileHeader />
-            </div>
+            {/* Mobile header — hidden on profile and subscription-history */}
+            {!hideHeader && <MobileHeader />}
 
             {/* Main content area */}
             <main className="lg:pl-60 relative z-10">

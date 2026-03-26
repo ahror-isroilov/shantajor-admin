@@ -31,12 +31,14 @@ function SubscriptionHistoryPage() {
     };
 
     return (
-        <div className={cn(
-            "flex flex-col",
-            // fill the viewport minus page vertical padding (py-6 top + pb-6 bottom = 48px)
-            "h-[calc(100dvh-48px)] lg:h-[calc(100dvh-64px)]",
-            exiting ? "animate-slide-out-right" : "animate-slide-in-right",
-        )}>
+        <div
+            className={cn(
+                "flex flex-col",
+                "h-[calc(100dvh-48px)] lg:h-[calc(100dvh-64px)]",
+                exiting ? "animate-slide-out-right" : "animate-slide-in-right",
+            )}
+            style={{ animationDelay: exiting ? "0ms" : "30ms" }}
+        >
 
             {/* Fixed header */}
             <div className="flex items-center gap-3 mb-5 shrink-0">
