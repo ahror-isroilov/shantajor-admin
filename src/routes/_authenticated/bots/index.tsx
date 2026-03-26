@@ -58,10 +58,10 @@ function BotEmptyState({ plan }: { plan: string }) {
                     </div>
                 </div>
 
-                <Link to={"/profile" as any}>
+                <Link to={"/plans" as any}>
                     <Button>
                         <Crown className="w-4 h-4" />
-                        View subscription
+                        View Plans
                     </Button>
                 </Link>
             </div>

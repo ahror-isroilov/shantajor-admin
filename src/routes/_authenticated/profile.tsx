@@ -346,7 +346,21 @@ function BillingNavCard({ planName, subLoading }: { planName: string; subLoading
                     </div>
                 </div>
 
-                {/* Nav to history page */}
+                {/* Nav to Plans page */}
+                <Link to={"/plans" as any}
+                      className="flex items-center gap-3 w-full px-4 py-3 rounded-2xl hover:bg-black/[0.025] dark:hover:bg-white/[0.04] active:scale-[0.98] transition-all"
+                >
+                    <div className="w-8 h-8 rounded-xl bg-warning-light dark:bg-warning/15 flex items-center justify-center shrink-0">
+                        <Crown className="w-4 h-4 text-warning" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-text-primary leading-tight">View Plans</p>
+                        <p className="text-[11px] text-text-tertiary">Compare and upgrade your plan</p>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-text-tertiary shrink-0" />
+                </Link>
+
+                {/* Nav to billing history */}
                 <Link to={"/subscription-history" as any}
                       className="flex items-center gap-3 w-full px-4 py-3 rounded-2xl hover:bg-black/[0.025] dark:hover:bg-white/[0.04] active:scale-[0.98] transition-all"
                 >

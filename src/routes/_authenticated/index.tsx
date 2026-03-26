@@ -1,8 +1,8 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-    Users2, Zap, Bot, Scroll, Radio, Network, ArrowRight,
-    Moon, TrendingUp, MessageCircleQuestion, PhoneForwarded, BarChart2,
+    Users2, Zap, Bot, Scroll, Radio, Network,
+    TrendingUp, MessageCircleQuestion, PhoneForwarded, BarChart2,
     AlertCircle, Layers, Loader2, MessagesSquare,
 } from "lucide-react";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -638,18 +638,7 @@ function DashboardPage() {
             ) : activeTab === "messages" && selectedBot ? (
                 <MessagesPanel bot={selectedBot} days={days} onDaysChange={setDays} />
             ) : activeTab === "platform" ? (
-                <div className="space-y-5">
-                    <PlatformPanel data={data} isLoading={isLoading} isFetching={platformFetching} />
-                    <Card>
-                        <CardTitle className="mb-4">Quick Actions</CardTitle>
-                        <div className="space-y-1">
-                            <QuickLink to="/groups/" label="Manage Groups" icon={<Users2 className="w-4 h-4" />} />
-                            <QuickLink to="/bots" label="Manage Bots" icon={<Bot className="w-4 h-4" />} />
-                            <QuickLink to="/bots/new" label="Register New Bot" icon={<Bot className="w-4 h-4" />} />
-                            <QuickLink to="/theme" label="Choose theme" icon={<Moon className="w-4 h-4" />} />
-                        </div>
-                    </Card>
-                </div>
+                <PlatformPanel data={data} isLoading={isLoading} isFetching={platformFetching} />
             ) : (
                 <Card>
                     <div className="py-10 text-center">
@@ -661,21 +650,6 @@ function DashboardPage() {
                 </Card>
             )}
         </div>
-    );
-}
-
-function QuickLink({ to, label, icon }: { to: string; label: string; icon: React.ReactNode }) {
-    const { selection } = useHaptics();
-    return (
-        <Link onClick={() => selection()} to={to}
-              className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-black/[0.03] dark:hover:bg-white/[0.04] active:bg-black/[0.05] dark:active:bg-white/[0.06] transition-colors group"
-        >
-            <div className="flex items-center gap-3 text-sm text-text-secondary group-hover:text-text-primary transition-colors">
-                <span className="text-primary-400">{icon}</span>
-                {label}
-            </div>
-            <ArrowRight className="w-4 h-4 text-text-tertiary group-hover:text-text-secondary transition-colors" />
-        </Link>
     );
 }
 
