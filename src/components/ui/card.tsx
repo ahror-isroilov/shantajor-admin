@@ -1,6 +1,5 @@
 import {type HTMLAttributes, forwardRef} from "react";
 import {cn} from "@/lib/utils";
-import {useHaptics} from "@/hooks/use-haptics"; // 1. Import haptics hook
 
 interface CardProps extends HTMLAttributes<HTMLDivElement> {
     hoverable?: boolean;
@@ -16,19 +15,10 @@ const paddingStyles = {
 
 export const Card = forwardRef<HTMLDivElement, CardProps>(
     ({className, hoverable = false, padding = "md", children, onClick, ...props}, ref) => {
-        const {impact} = useHaptics();
-
-        const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
-            if (onClick) {
-                impact("light");
-                onClick(e);
-            }
-        };
-
         return (
             <div
                 ref={ref}
-                onClick={onClick ? handleClick : undefined}
+                onClick={onClick}
                 className={cn(
                     hoverable ? "glass-card-hover" : "glass-card",
                     onClick && "cursor-pointer active:scale-[0.98] transition-transform duration-200",
