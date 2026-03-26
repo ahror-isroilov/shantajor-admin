@@ -9,284 +9,284 @@
  */
 
 @theme {
-  /* ── Primary (orange) ─────────────────────────── */
-  --color-primary-50: #FFF7ED;
-  --color-primary-100: #FFEDD5;
-  --color-primary-200: #FED7AA;
-  --color-primary-300: #FDBA74;
-  --color-primary-400: #FB923C;
-  --color-primary-500: #F97316;
-  --color-primary-600: #EA580C;
-  --color-primary-700: #C2410C;
-  --color-primary-800: #9A3412;
-  --color-primary-900: #7C2D12;
+    /* ── Primary (orange) ─────────────────────────── */
+    --color-primary-50: #FFF7ED;
+    --color-primary-100: #FFEDD5;
+    --color-primary-200: #FED7AA;
+    --color-primary-300: #FDBA74;
+    --color-primary-400: #FB923C;
+    --color-primary-500: #F97316;
+    --color-primary-600: #EA580C;
+    --color-primary-700: #C2410C;
+    --color-primary-800: #9A3412;
+    --color-primary-900: #7C2D12;
 
-  /* ── Neutrals (warm gray) ─────────────────────── */
-  --color-surface: #FFF7F0;
-  --color-surface-raised: rgba(255, 255, 255, 0.70);
-  --color-surface-overlay: rgba(255, 255, 255, 0.85);
-  --color-border-glass: rgba(255, 255, 255, 0.50);
-  --color-border-subtle: rgba(0, 0, 0, 0.06);
-  --color-text-primary: #1C1917;
-  --color-text-secondary: #78716C;
-  --color-text-tertiary: #A8A29E;
+    /* ── Neutrals (warm gray) ─────────────────────── */
+    --color-surface: #FFF7F0;
+    --color-surface-raised: rgba(255, 255, 255, 0.70);
+    --color-surface-overlay: rgba(255, 255, 255, 0.85);
+    --color-border-glass: rgba(255, 255, 255, 0.50);
+    --color-border-subtle: rgba(0, 0, 0, 0.06);
+    --color-text-primary: #1C1917;
+    --color-text-secondary: #78716C;
+    --color-text-tertiary: #A8A29E;
 
-  /* ── Status colors ────────────────────────────── */
-  --color-success: #22C55E;
-  --color-success-light: #F0FDF4;
-  --color-warning: #EAB308;
-  --color-warning-light: #FEFCE8;
-  --color-danger: #EF4444;
-  --color-danger-light: #FEF2F2;
-  --color-info: #3B82F6;
-  --color-info-light: #EFF6FF;
+    /* ── Status colors ────────────────────────────── */
+    --color-success: #22C55E;
+    --color-success-light: #F0FDF4;
+    --color-warning: #EAB308;
+    --color-warning-light: #FEFCE8;
+    --color-danger: #EF4444;
+    --color-danger-light: #FEF2F2;
+    --color-info: #3B82F6;
+    --color-info-light: #EFF6FF;
 
-  /* ── Shadows ──────────────────────────────────── */
-  --shadow-glass: 0 8px 32px rgba(249, 115, 22, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
-  --shadow-glass-hover: 0 12px 40px rgba(249, 115, 22, 0.12), 0 4px 12px rgba(0, 0, 0, 0.06);
-  --shadow-float: 0 20px 60px rgba(249, 115, 22, 0.15), 0 8px 20px rgba(0, 0, 0, 0.08);
-  --shadow-nav: 0 -4px 30px rgba(0, 0, 0, 0.06);
+    /* ── Shadows ──────────────────────────────────── */
+    --shadow-glass: 0 8px 32px rgba(249, 115, 22, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
+    --shadow-glass-hover: 0 12px 40px rgba(249, 115, 22, 0.12), 0 4px 12px rgba(0, 0, 0, 0.06);
+    --shadow-float: 0 20px 60px rgba(249, 115, 22, 0.15), 0 8px 20px rgba(0, 0, 0, 0.08);
+    --shadow-nav: 0 -4px 30px rgba(0, 0, 0, 0.06);
 
-  /* ── Typography ───────────────────────────────── */
-  --font-sans: "Google Sans", "Google Sans Display", system-ui, -apple-system, sans-serif;
-  --font-display: "Google Sans Display", "Google Sans", system-ui, sans-serif;
+    /* ── Typography ───────────────────────────────── */
+    --font-sans: "Google Sans", "Google Sans Display", system-ui, -apple-system, sans-serif;
+    --font-display: "Google Sans Display", "Google Sans", system-ui, sans-serif;
 
-  /* ── Spacing & radius ─────────────────────────── */
-  --radius-card: 1.25rem;
-  --radius-input: 0.75rem;
-  --radius-button: 9999px;
-  --radius-badge: 9999px;
+    /* ── Spacing & radius ─────────────────────────── */
+    --radius-card: 1.25rem;
+    --radius-input: 0.75rem;
+    --radius-button: 9999px;
+    --radius-badge: 9999px;
 
-  /* ── Transitions ──────────────────────────────── */
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+    /* ── Transitions ──────────────────────────────── */
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* ── Base ────────────────────────────────────────── */
 
 :root {
-  --tg-safe-top: 0px;
+    --tg-safe-top: 0px;
 }
 
 /* ── Dark mode token overrides ───────────────────── */
 
 html.dark {
-  /* Surfaces */
-  --color-surface: #111113;
-  --color-surface-raised: rgba(26, 26, 30, 0.95);
-  --color-surface-overlay: rgba(18, 18, 22, 0.92);
+    /* Surfaces */
+    --color-surface: #111113;
+    --color-surface-raised: rgba(26, 26, 30, 0.95);
+    --color-surface-overlay: rgba(18, 18, 22, 0.92);
 
-  /* Borders */
-  --color-border-glass: rgba(255, 255, 255, 0.08);
-  --color-border-subtle: rgba(255, 255, 255, 0.07);
+    /* Borders */
+    --color-border-glass: rgba(255, 255, 255, 0.08);
+    --color-border-subtle: rgba(255, 255, 255, 0.07);
 
-  /* Text */
-  --color-text-primary: #F2F2F4;
-  --color-text-secondary: #9494A0;
-  --color-text-tertiary: #5A5A68;
+    /* Text */
+    --color-text-primary: #F2F2F4;
+    --color-text-secondary: #9494A0;
+    --color-text-tertiary: #5A5A68;
 
-  /* Status backgrounds */
-  --color-success-light: #052E16;
-  --color-warning-light: #1C1400;
-  --color-danger-light: #1C0505;
-  --color-info-light: #0A1929;
+    /* Status backgrounds */
+    --color-success-light: #052E16;
+    --color-warning-light: #1C1400;
+    --color-danger-light: #1C0505;
+    --color-info-light: #0A1929;
 
-  /* Status foregrounds — brighter for dark backgrounds */
-  --color-success: #4ADE80;
-  --color-warning: #FCD34D;
-  --color-danger: #F87171;
-  --color-info: #60A5FA;
+    /* Status foregrounds — brighter for dark backgrounds */
+    --color-success: #4ADE80;
+    --color-warning: #FCD34D;
+    --color-danger: #F87171;
+    --color-info: #60A5FA;
 
-  /* Shadows — more subtle on dark */
-  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
-  --shadow-glass-hover: 0 12px 40px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.3);
-  --shadow-float: 0 20px 60px rgba(0, 0, 0, 0.6), 0 8px 20px rgba(0, 0, 0, 0.4);
-  --shadow-nav: 0 -4px 30px rgba(0, 0, 0, 0.4);
+    /* Shadows — more subtle on dark */
+    --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
+    --shadow-glass-hover: 0 12px 40px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.3);
+    --shadow-float: 0 20px 60px rgba(0, 0, 0, 0.6), 0 8px 20px rgba(0, 0, 0, 0.4);
+    --shadow-nav: 0 -4px 30px rgba(0, 0, 0, 0.4);
 }
 
 html.dark body,
 html.dark #root {
-  background-color: #111113;
+    background-color: #111113;
 }
 
 html.dark .glass-card,
 html.dark .glass-card-hover {
-  background: rgba(26, 26, 30, 0.95);
-  border-color: rgba(255, 255, 255, 0.08);
+    background: rgba(26, 26, 30, 0.95);
+    border-color: rgba(255, 255, 255, 0.08);
 }
 
 html.dark .glass-nav {
-  background: rgba(18, 18, 22, 0.92);
-  border-color: rgba(255, 255, 255, 0.08);
+    background: rgba(18, 18, 22, 0.92);
+    border-color: rgba(255, 255, 255, 0.08);
 }
 
 html {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  touch-action: pan-x pan-y;
-  -webkit-text-size-adjust: 100%;
-  height: 100%;
-  background-color: var(--color-surface);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    touch-action: pan-x pan-y;
+    -webkit-text-size-adjust: 100%;
+    height: 100%;
+    background-color: var(--color-surface);
 }
 
 body {
-  font-family: var(--font-sans);
-  background-color: var(--color-surface);
-  color: var(--color-text-primary);
-  min-height: 100dvh;
-  height: 100%;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: auto;
+    font-family: var(--font-sans);
+    background-color: var(--color-surface);
+    color: var(--color-text-primary);
+    min-height: 100dvh;
+    height: 100%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: auto;
 
-  /* Prevent text selection globally */
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  user-select: none;
+    /* Prevent text selection globally */
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
 
-  /* Prevent tap highlight and callout */
-  -webkit-tap-highlight-color: transparent;
-  -webkit-touch-callout: none;
+    /* Prevent tap highlight and callout */
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
 }
 
 #root {
-  min-height: 100dvh;
-  height: 100%;
-  background-color: var(--color-surface);
+    min-height: 100dvh;
+    height: 100%;
+    background-color: var(--color-surface);
 }
 
 /* Allow text selection only inside inputs and textareas */
 input,
 textarea,
 [contenteditable="true"] {
-  -webkit-user-select: text;
-  -moz-user-select: text;
-  user-select: text;
-  caret-color: var(--color-primary-500);
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    user-select: text;
+    caret-color: var(--color-primary-500);
 }
 
 /* Prevent double-tap zoom on interactive elements */
 button,
 a,
 [role="button"] {
-  touch-action: manipulation;
+    touch-action: manipulation;
 }
 
 /* Password dots — spaced out for readability */
 input[type="password"] {
-  letter-spacing: 0.12em;
+    letter-spacing: 0.12em;
 }
 input[type="password"]::placeholder {
-  font-size: inherit;
-  letter-spacing: normal;
+    font-size: inherit;
+    letter-spacing: normal;
 }
 
 /* ── Utility classes ─────────────────────────────── */
 
 @utility glass-card {
-  background: var(--color-surface-raised);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--color-border-glass);
-  box-shadow: var(--shadow-glass);
-  border-radius: var(--radius-card);
+    background: var(--color-surface-raised);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--color-border-glass);
+    box-shadow: var(--shadow-glass);
+    border-radius: var(--radius-card);
 }
 
 @utility glass-card-hover {
-  background: var(--color-surface-raised);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--color-border-glass);
-  box-shadow: var(--shadow-glass);
-  border-radius: var(--radius-card);
-  transition: box-shadow 0.25s var(--ease-smooth), transform 0.25s var(--ease-spring);
-  &:hover {
-    box-shadow: var(--shadow-glass-hover);
-    transform: translateY(-2px);
-  }
+    background: var(--color-surface-raised);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--color-border-glass);
+    box-shadow: var(--shadow-glass);
+    border-radius: var(--radius-card);
+    transition: box-shadow 0.25s var(--ease-smooth), transform 0.25s var(--ease-spring);
+    &:hover {
+        box-shadow: var(--shadow-glass-hover);
+        transform: translateY(-2px);
+    }
 }
 
 @utility glass-nav {
-  background: var(--color-surface-overlay);
-  backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
-  border-top: 1px solid var(--color-border-glass);
-  box-shadow: var(--shadow-nav);
+    background: var(--color-surface-overlay);
+    backdrop-filter: blur(24px) saturate(1.4);
+    -webkit-backdrop-filter: blur(24px) saturate(1.4);
+    border-top: 1px solid var(--color-border-glass);
+    box-shadow: var(--shadow-nav);
 }
 
 @utility glass-overlay {
-  background: rgba(28, 25, 23, 0.6);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+    background: rgba(28, 25, 23, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
 }
 
 /* ── Scrollbar styling ───────────────────────────── */
 
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+    width: 6px;
+    height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+    background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-text-tertiary);
-  border-radius: 9999px;
+    background: var(--color-text-tertiary);
+    border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-text-secondary);
+    background: var(--color-text-secondary);
 }
 
 @utility scrollbar-none {
-  scrollbar-width: none;
-  &::-webkit-scrollbar {
-    display: none;
-  }
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+        display: none;
+    }
 }
 
 /* ── Focus ring ──────────────────────────────────── */
 
 @utility focus-ring {
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
+    &:focus-visible {
+        outline: 2px solid var(--color-primary-500);
+        outline-offset: 2px;
+    }
 }
 
 /* ── Entrance animations ─────────────────────────── */
 
 @keyframes fade-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 @keyframes fade-in-up-mobile {
-  from {
-    opacity: 0;
-    transform: translateY(3px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+    from {
+        opacity: 0;
+        transform: translateY(3px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* Mobile: tiny 3px lift, fast 200ms — feels alive without being web-like */
 @utility animate-in {
-  animation: fade-in-up-mobile 0.2s cubic-bezier(0.25, 0, 0.15, 1) both;
+    animation: fade-in-up-mobile 0.2s cubic-bezier(0.25, 0, 0.15, 1) both;
 
-  @media (min-width: 1024px) {
-    animation: fade-in-up 0.35s var(--ease-smooth) both;
-  }
+    @media (min-width: 1024px) {
+        animation: fade-in-up 0.35s var(--ease-smooth) both;
+    }
 }
 
 @utility stagger-1 { animation-delay: 0.03s; }
@@ -299,36 +299,36 @@ input[type="password"]::placeholder {
 /* ── Skeleton pulse ──────────────────────────────── */
 
 @keyframes skeleton-pulse {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 0.8; }
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 0.8; }
 }
 
 @utility skeleton {
-  background: linear-gradient(
-          90deg,
-          var(--color-border-subtle) 0%,
-          rgba(0, 0, 0, 0.03) 50%,
-          var(--color-border-subtle) 100%
-  );
-  background-size: 200% 100%;
-  animation: skeleton-pulse 1.8s ease-in-out infinite;
-  border-radius: var(--radius-input);
+    background: linear-gradient(
+            90deg,
+            var(--color-border-subtle) 0%,
+            rgba(0, 0, 0, 0.03) 50%,
+            var(--color-border-subtle) 100%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-pulse 1.8s ease-in-out infinite;
+    border-radius: var(--radius-input);
 }
 
 /* ── Mobile Popup Bounce Animation ───────────────── */
 
 @keyframes pop-in {
-  0% {
-    opacity: 0;
-    transform: scale(0.85) translateY(-8px);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
+    0% {
+        opacity: 0;
+        transform: scale(0.85) translateY(-8px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
 }
 
 @utility animate-pop {
-  /* Using your existing --ease-spring curve for the bouncy overshoot */
-  animation: pop-in 0.3s var(--ease-spring) both;
+    /* Using your existing --ease-spring curve for the bouncy overshoot */
+    animation: pop-in 0.3s var(--ease-spring) both;
 }
