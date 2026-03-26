@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import {
     Sun, Moon, Monitor, Check, LogOut, ChevronRight,
-    Crown, ArrowLeft, Globe, CreditCard,
+    Crown, Globe, CreditCard,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -214,7 +214,6 @@ function ProfilePage() {
     const [logoutOpen, setLogoutOpen] = useState(false);
     const [localeLoading, setLocaleLoading] = useState(false);
 
-    const handleBack   = () => { impact("light"); navigate({ to: "/" }); };
     const handleTheme  = (v: Theme) => { selection(); setTheme(v); };
     const handleLocale = async (v: string) => {
         if (v === user?.locale || localeLoading) return;
@@ -232,24 +231,6 @@ function ProfilePage() {
 
     return (
         <div className="animate-in" style={{ animationDelay: "30ms" }}>
-            {/* ── Mobile header ── */}
-            <div className="flex items-center gap-3 mb-5 lg:hidden">
-                <button onClick={handleBack}
-                        className="w-8 h-8 rounded-full flex items-center justify-center bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary hover:text-text-primary active:scale-90 transition-all shrink-0"
-                >
-                    <ArrowLeft className="w-4 h-4" />
-                </button>
-                <div className="flex items-center gap-2.5 flex-1 min-w-0">
-                    <div className="w-9 h-9 rounded-[14px] bg-primary-500 flex items-center justify-center text-white text-xs font-bold shrink-0">
-                        {initials}
-                    </div>
-                    <div className="min-w-0">
-                        <p className="text-sm font-semibold text-text-primary leading-tight truncate">{user?.username ?? "Admin"}</p>
-                        <p className="text-[11px] text-text-tertiary leading-tight">{roleLabel}</p>
-                    </div>
-                </div>
-            </div>
-
             {/* ── Desktop: two-column ── */}
             <div className="hidden lg:flex lg:gap-10 lg:items-start">
 

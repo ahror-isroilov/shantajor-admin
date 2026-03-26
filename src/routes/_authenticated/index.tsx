@@ -564,7 +564,7 @@ function DashboardPage() {
     };
 
     return (
-        <div>
+        <div className="animate-in">
             {/* Header */}
             <div className="flex items-start justify-between mb-4">
                 <div>

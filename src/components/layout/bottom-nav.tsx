@@ -6,6 +6,7 @@ import {
     BotIcon,
     Users2Icon,
     GalleryVerticalEndIcon,
+    UserCircle,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
@@ -16,6 +17,7 @@ interface NavItem {
     label: string;
     icon: React.ElementType;
     superOnly?: boolean;
+    isProfile?: boolean;
 }
 
 const navItems: NavItem[] = [
@@ -24,6 +26,7 @@ const navItems: NavItem[] = [
     { to: "/media", label: "Media", icon: GalleryVerticalEndIcon, superOnly: true },
     { to: "/bots", label: "Bots", icon: BotIcon },
     { to: "/users", label: "Users", icon: Shield, superOnly: true },
+    { to: "/profile", label: "Profile", icon: UserCircle, isProfile: true },
 ];
 
 // Returns true when a text input or textarea is focused (keyboard is open).
@@ -64,16 +67,14 @@ function useKeyboardOpen() {
 }
 
 export function BottomNav() {
-    const { isSuper } = useAuth();
+    const { isSuper, user } = useAuth();
     const matchRoute = useMatchRoute();
     const { selection } = useHaptics();
     const keyboardOpen = useKeyboardOpen();
 
     const visibleItems = navItems.filter((item) => !item.superOnly || isSuper);
 
-    const isProfilePage = matchRoute({ to: "/profile" as any });
-    const isHistoryPage = matchRoute({ to: "/subscription-history" as any });
-    const hideNav = keyboardOpen || isProfilePage || isHistoryPage;
+    const hideNav = keyboardOpen;
 
     return (
         <div
@@ -100,7 +101,7 @@ export function BottomNav() {
                         return (
                             <Link
                                 key={item.to}
-                                to={item.to}
+                                to={item.to as any}
                                 onClick={() => selection()}
                                 className={cn(
                                     "flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-all duration-200 min-w-[52px]",
@@ -109,20 +110,36 @@ export function BottomNav() {
                                         : "text-text-tertiary hover:text-text-secondary",
                                 )}
                             >
-                                <div
-                                    className={cn(
-                                        "relative flex items-center justify-center",
-                                        isActive && "scale-110",
-                                    )}
-                                    style={{
-                                        transition: "transform 0.25s cubic-bezier(0.34,1.56,0.64,1)",
-                                    }}
-                                >
-                                    <item.icon
-                                        className="w-5 h-5"
-                                        strokeWidth={isActive ? 2.2 : 1.8}
-                                    />
-                                </div>
+                                {item.isProfile ? (
+                                    <div
+                                        className={cn(
+                                            "w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold uppercase transition-all duration-200",
+                                            isActive
+                                                ? "bg-primary-500 text-white scale-110"
+                                                : "bg-primary-100 dark:bg-primary-500/20 text-primary-600 dark:text-primary-400",
+                                        )}
+                                        style={{
+                                            transition: "transform 0.25s cubic-bezier(0.34,1.56,0.64,1)",
+                                        }}
+                                    >
+                                        {user?.username.charAt(0) ?? "?"}
+                                    </div>
+                                ) : (
+                                    <div
+                                        className={cn(
+                                            "relative flex items-center justify-center",
+                                            isActive && "scale-110",
+                                        )}
+                                        style={{
+                                            transition: "transform 0.25s cubic-bezier(0.34,1.56,0.64,1)",
+                                        }}
+                                    >
+                                        <item.icon
+                                            className="w-5 h-5"
+                                            strokeWidth={isActive ? 2.2 : 1.8}
+                                        />
+                                    </div>
+                                )}
                                 <span
                                     className={cn(
                                         "text-[10px] leading-tight",
