@@ -71,11 +71,13 @@ export function BottomNav() {
 
     const visibleItems = navItems.filter((item) => !item.superOnly || isSuper);
 
+    const isProfilePage = matchRoute({ to: "/profile" as any });
+
     return (
         <div
             className={cn(
                 "lg:hidden fixed bottom-0 inset-x-0 z-40 transition-transform duration-200",
-                keyboardOpen && "translate-y-full",
+                (keyboardOpen || isProfilePage) && "translate-y-full",
             )}
         >
             {/* Gradient fade */}

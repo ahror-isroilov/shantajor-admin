@@ -1,8 +1,10 @@
 import { type ReactNode } from "react";
+import { useMatchRoute } from "@tanstack/react-router";
 import { Sidebar } from "./sidebar";
 import { BottomNav } from "./bottom-nav";
 import { MobileHeader } from "./mobile-header";
 import { useTelegramBackButton } from "@/hooks/use-telegram-back-button";
+import { cn } from "@/lib/utils";
 
 interface AppLayoutProps {
     children: ReactNode;
@@ -10,6 +12,8 @@ interface AppLayoutProps {
 
 export function AppLayout({ children }: AppLayoutProps) {
     useTelegramBackButton();
+    const matchRoute = useMatchRoute();
+    const isProfile = matchRoute({ to: "/profile" as any });
 
     return (
         <div className="min-h-dvh bg-surface">
@@ -25,7 +29,10 @@ export function AppLayout({ children }: AppLayoutProps) {
 
             {/* Main content area */}
             <main className="lg:pl-60 relative z-10">
-                <div className="mx-auto max-w-[640px] lg:max-w-4xl px-4 lg:px-8 py-6 lg:py-8 pb-28 lg:pb-8">
+                <div className={cn(
+                    "mx-auto max-w-[640px] lg:max-w-4xl px-4 lg:px-8 py-6 lg:py-8",
+                    isProfile ? "pb-6" : "pb-28 lg:pb-8",
+                )}>
                     {children}
                 </div>
             </main>
