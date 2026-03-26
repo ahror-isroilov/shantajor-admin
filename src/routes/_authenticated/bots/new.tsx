@@ -3,44 +3,59 @@ import { ArrowLeft } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
+import { PlanLimitDialog } from "@/components/ui/plan-limit-dialog";
 import { RegisterBotForm } from "@/components/bots";
-import { useRegisterBot } from "@/hooks";
+import { useRegisterBot, usePlanLimit } from "@/hooks";
+import { PlanLimitError } from "@/lib/api-client";
 import type { RegisterBot } from "@/lib/types";
 
 export const Route = createFileRoute("/_authenticated/bots/new")({
-  component: NewBotPage,
+    component: NewBotPage,
 });
 
 function NewBotPage() {
-  const navigate = useNavigate();
-  const registerBot = useRegisterBot();
+    const navigate = useNavigate();
+    const registerBot = useRegisterBot();
+    const { limitError, handleError, clear } = usePlanLimit();
 
-  const handleSubmit = async (data: RegisterBot) => {
-    const result = await registerBot.mutateAsync(data);
-    navigate({ to: "/bots/$botId", params: { botId: String(result.id) } });
-  };
+    const handleSubmit = async (data: RegisterBot) => {
+        try {
+            const result = await registerBot.mutateAsync(data);
+            navigate({ to: "/bots/$botId", params: { botId: String(result.id) } });
+        } catch (e) {
+            if (!handleError(e)) throw e;
+        }
+    };
 
-  return (
-    <div className="animate-in">
-      <div className="mb-4">
-        <Link to="/bots">
-          <Button variant="ghost" size="sm">
-            <ArrowLeft className="w-4 h-4" />
-            Back to bots
-          </Button>
-        </Link>
-      </div>
+    return (
+        <div className="animate-in">
+            <div className="mb-4">
+                <Link to="/bots">
+                    <Button variant="ghost" size="sm">
+                        <ArrowLeft className="w-4 h-4" />
+                        Back to bots
+                    </Button>
+                </Link>
+            </div>
 
-      <PageHeader
-        title="Register Bot"
-        description="Add a new white-label bot from @BotFather"
-      />
+            <PageHeader
+                title="Register Bot"
+                description="Add a new white-label bot from @BotFather"
+            />
 
-      <RegisterBotForm
-        onSubmit={handleSubmit}
-        loading={registerBot.isPending}
-        error={registerBot.error}
-      />
-    </div>
-  );
+            <RegisterBotForm
+                onSubmit={handleSubmit}
+                loading={registerBot.isPending}
+                error={registerBot.error instanceof PlanLimitError ? null : registerBot.error}
+            />
+
+            <PlanLimitDialog
+                open={!!limitError}
+                onClose={clear}
+                limitType={limitError?.limitType as any ?? null}
+                currentPlan={limitError?.currentPlan ?? "FREE"}
+                requiredPlan={limitError?.requiredPlan ?? "PRO"}
+            />
+        </div>
+    );
 }

@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import {
     Sun, Moon, Monitor, Check, LogOut, ChevronRight,
-    CreditCard, Crown, Clock, ArrowLeft, Globe,
-    Zap, Users2, Bot,
+    Crown, ArrowLeft, Globe, CreditCard,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,6 +10,7 @@ import { Dialog, DialogHeader, DialogTitle, DialogBody, DialogFooter } from "@/c
 import { useTheme, type Theme } from "@/lib/theme";
 import { useAuth } from "@/lib/auth";
 import { useHaptics } from "@/hooks/use-haptics";
+import { useMySubscription } from "@/hooks";
 import { cn } from "@/lib/utils";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -18,10 +18,16 @@ export const Route = createFileRoute("/_authenticated/profile" as any)({
     component: ProfilePage,
 });
 
-const THEME_OPTIONS: { value: Theme; label: string; icon: React.ElementType }[] = [
-    { value: "light",  label: "Light",  icon: Sun },
-    { value: "dark",   label: "Dark",   icon: Moon },
-    { value: "system", label: "System", icon: Monitor },
+const THEME_OPTIONS: {
+    value: Theme;
+    label: string;
+    description: string;
+    icon: React.ElementType;
+    preview: "light" | "dark" | "split";
+}[] = [
+    { value: "light",  label: "Light",  description: "Warm cream surfaces",        icon: Sun,     preview: "light" },
+    { value: "dark",   label: "Dark",   description: "Cool gray, crisp contrast",  icon: Moon,    preview: "dark" },
+    { value: "system", label: "System", description: "Follows your device",        icon: Monitor, preview: "split" },
 ];
 
 const LOCALE_OPTIONS: { value: string; label: string; native: string }[] = [
@@ -37,64 +43,187 @@ function SectionLabel({ label }: { label: string }) {
     );
 }
 
-function Row({ icon: Icon, iconBg, iconColor, label, sublabel, right, onClick, danger }: {
-    icon: React.ElementType;
-    iconBg: string;
-    iconColor: string;
-    label: string;
-    sublabel?: string;
-    right?: React.ReactNode;
-    onClick?: () => void;
-    danger?: boolean;
-}) {
+function PhonePreview({ mode }: { mode: "light" | "dark" | "split" }) {
+    const isDark = mode === "dark";
+    const isSplit = mode === "split";
+    const bg       = isDark ? "#111113"              : "#FFF7F0";
+    const card     = isDark ? "#1A1A1E"              : "rgba(255,255,255,0.85)";
+    const border   = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.07)";
+    const textP    = isDark ? "#F2F2F4"              : "#1C1917";
+    const textT    = isDark ? "#5A5A68"              : "#A8A29E";
+    const navBg    = isDark ? "#121216"              : "rgba(255,255,255,0.80)";
+    const iconBg   = isDark ? "rgba(249,115,22,0.12)" : "#FFF7ED";
+
     return (
-        <button
-            onClick={onClick}
-            disabled={!onClick}
-            className={cn(
-                "flex items-center gap-3 w-full px-4 py-3 rounded-2xl transition-all text-left",
-                onClick
-                    ? cn("active:scale-[0.98]", danger
-                        ? "hover:bg-danger-light dark:hover:bg-danger/10"
-                        : "hover:bg-black/[0.025] dark:hover:bg-white/[0.04]")
-                    : "cursor-default",
+        <div className="relative overflow-hidden rounded-xl mx-auto shrink-0"
+             style={{ width: 56, height: 96, border: `1.5px solid ${border}` }}>
+            {isSplit ? (
+                <>
+                    <div style={{ position: "absolute", inset: 0, background: "#FFF7F0", clipPath: "inset(0 50% 0 0)" }} />
+                    <div style={{ position: "absolute", inset: 0, background: "#111113", clipPath: "inset(0 0 0 50%)" }} />
+                    <div style={{ position: "absolute", top: 0, bottom: 0, left: "50%", width: 1, background: "rgba(249,115,22,0.5)" }} />
+                    <div style={{ position: "absolute", top: 0, inset: "0 0 auto 0", height: 14, display: "flex", alignItems: "center", paddingLeft: 4, gap: 3, zIndex: 2 }}>
+                        <div style={{ width: 7, height: 7, borderRadius: 2, background: "#F97316" }} />
+                    </div>
+                </>
+            ) : (
+                <>
+                    <div style={{ position: "absolute", inset: 0, background: bg }} />
+                    <div style={{ position: "absolute", top: 0, inset: "0 0 auto 0", height: 14, display: "flex", alignItems: "center", paddingLeft: 4, gap: 3, background: card, borderBottom: `1px solid ${border}` }}>
+                        <div style={{ width: 7, height: 7, borderRadius: 2, background: "#F97316" }} />
+                        <div style={{ width: 16, height: 3, borderRadius: 2, background: textT }} />
+                    </div>
+                    <div style={{ position: "absolute", top: 16, left: 4, right: 4 }}>
+                        <div style={{ height: 3, width: 30, borderRadius: 2, background: textP, marginBottom: 2 }} />
+                        <div style={{ height: 2, width: 22, borderRadius: 2, background: textT, marginBottom: 4 }} />
+                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2, marginBottom: 3 }}>
+                            {[iconBg, iconBg].map((ibg, i) => (
+                                <div key={i} style={{ background: card, border: `1px solid ${border}`, borderRadius: 4, padding: 3 }}>
+                                    <div style={{ width: 6, height: 6, borderRadius: 2, background: ibg, marginBottom: 2 }} />
+                                    <div style={{ height: 4, width: 10, borderRadius: 2, background: textP }} />
+                                </div>
+                            ))}
+                        </div>
+                        <div style={{ background: card, border: `1px solid ${border}`, borderRadius: 5, padding: 3 }}>
+                            {[0,1].map(i => (
+                                <div key={i} style={{ display: "flex", alignItems: "center", gap: 2, marginBottom: i < 1 ? 2 : 0, padding: "2px 3px", borderRadius: 3 }}>
+                                    <div style={{ width: 4, height: 4, borderRadius: 1, background: "#F97316", opacity: 0.7 }} />
+                                    <div style={{ height: 2, flex: 1, borderRadius: 2, background: textT }} />
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                    <div style={{ position: "absolute", bottom: 0, inset: "auto 0 0 0", height: 13, display: "flex", justifyContent: "space-around", alignItems: "center", background: navBg, borderTop: `1px solid ${border}` }}>
+                        {["#F97316", textT, textT].map((color, i) => (
+                            <div key={i} style={{ width: 7, height: 7, borderRadius: 2, background: color, opacity: i === 0 ? 0.2 : 0.15, border: `1.5px solid ${color}` }} />
+                        ))}
+                    </div>
+                </>
             )}
-        >
-            <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center shrink-0", iconBg, iconColor)}>
-                <Icon className="w-4 h-4" />
+        </div>
+    );
+}
+
+function ThemeSection({ theme, onSelect }: { theme: Theme; onSelect: (v: Theme) => void }) {
+    return (
+        <div className="flex flex-col gap-2.5 lg:grid lg:grid-cols-3 lg:gap-4">
+            {THEME_OPTIONS.map((opt) => {
+                const active = theme === opt.value;
+                return (
+                    <button key={opt.value} onClick={() => onSelect(opt.value)}
+                            className={cn(
+                                "relative w-full text-left rounded-3xl border-2 transition-all duration-200 active:scale-[0.98]",
+                                active
+                                    ? "border-primary-400 bg-primary-50 dark:bg-primary-500/10 shadow-lg shadow-primary-200/20 dark:shadow-primary-900/20"
+                                    : "border-transparent bg-black/[0.03] dark:bg-white/[0.04] hover:bg-black/[0.05] hover:border-black/[0.06]",
+                            )}
+                    >
+                        {active && (
+                            <div className="absolute top-3 right-3 w-5 h-5 rounded-full bg-primary-500 flex items-center justify-center">
+                                <Check className="w-3 h-3 text-white" />
+                            </div>
+                        )}
+                        {/* Mobile: horizontal */}
+                        <div className="flex items-center gap-4 p-4 lg:hidden">
+                            <PhonePreview mode={opt.preview} />
+                            <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2 mb-0.5">
+                                    <opt.icon className={cn("w-4 h-4", active ? "text-primary-500" : "text-text-tertiary")} />
+                                    <span className={cn("text-sm font-bold", active ? "text-primary-700 dark:text-primary-400" : "text-text-primary")}>
+                    {opt.label}
+                  </span>
+                                </div>
+                                <p className="text-xs text-text-secondary">{opt.description}</p>
+                            </div>
+                        </div>
+                        {/* Desktop: vertical */}
+                        <div className="hidden lg:flex flex-col items-center gap-3 p-5">
+                            <PhonePreview mode={opt.preview} />
+                            <div className="text-center">
+                                <div className="flex items-center justify-center gap-1.5 mb-0.5">
+                                    <opt.icon className={cn("w-4 h-4", active ? "text-primary-500" : "text-text-tertiary")} />
+                                    <span className={cn("text-sm font-bold", active ? "text-primary-700 dark:text-primary-400" : "text-text-primary")}>
+                    {opt.label}
+                  </span>
+                                </div>
+                                <p className="text-xs text-text-secondary">{opt.description}</p>
+                            </div>
+                        </div>
+                    </button>
+                );
+            })}
+        </div>
+    );
+}
+
+function LocaleSection({ locale, loading, onSelect }: { locale: string; loading: boolean; onSelect: (v: string) => void }) {
+    return (
+        <Card padding="none">
+            <div className="px-2 py-1.5 space-y-0.5">
+                {LOCALE_OPTIONS.map((opt) => {
+                    const active = locale === opt.value;
+                    return (
+                        <button key={opt.value} onClick={() => onSelect(opt.value)}
+                                disabled={loading}
+                                className={cn(
+                                    "flex items-center justify-between w-full px-3 py-2.5 rounded-2xl transition-all active:scale-[0.98]",
+                                    active ? "bg-primary-50 dark:bg-primary-500/15" : "hover:bg-black/[0.025] dark:hover:bg-white/[0.04]",
+                                    loading && "opacity-60",
+                                )}
+                        >
+                            <div className="flex items-center gap-3">
+                                <div className={cn("w-7 h-7 rounded-xl flex items-center justify-center",
+                                    active ? "bg-primary-500 text-white" : "bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary",
+                                )}>
+                                    <Globe className="w-3.5 h-3.5" />
+                                </div>
+                                <div className="text-left">
+                                    <p className={cn("text-sm font-medium leading-tight", active ? "text-primary-700 dark:text-primary-400" : "text-text-primary")}>
+                                        {opt.native}
+                                    </p>
+                                    <p className="text-[11px] text-text-tertiary leading-tight">{opt.label}</p>
+                                </div>
+                            </div>
+                            {active && <Check className="w-4 h-4 text-primary-500" />}
+                        </button>
+                    );
+                })}
             </div>
-            <div className="flex-1 min-w-0">
-                <p className={cn("text-sm font-medium leading-tight", danger ? "text-danger" : "text-text-primary")}>{label}</p>
-                {sublabel && <p className="text-[11px] text-text-tertiary mt-0.5">{sublabel}</p>}
-            </div>
-            {right ?? (onClick && !danger && <ChevronRight className="w-4 h-4 text-text-tertiary shrink-0" />)}
-        </button>
+        </Card>
     );
 }
 
 function ProfilePage() {
-    const { user, logout } = useAuth();
+    const { user, logout, updateLocale } = useAuth();
     const { theme, setTheme } = useTheme();
     const { impact, selection } = useHaptics();
+    const { data: sub, isLoading: subLoading } = useMySubscription();
     const navigate = useNavigate();
-    const [locale, setLocale] = useState("uz");
     const [logoutOpen, setLogoutOpen] = useState(false);
+    const [localeLoading, setLocaleLoading] = useState(false);
 
     const handleBack   = () => { impact("light"); navigate({ to: "/" }); };
     const handleTheme  = (v: Theme) => { selection(); setTheme(v); };
-    const handleLocale = (v: string) => { selection(); setLocale(v); };
+    const handleLocale = async (v: string) => {
+        if (v === user?.locale || localeLoading) return;
+        selection();
+        setLocaleLoading(true);
+        try { await updateLocale(v as "uz" | "ru"); }
+        finally { setLocaleLoading(false); }
+    };
     const handleLogout = () => { impact("medium"); logout(); navigate({ to: "/login" }); };
 
     const initials  = user?.username?.slice(0, 2).toUpperCase() ?? "?";
     const roleLabel = user?.role === "SUPER_ADMIN" ? "Super Admin" : "Business Owner";
+    const locale    = user?.locale ?? "uz";
+    const planName  = sub?.plan ? sub.plan.charAt(0) + sub.plan.slice(1).toLowerCase() : "Free";
 
     return (
         <>
-            {/* Compact header */}
-            <div className="flex items-center gap-3 mb-5">
-                <button
-                    onClick={handleBack}
-                    className="w-8 h-8 rounded-full flex items-center justify-center bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary hover:text-text-primary active:scale-90 transition-all shrink-0"
+            {/* ── Mobile header ── */}
+            <div className="flex items-center gap-3 mb-5 lg:hidden">
+                <button onClick={handleBack}
+                        className="w-8 h-8 rounded-full flex items-center justify-center bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary hover:text-text-primary active:scale-90 transition-all shrink-0"
                 >
                     <ArrowLeft className="w-4 h-4" />
                 </button>
@@ -109,182 +238,84 @@ function ProfilePage() {
                 </div>
             </div>
 
-            <div className="space-y-4">
+            {/* ── Desktop: two-column ── */}
+            <div className="hidden lg:flex lg:gap-10 lg:items-start">
 
-                {/* Appearance */}
+                {/* Left sticky identity panel */}
+                <div className="w-52 shrink-0 sticky top-8">
+                    <div className="glass-card rounded-3xl p-6 text-center">
+                        <div className="w-16 h-16 rounded-2xl bg-primary-500 flex items-center justify-center text-white text-xl font-bold mx-auto mb-4 shadow-md shadow-primary-500/20">
+                            {initials}
+                        </div>
+                        <p className="text-sm font-bold text-text-primary font-display">{user?.username ?? "Admin"}</p>
+                        <p className="text-[11px] text-text-tertiary mt-0.5 mb-4">{roleLabel}</p>
+
+                        {/* Plan badge */}
+                        {!subLoading && (
+                            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-50 dark:bg-primary-500/15 mb-4">
+                                <Crown className="w-3 h-3 text-primary-500" />
+                                <span className="text-xs font-semibold text-primary-600 dark:text-primary-400">{planName} Plan</span>
+                            </div>
+                        )}
+
+                        <div className="h-px bg-border-subtle mb-4" />
+
+                        <button onClick={() => setLogoutOpen(true)}
+                                className="flex items-center justify-center gap-2 w-full py-2 rounded-xl text-sm text-danger hover:bg-danger-light dark:hover:bg-danger/10 transition-colors"
+                        >
+                            <LogOut className="w-3.5 h-3.5" />
+                            Sign out
+                        </button>
+                    </div>
+                </div>
+
+                {/* Right: settings */}
+                <div className="flex-1 min-w-0 space-y-8 pb-8">
+                    <div>
+                        <SectionLabel label="Appearance" />
+                        <ThemeSection theme={theme} onSelect={handleTheme} />
+                    </div>
+                    <div>
+                        <SectionLabel label="Language" />
+                        <LocaleSection locale={locale} loading={localeLoading} onSelect={handleLocale} />
+                    </div>
+                    <div>
+                        <SectionLabel label="Subscription & Billing" />
+                        <BillingNavCard planName={planName} subLoading={subLoading} />
+                    </div>
+                </div>
+            </div>
+
+            {/* ── Mobile: stacked ── */}
+            <div className="space-y-4 lg:hidden">
                 <div>
                     <SectionLabel label="Appearance" />
-                    <Card padding="none">
-                        <div className="px-2 py-1.5 space-y-0.5">
-                            {THEME_OPTIONS.map((opt) => {
-                                const active = theme === opt.value;
-                                return (
-                                    <button key={opt.value} onClick={() => handleTheme(opt.value)}
-                                            className={cn(
-                                                "flex items-center justify-between w-full px-3 py-2.5 rounded-2xl transition-all active:scale-[0.98]",
-                                                active ? "bg-primary-50 dark:bg-primary-500/15" : "hover:bg-black/[0.025] dark:hover:bg-white/[0.04]",
-                                            )}
-                                    >
-                                        <div className="flex items-center gap-3">
-                                            <div className={cn("w-7 h-7 rounded-xl flex items-center justify-center",
-                                                active ? "bg-primary-500 text-white" : "bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary",
-                                            )}>
-                                                <opt.icon className="w-3.5 h-3.5" />
-                                            </div>
-                                            <span className={cn("text-sm font-medium", active ? "text-primary-700 dark:text-primary-400" : "text-text-primary")}>
-                        {opt.label}
-                      </span>
-                                        </div>
-                                        {active && <Check className="w-4 h-4 text-primary-500" />}
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </Card>
+                    <ThemeSection theme={theme} onSelect={handleTheme} />
                 </div>
-
-                {/* Language */}
                 <div>
                     <SectionLabel label="Language" />
-                    <Card padding="none">
-                        <div className="px-2 py-1.5 space-y-0.5">
-                            {LOCALE_OPTIONS.map((opt) => {
-                                const active = locale === opt.value;
-                                return (
-                                    <button key={opt.value} onClick={() => handleLocale(opt.value)}
-                                            className={cn(
-                                                "flex items-center justify-between w-full px-3 py-2.5 rounded-2xl transition-all active:scale-[0.98]",
-                                                active ? "bg-primary-50 dark:bg-primary-500/15" : "hover:bg-black/[0.025] dark:hover:bg-white/[0.04]",
-                                            )}
-                                    >
-                                        <div className="flex items-center gap-3">
-                                            <div className={cn("w-7 h-7 rounded-xl flex items-center justify-center",
-                                                active ? "bg-primary-500 text-white" : "bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary",
-                                            )}>
-                                                <Globe className="w-3.5 h-3.5" />
-                                            </div>
-                                            <div className="text-left">
-                                                <p className={cn("text-sm font-medium leading-tight", active ? "text-primary-700 dark:text-primary-400" : "text-text-primary")}>
-                                                    {opt.native}
-                                                </p>
-                                                <p className="text-[11px] text-text-tertiary leading-tight">{opt.label}</p>
-                                            </div>
-                                        </div>
-                                        {active && <Check className="w-4 h-4 text-primary-500" />}
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </Card>
+                    <LocaleSection locale={locale} loading={localeLoading} onSelect={handleLocale} />
                 </div>
-
-                {/* Subscription */}
                 <div>
-                    <SectionLabel label="Subscription" />
-                    <div className="rounded-3xl overflow-hidden glass-card p-0">
-                        {/* Plan banner */}
-                        <div className="relative overflow-hidden px-5 py-4">
-                            <div className="absolute inset-0 bg-gradient-to-br from-primary-500/15 via-primary-400/8 to-transparent dark:from-primary-500/25 dark:via-primary-400/10 dark:to-transparent" />
-                            <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-primary-400/10 dark:bg-primary-400/15" />
-                            <div className="relative flex items-start justify-between">
-                                <div>
-                                    <div className="flex items-center gap-2 mb-1">
-                                        <Crown className="w-4 h-4 text-primary-500" />
-                                        <span className="text-base font-bold text-text-primary">Free Plan</span>
-                                        <span className="text-[10px] font-bold text-success bg-success-light dark:bg-success/15 px-2 py-0.5 rounded-full">Active</span>
-                                    </div>
-                                    <p className="text-xs text-text-tertiary">Basic access · no expiry</p>
-                                </div>
-                            </div>
-
-                            {/* Usage meters */}
-                            <div className="relative mt-4 grid grid-cols-3 gap-3">
-                                {([
-                                    { label: "Bots",    used: 1, max: 1,  icon: Bot,    color: "bg-primary-500" },
-                                    { label: "Groups",  used: 1, max: 1,  icon: Users2, color: "bg-info" },
-                                    { label: "History", used: 7, max: 30, icon: Zap,    color: "bg-warning", unit: "d" },
-                                ]).map(({ label, used, max, color, unit }) => (
-                                    <div key={label} className="bg-black/[0.03] dark:bg-white/[0.05] rounded-2xl px-3 py-2.5">
-                                        <p className="text-[10px] text-text-tertiary mb-1">{label}</p>
-                                        <p className="text-sm font-bold text-text-primary tabular-nums">
-                                            {used}<span className="text-text-tertiary font-normal">/{max}{unit ?? ""}</span>
-                                        </p>
-                                        <div className="h-1 mt-2 rounded-full bg-black/[0.06] dark:bg-white/[0.10] overflow-hidden">
-                                            <div className={cn("h-full rounded-full", color)}
-                                                 style={{ width: `${Math.min((used / max) * 100, 100)}%` }} />
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* Upgrade row */}
-                        <div className="border-t border-border-subtle px-2 py-1.5">
-                            <Row
-                                icon={Crown}
-                                iconBg="bg-warning-light dark:bg-warning/15"
-                                iconColor="text-warning"
-                                label="Upgrade to Pro"
-                                sublabel="More bots, groups & analytics"
-                                right={<span className="text-[10px] font-bold text-text-tertiary bg-black/[0.04] dark:bg-white/[0.06] px-2 py-0.5 rounded-full">Soon</span>}
-                            />
-                        </div>
-                    </div>
+                    <SectionLabel label="Subscription & Billing" />
+                    <BillingNavCard planName={planName} subLoading={subLoading} />
                 </div>
-
-                {/* Billing */}
-                <div>
-                    <SectionLabel label="Billing" />
-                    <div className="rounded-3xl overflow-hidden glass-card p-0">
-                        {/* Empty state illustration */}
-                        <div className="px-5 pt-5 pb-4 flex flex-col items-center text-center">
-                            <div className="w-12 h-12 rounded-2xl bg-black/[0.04] dark:bg-white/[0.06] flex items-center justify-center mb-3">
-                                <CreditCard className="w-5 h-5 text-text-tertiary" />
-                            </div>
-                            <p className="text-sm font-semibold text-text-primary mb-0.5">No payments yet</p>
-                            <p className="text-xs text-text-tertiary">Your billing history will appear here once you subscribe</p>
-                        </div>
-
-                        <div className="border-t border-dashed border-border-subtle mx-5" />
-
-                        <div className="px-2 py-1.5 space-y-0.5">
-                            <Row
-                                icon={CreditCard}
-                                iconBg="bg-info-light dark:bg-info/15"
-                                iconColor="text-info"
-                                label="Payment Methods"
-                                sublabel="Add a card or wallet"
-                                right={<span className="text-[10px] font-bold text-text-tertiary bg-black/[0.04] dark:bg-white/[0.06] px-2 py-0.5 rounded-full">Soon</span>}
-                            />
-                            <Row
-                                icon={Clock}
-                                iconBg="bg-black/[0.04] dark:bg-white/[0.06]"
-                                iconColor="text-text-secondary"
-                                label="Transaction History"
-                                sublabel="All past payments"
-                                right={<span className="text-[10px] font-bold text-text-tertiary bg-black/[0.04] dark:bg-white/[0.06] px-2 py-0.5 rounded-full">Soon</span>}
-                            />
-                        </div>
-                    </div>
-                </div>
-
-                {/* Account */}
                 <div>
                     <SectionLabel label="Account" />
                     <Card padding="none">
                         <div className="px-2 py-1.5">
-                            <Row
-                                icon={LogOut}
-                                iconBg="bg-danger-light dark:bg-danger/15"
-                                iconColor="text-danger"
-                                label="Sign out"
-                                danger
+                            <button
                                 onClick={() => setLogoutOpen(true)}
-                            />
+                                className="flex items-center gap-3 w-full px-4 py-3 rounded-2xl hover:bg-danger-light dark:hover:bg-danger/10 active:scale-[0.98] transition-all text-left"
+                            >
+                                <div className="w-8 h-8 rounded-xl bg-danger-light dark:bg-danger/15 flex items-center justify-center shrink-0">
+                                    <LogOut className="w-4 h-4 text-danger" />
+                                </div>
+                                <p className="text-sm font-medium text-danger">Sign out</p>
+                            </button>
                         </div>
                     </Card>
                 </div>
-
                 <p className="text-center text-[11px] text-text-tertiary pt-2 pb-2">Shantajor v1.0</p>
             </div>
 
@@ -301,5 +332,41 @@ function ProfilePage() {
                 </DialogFooter>
             </Dialog>
         </>
+    );
+}
+
+function BillingNavCard({ planName, subLoading }: { planName: string; subLoading: boolean }) {
+    return (
+        <Card padding="none">
+            <div className="px-2 py-1.5 space-y-0.5">
+                {/* Current plan summary row */}
+                <div className="flex items-center gap-3 px-4 py-3">
+                    <div className="w-8 h-8 rounded-xl bg-primary-50 dark:bg-primary-500/15 flex items-center justify-center shrink-0">
+                        <Crown className="w-4 h-4 text-primary-500" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-text-primary leading-tight">Current plan</p>
+                        {subLoading
+                            ? <div className="h-3 w-16 rounded-md bg-black/[0.06] dark:bg-white/[0.08] animate-pulse mt-1" />
+                            : <p className="text-[11px] text-text-tertiary">{planName} Plan · active</p>
+                        }
+                    </div>
+                </div>
+
+                {/* Nav to history page */}
+                <Link to={"/subscription-history" as any}
+                      className="flex items-center gap-3 w-full px-4 py-3 rounded-2xl hover:bg-black/[0.025] dark:hover:bg-white/[0.04] active:scale-[0.98] transition-all"
+                >
+                    <div className="w-8 h-8 rounded-xl bg-info-light dark:bg-info/15 flex items-center justify-center shrink-0">
+                        <CreditCard className="w-4 h-4 text-info" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-text-primary leading-tight">Billing & history</p>
+                        <p className="text-[11px] text-text-tertiary">Plan history, usage limits</p>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-text-tertiary shrink-0" />
+                </Link>
+            </div>
+        </Card>
     );
 }

@@ -173,7 +173,7 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
                     <DayPills days={days} onDaysChange={onDaysChange} />
                 </div>
 
-                {/* 2?2 stat grid */}
+                {/* 2×2 stat grid */}
                 <div className="grid grid-cols-2 gap-2.5">
                     {summaryStats.map(({ label, value, icon, color, bg }) => (
                         <Card key={label} padding="sm" onClick={() => impact("light")}>
@@ -326,7 +326,7 @@ function MessagesPanel({ bot, days, onDaysChange }: {
                                      style={{ width: `${(q.count / maxCount) * 100}%` }} />
                             </div>
                         </div>
-                        <StatValue value={`${q.count}?`} loading={topFetch} className="text-[11px] font-bold text-text-tertiary shrink-0" />
+                        <StatValue value={`${q.count}×`} loading={topFetch} className="text-[11px] font-bold text-text-tertiary shrink-0" />
                     </div>
                 ))}
             </div>
@@ -431,17 +431,59 @@ function PlatformPanel({ data, isLoading, isFetching }: {
     isLoading: boolean;
     isFetching: boolean;
 }) {
+    const limits = data?.planLimits;
+
     const platformStats = data ? [
-        { label: "Total Groups",      value: data.totalGroups,      icon: <Users2 className="w-4 h-4" />,   color: "text-primary-400",  bg: "bg-primary-50 dark:bg-primary-500/15" },
-        { label: "Active Groups",     value: data.activeGroups,     icon: <Radio className="w-4 h-4" />,    color: "text-success",      bg: "bg-success-light dark:bg-success/15" },
-        { label: "Total Members",     value: data.totalMembers,     icon: <Zap className="w-4 h-4" />,      color: "text-warning",      bg: "bg-warning-light dark:bg-warning/15" },
-        { label: "Active Directives", value: data.activeDirectives, icon: <Scroll className="w-4 h-4" />,   color: "text-info",         bg: "bg-info-light dark:bg-info/15" },
-        { label: "Registered Bots",   value: data.registeredBots,   icon: <Bot className="w-4 h-4" />,      color: "text-primary-500",  bg: "bg-primary-50 dark:bg-primary-500/15" },
-        { label: "Assigned Bots",     value: data.assignedBots,     icon: <Network className="w-4 h-4" />,  color: "text-primary-300",  bg: "bg-primary-50/70 dark:bg-primary-500/10" },
+        { label: "Total Groups",      value: data.totalGroups,      used: data.activeGroups,   max: limits?.maxGroups ?? null,  icon: <Users2 className="w-4 h-4" />,   color: "text-primary-400",  bg: "bg-primary-50 dark:bg-primary-500/15" },
+        { label: "Active Groups",     value: data.activeGroups,     used: data.activeGroups,   max: limits?.maxGroups ?? null,  icon: <Radio className="w-4 h-4" />,    color: "text-success",      bg: "bg-success-light dark:bg-success/15" },
+        { label: "Total Members",     value: data.totalMembers,     used: null,                max: null,                       icon: <Zap className="w-4 h-4" />,      color: "text-warning",      bg: "bg-warning-light dark:bg-warning/15" },
+        { label: "Active Directives", value: data.activeDirectives, used: null,                max: null,                       icon: <Scroll className="w-4 h-4" />,   color: "text-info",         bg: "bg-info-light dark:bg-info/15" },
+        { label: "Registered Bots",   value: data.registeredBots,   used: data.registeredBots, max: limits?.maxBots ?? null,    icon: <Bot className="w-4 h-4" />,      color: "text-primary-500",  bg: "bg-primary-50 dark:bg-primary-500/15" },
+        { label: "Assigned Bots",     value: data.assignedBots,     used: data.assignedBots,   max: limits?.maxBots ?? null,    icon: <Network className="w-4 h-4" />,  color: "text-primary-300",  bg: "bg-primary-50/70 dark:bg-primary-500/10" },
     ] : [];
+
+    const atGroupLimit = limits && data ? data.activeGroups >= limits.maxGroups : false;
+    const atBotLimit   = limits && data ? data.registeredBots >= limits.maxBots && limits.maxBots > 0 : false;
+    const hasCap       = limits ? limits.responseRateCap !== -1 : false;
 
     return (
         <div className="space-y-4">
+            {/* Plan limit warnings */}
+            {(atGroupLimit || atBotLimit || hasCap) && data && (
+                <div className="space-y-2">
+                    {atGroupLimit && (
+                        <div className="flex items-center justify-between px-4 py-3 rounded-2xl bg-warning-light dark:bg-warning/10 border border-warning/25">
+                            <div className="flex items-center gap-2.5">
+                                <Users2 className="w-4 h-4 text-warning shrink-0" />
+                                <p className="text-xs font-medium text-text-primary">
+                                    Group limit reached <span className="text-text-tertiary">({data.activeGroups}/{limits!.maxGroups})</span>
+                                </p>
+                            </div>
+                            <span className="text-[10px] font-bold text-warning bg-warning/15 px-2 py-0.5 rounded-full shrink-0">Upgrade</span>
+                        </div>
+                    )}
+                    {atBotLimit && (
+                        <div className="flex items-center justify-between px-4 py-3 rounded-2xl bg-warning-light dark:bg-warning/10 border border-warning/25">
+                            <div className="flex items-center gap-2.5">
+                                <Bot className="w-4 h-4 text-warning shrink-0" />
+                                <p className="text-xs font-medium text-text-primary">
+                                    Bot limit reached <span className="text-text-tertiary">({data.registeredBots}/{limits!.maxBots})</span>
+                                </p>
+                            </div>
+                            <span className="text-[10px] font-bold text-warning bg-warning/15 px-2 py-0.5 rounded-full shrink-0">Upgrade</span>
+                        </div>
+                    )}
+                    {hasCap && (
+                        <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04]">
+                            <Zap className="w-4 h-4 text-text-tertiary shrink-0" />
+                            <p className="text-xs text-text-secondary">
+                                Bot responds to <span className="font-semibold text-text-primary">{limits!.responseRateCap}%</span> of messages on your current plan
+                            </p>
+                        </div>
+                    )}
+                </div>
+            )}
+
             {isLoading ? (
                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
                     {[1,2,3,4,5,6].map(i => (
@@ -454,16 +496,37 @@ function PlatformPanel({ data, isLoading, isFetching }: {
                 </div>
             ) : data ? (
                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-                    {platformStats.map(({ label, value, icon, color, bg }) => (
-                        <Card key={label} padding="sm" onClick={() => {}}>
-                            <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center mb-3", bg, color)}>{icon}</div>
-                            {isFetching
-                                ? <div className="h-7 w-12 rounded-lg bg-black/[0.06] dark:bg-white/[0.08] animate-pulse mb-1" />
-                                : <div className="text-2xl font-semibold text-text-primary tracking-tight">{value}</div>
-                            }
-                            <div className="text-[11px] text-text-tertiary uppercase tracking-wider mt-0.5">{label}</div>
-                        </Card>
-                    ))}
+                    {platformStats.map(({ label, value, used, max, icon, color, bg }) => {
+                        const atLimit = max !== null && used !== null && used >= max;
+                        return (
+                            <Card key={label} padding="sm" onClick={() => {}}>
+                                <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center mb-3", bg, color)}>{icon}</div>
+                                {isFetching
+                                    ? <div className="h-7 w-12 rounded-lg bg-black/[0.06] dark:bg-white/[0.08] animate-pulse mb-1" />
+                                    : <div className="text-2xl font-semibold text-text-primary tracking-tight">{value}</div>
+                                }
+                                <div className="flex items-center justify-between mt-0.5">
+                                    <p className="text-[11px] text-text-tertiary uppercase tracking-wider">{label}</p>
+                                    {max !== null && (
+                                        <span className={cn("text-[10px] font-bold px-1.5 py-0.5 rounded-full",
+                                            atLimit
+                                                ? "text-warning bg-warning/15"
+                                                : "text-text-tertiary bg-black/[0.04] dark:bg-white/[0.06]"
+                                        )}>
+                      {used}/{max}
+                    </span>
+                                    )}
+                                </div>
+                                {max !== null && used !== null && (
+                                    <div className="h-1 mt-2 rounded-full bg-black/[0.04] dark:bg-white/[0.06] overflow-hidden">
+                                        <div className={cn("h-full rounded-full transition-all duration-500",
+                                            atLimit ? "bg-warning" : color.replace("text-", "bg-")
+                                        )} style={{ width: `${Math.min((used / max) * 100, 100)}%` }} />
+                                    </div>
+                                )}
+                            </Card>
+                        );
+                    })}
                 </div>
             ) : null}
             {data && <MoodChart distribution={data.moodDistribution} loading={isFetching} />}
@@ -512,7 +575,7 @@ function DashboardPage() {
                 </div>
             </div>
 
-            {/* Bot chips � only when multiple bots on bot tabs */}
+            {/* Bot chips — only when multiple bots on bot tabs */}
             {hasBots && activeBots.length > 1 && (activeTab === "insights" || activeTab === "messages") && (
                 <div className="flex gap-2 overflow-x-auto scrollbar-none pb-1 mb-3 -mx-4 px-4">
                     {activeBots.map((b) => {

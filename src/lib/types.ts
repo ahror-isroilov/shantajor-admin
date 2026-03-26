@@ -1,6 +1,8 @@
 import { z } from "zod";
 import {
     AdminRole,
+    Plan,
+    Locale,
     MoodValue,
     MediaTypeEnum,
     MediaGroupEnum,
@@ -16,6 +18,8 @@ import {
     LoginRequestSchema,
     LoginResponseSchema,
     AnalyticsSummarySchema,
+    PlanLimitsSchema,
+    SubscriptionSchema,
     GroupSummarySchema,
     GroupDetailSchema,
     GroupConfigSchema,
@@ -49,6 +53,8 @@ import {
 
 // Enums
 export type AdminRole = z.infer<typeof AdminRole>;
+export type Plan = z.infer<typeof Plan>;
+export type Locale = z.infer<typeof Locale>;
 export type MoodValue = z.infer<typeof MoodValue>;
 export type MediaType = z.infer<typeof MediaTypeEnum>;
 export type MediaGroup = z.infer<typeof MediaGroupEnum>;
@@ -60,6 +66,10 @@ export type KnowledgeCategory = z.infer<typeof KnowledgeCategory>;
 // Auth
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
 export type LoginResponse = z.infer<typeof LoginResponseSchema>;
+
+// Plan
+export type PlanLimits = z.infer<typeof PlanLimitsSchema>;
+export type Subscription = z.infer<typeof SubscriptionSchema>;
 
 // Analytics
 export type AnalyticsSummary = z.infer<typeof AnalyticsSummarySchema>;
@@ -134,4 +144,6 @@ export interface AuthUser {
     role: AdminRole;
     ownerId: number | null;
     token: string;
+    plan: Plan;
+    locale: Locale;
 }

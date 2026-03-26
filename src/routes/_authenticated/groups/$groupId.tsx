@@ -34,12 +34,14 @@ import {
     useInfiniteGroupMembers,
     useToggleGroupStatus,
     useVerifyGroup,
+    usePlanLimit,
 } from "@/hooks";
 import {cn} from "@/lib/utils";
 import type {UpdateGroupConfig, GroupVerifyResponse, OnboardingStatus} from "@/lib/types";
 import {useHaptics} from "@/hooks/use-haptics.ts";
-import {ApiRequestError} from "@/lib/api-client";
+import {ApiRequestError, PlanLimitError} from "@/lib/api-client";
 import {toast} from "sonner";
+import {PlanLimitDialog} from "@/components/ui/plan-limit-dialog";
 
 export const Route = createFileRoute("/_authenticated/groups/$groupId")({
     component: GroupDetailPage,
@@ -215,6 +217,7 @@ function GroupDetailPage() {
 
     const [activeTab, setActiveTab] = useState<TabId>("config");
     const [reactivateError, setReactivateError] = useState<string | null>(null);
+    const { limitError, handleError: handlePlanError, clear: clearPlanLimit } = usePlanLimit();
 
     const {data: group, isLoading: loadingGroup} = useGroupDetail(groupId);
     const {data: config, isLoading: loadingConfig} = useGroupConfig(groupId);
@@ -234,9 +237,10 @@ function GroupDetailPage() {
         setReactivateError(null);
         toggleStatus.mutate(!group.active, {
             onError: (err) => {
-                if (err instanceof ApiRequestError && err.status === 400) {
+                if (err instanceof PlanLimitError) {
+                    handlePlanError(err);
+                } else if (err instanceof ApiRequestError && err.status === 400) {
                     setReactivateError(err.message);
-                    // Switch to health tab to show the issue
                     setActiveTab("health");
                 } else {
                     toast.error("Something went wrong. Please try again.");
@@ -467,6 +471,14 @@ function GroupDetailPage() {
                     />
                 )}
             </div>
+
+            <PlanLimitDialog
+                open={!!limitError}
+                onClose={clearPlanLimit}
+                limitType={limitError?.limitType as any ?? null}
+                currentPlan={limitError?.currentPlan ?? "FREE"}
+                requiredPlan={limitError?.requiredPlan ?? "PRO"}
+            />
         </div>
     );
 }

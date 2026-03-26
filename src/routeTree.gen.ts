@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedUsersRouteImport } from './routes/_authenticated/users'
 import { Route as AuthenticatedThemeRouteImport } from './routes/_authenticated/theme'
+import { Route as AuthenticatedSubscriptionHistoryRouteImport } from './routes/_authenticated/subscription-history'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedMediaRouteImport } from './routes/_authenticated/media'
 import { Route as AuthenticatedGroupsIndexRouteImport } from './routes/_authenticated/groups/index'
@@ -46,6 +47,12 @@ const AuthenticatedThemeRoute = AuthenticatedThemeRouteImport.update({
   path: '/theme',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedSubscriptionHistoryRoute =
+  AuthenticatedSubscriptionHistoryRouteImport.update({
+    id: '/subscription-history',
+    path: '/subscription-history',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -89,6 +96,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/media': typeof AuthenticatedMediaRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/subscription-history': typeof AuthenticatedSubscriptionHistoryRoute
   '/theme': typeof AuthenticatedThemeRoute
   '/users': typeof AuthenticatedUsersRoute
   '/bots/$botId': typeof AuthenticatedBotsBotIdRoute
@@ -101,6 +109,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/media': typeof AuthenticatedMediaRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/subscription-history': typeof AuthenticatedSubscriptionHistoryRoute
   '/theme': typeof AuthenticatedThemeRoute
   '/users': typeof AuthenticatedUsersRoute
   '/': typeof AuthenticatedIndexRoute
@@ -116,6 +125,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_authenticated/media': typeof AuthenticatedMediaRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/_authenticated/subscription-history': typeof AuthenticatedSubscriptionHistoryRoute
   '/_authenticated/theme': typeof AuthenticatedThemeRoute
   '/_authenticated/users': typeof AuthenticatedUsersRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
@@ -132,6 +142,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/media'
     | '/profile'
+    | '/subscription-history'
     | '/theme'
     | '/users'
     | '/bots/$botId'
@@ -144,6 +155,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/media'
     | '/profile'
+    | '/subscription-history'
     | '/theme'
     | '/users'
     | '/'
@@ -158,6 +170,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/_authenticated/media'
     | '/_authenticated/profile'
+    | '/_authenticated/subscription-history'
     | '/_authenticated/theme'
     | '/_authenticated/users'
     | '/_authenticated/'
@@ -208,6 +221,13 @@ declare module '@tanstack/react-router' {
       path: '/theme'
       fullPath: '/theme'
       preLoaderRoute: typeof AuthenticatedThemeRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/subscription-history': {
+      id: '/_authenticated/subscription-history'
+      path: '/subscription-history'
+      fullPath: '/subscription-history'
+      preLoaderRoute: typeof AuthenticatedSubscriptionHistoryRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/profile': {
@@ -265,6 +285,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteChildren {
   AuthenticatedMediaRoute: typeof AuthenticatedMediaRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedSubscriptionHistoryRoute: typeof AuthenticatedSubscriptionHistoryRoute
   AuthenticatedThemeRoute: typeof AuthenticatedThemeRoute
   AuthenticatedUsersRoute: typeof AuthenticatedUsersRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
@@ -278,6 +299,7 @@ interface AuthenticatedRouteChildren {
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedMediaRoute: AuthenticatedMediaRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedSubscriptionHistoryRoute: AuthenticatedSubscriptionHistoryRoute,
   AuthenticatedThemeRoute: AuthenticatedThemeRoute,
   AuthenticatedUsersRoute: AuthenticatedUsersRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,

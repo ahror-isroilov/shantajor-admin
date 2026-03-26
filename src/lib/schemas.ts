@@ -1,8 +1,10 @@
 import { z } from "zod";
 
-// ── Enums ────────────────────────────────────────────────────────────────────
-
 export const AdminRole = z.enum(["SUPER_ADMIN", "OWNER"]);
+
+export const Plan = z.enum(["FREE", "PRO", "BUSINESS", "ENTERPRISE"]);
+
+export const Locale = z.enum(["uz", "ru"]);
 
 export const MoodValue = z.enum([
     "neutral",
@@ -63,9 +65,21 @@ export const LoginResponseSchema = z.object({
     username: z.string(),
     role: AdminRole,
     ownerId: z.number().nullable(),
+    plan: Plan.default("FREE"),
+    locale: Locale.default("uz"),
 });
 
 // ── Analytics ────────────────────────────────────────────────────────────────
+
+export const PlanLimitsSchema = z.object({
+    maxGroups: z.number(),
+    maxBots: z.number(),
+    responseRateCap: z.number(),
+    canUseDirectives: z.boolean(),
+    canUsePersonaTypes: z.boolean(),
+    canUseCustomPersona: z.boolean(),
+    canUseBotAnalytics: z.boolean(),
+});
 
 export const AnalyticsSummarySchema = z.object({
     totalGroups: z.number(),
@@ -75,6 +89,18 @@ export const AnalyticsSummarySchema = z.object({
     registeredBots: z.number(),
     assignedBots: z.number(),
     moodDistribution: z.record(z.string(), z.number()),
+    plan: Plan.optional(),
+    planLimits: PlanLimitsSchema.optional(),
+});
+
+export const SubscriptionSchema = z.object({
+    id: z.number(),
+    plan: Plan,
+    status: z.string(),
+    startedAt: z.string(),
+    expiresAt: z.string().nullable(),
+    notes: z.string().nullable(),
+    limits: PlanLimitsSchema,
 });
 
 // ── Groups ───────────────────────────────────────────────────────────────────

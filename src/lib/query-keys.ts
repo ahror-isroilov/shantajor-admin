@@ -57,4 +57,11 @@ export const queryKeys = {
             ["users", "list", params] as const,
         detail: (id: number) => ["users", id] as const,
     },
+
+    subscriptions: {
+        my: () => ["subscriptions", "my"] as const,
+        history: () => ["subscriptions", "my", "history"] as const,
+        all: () => ["subscriptions"] as const,
+        owner: (ownerId: number) => ["subscriptions", ownerId] as const,
+    },
 } as const;

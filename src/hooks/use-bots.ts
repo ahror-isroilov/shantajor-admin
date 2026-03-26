@@ -1,6 +1,6 @@
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { api, handleApiError, normalizePage } from "@/lib/api-client";
+import { api, handleApiError, normalizePage, PlanLimitError } from "@/lib/api-client";
 import { queryKeys } from "@/lib/query-keys";
 import type {
     RegisteredBot,
@@ -85,7 +85,11 @@ export function useRegisterBot() {
             qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
             toast.success("Bot registered successfully");
         },
-        onError: () => toast.error("Something went wrong. Please try again."),
+        onError: (error) => {
+            if (!(error instanceof PlanLimitError)) {
+                toast.error("Something went wrong. Please try again.");
+            }
+        },
     });
 }
 
@@ -325,7 +329,6 @@ export function useDeleteKnowledge(botId: number) {
     });
 }
 
-// ?? Insights hooks ????????????????????????????????????????????????????????????
 
 export function useInsightsSummary(botId: number, days = 7) {
     return useQuery({
