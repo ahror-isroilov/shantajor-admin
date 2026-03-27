@@ -24,6 +24,7 @@ import {
     type UserListParams,
 } from "@/hooks";
 import type { AdminUser, CreateAdminUser, UpdateAdminUser } from "@/lib/types";
+import { useTranslation } from "react-i18next";
 
 export const Route = createFileRoute("/_authenticated/users")({
     beforeLoad: ({ context }) => {
@@ -43,6 +44,7 @@ type DialogState =
     | { type: "subscription"; user: AdminUser };
 
 function UsersPage() {
+    const { t } = useTranslation();
     const [params, setParams] = useState<UserListParams>({ page: 0, size: 10 });
     const { data, isLoading } = useAdminUsers(params);
     const createUser = useCreateAdminUser();
@@ -88,11 +90,11 @@ function UsersPage() {
     return (
         <div className="animate-in">
             <PageHeader
-                title="Users"
+                title={t("users.title")}
                 description={
                     totalElements > 0
-                        ? `${totalElements} account${totalElements !== 1 ? "s" : ""}`
-                        : "Manage admin dashboard accounts"
+                        ? t("users_page.accounts", { count: totalElements })
+                        : t("users.description")
                 }
                 action={
                     <div className="flex items-center gap-3">
@@ -105,7 +107,7 @@ function UsersPage() {
                             onClick={() => setDialog({ type: "create" })}
                         >
                             <UserPlus className="w-4 h-4" />
-                            Add user
+                            {t("users.addUser")}
                         </Button>
                     </div>
                 }
@@ -122,10 +124,10 @@ function UsersPage() {
             {!isLoading && users.length === 0 && (
                 <EmptyState
                     icon={<Shield className="w-6 h-6" />}
-                    title="No users yet"
-                    description="Create the first admin account to get started"
+                    title={t("users.empty")}
+                    description={t("users.emptyDesc")}
                     action={{
-                        label: "Add user",
+                        label: t("users.addUser"),
                         onClick: () => setDialog({ type: "create" }),
                     }}
                 />

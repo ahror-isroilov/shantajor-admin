@@ -6,6 +6,7 @@ import {
     type ReactNode,
 } from "react";
 import { api, handleApiError } from "./api-client";
+import i18n from "./i18n";
 import type { AuthUser, LoginRequest, LoginResponse, JwtPayload, Locale } from "./types";
 
 const AUTH_STORAGE_KEY = "shantajor_auth";
@@ -79,6 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
             persistUser(authUser);
             setUser(authUser);
+            i18n.changeLanguage(authUser.locale);
         } catch (error) {
             await handleApiError(error);
         }
@@ -99,6 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 persistUser(updated);
                 return updated;
             });
+            i18n.changeLanguage(locale);
         } catch (error) {
             await handleApiError(error);
         }

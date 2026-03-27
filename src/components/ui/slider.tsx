@@ -1,4 +1,5 @@
 import {forwardRef} from "react";
+import { useTranslation } from "react-i18next";
 import {cn} from "@/lib/utils";
 import {useHaptics} from "@/hooks/use-haptics";
 
@@ -10,6 +11,7 @@ interface SliderProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 
 
 export const Slider = forwardRef<HTMLInputElement, SliderProps>(
     ({value, onChange, min = 0, max = 100, step = 1, label, className, ...props}, ref) => {
+        const { t } = useTranslation();
         const {selection} = useHaptics();
 
         const percentage = ((value - Number(min)) / (Number(max) - Number(min))) * 100;
@@ -77,9 +79,9 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(
 
                 {/* Bottom Labels */}
                 <div className="flex justify-between text-[11px] font-medium text-text-tertiary px-1">
-                    <span>Quiet</span>
-                    <span>Balanced</span>
-                    <span>Chatty</span>
+                    <span>{t("configSlider.quiet")}</span>
+                    <span>{t("configSlider.balanced")}</span>
+                    <span>{t("configSlider.chatty")}</span>
                 </div>
             </div>
         );

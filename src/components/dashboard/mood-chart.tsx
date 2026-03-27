@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Card, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { useHaptics } from "@/hooks/use-haptics";
+import { useTranslation } from "react-i18next";
 
 interface MoodChartProps {
     distribution: Record<string, number>;
@@ -24,6 +25,7 @@ function getMeta(mood: string) {
 }
 
 export function MoodChart({ distribution, loading = false }: MoodChartProps) {
+    const { t } = useTranslation();
     const { impact, selection } = useHaptics();
     const [active, setActive] = useState<string | null>(null);
 
@@ -45,9 +47,9 @@ export function MoodChart({ distribution, loading = false }: MoodChartProps) {
     if (entries.length === 0 || total === 0) {
         return (
             <Card>
-                <CardTitle className="mb-1">How customers feel</CardTitle>
-                <p className="text-xs text-text-tertiary mb-4">Mood detected during conversations</p>
-                <p className="text-sm text-text-tertiary text-center py-8">No mood data yet</p>
+                <CardTitle className="mb-1">{t("moodChart.title")}</CardTitle>
+                <p className="text-xs text-text-tertiary mb-4">{t("moodChart.subtitle")}</p>
+                <p className="text-sm text-text-tertiary text-center py-8">{t("moodChart.noData")}</p>
             </Card>
         );
     }
@@ -59,7 +61,7 @@ export function MoodChart({ distribution, loading = false }: MoodChartProps) {
     return (
         <Card className={cn("transition-opacity duration-200", loading && "opacity-60")}>
             <div className="flex items-start justify-between mb-1">
-                <CardTitle>How customers feel</CardTitle>
+                <CardTitle>{t("moodChart.title")}</CardTitle>
                 {active && (
                     <button
                         onClick={() => { selection(); setActive(null); }}
@@ -69,7 +71,7 @@ export function MoodChart({ distribution, loading = false }: MoodChartProps) {
                     </button>
                 )}
             </div>
-            <p className="text-xs text-text-tertiary mb-5">Tap a mood to see details</p>
+            <p className="text-xs text-text-tertiary mb-5">{t("moodChart.tapHint")}</p>
 
             {/* Mood bubble grid */}
             <div className="grid grid-cols-3 gap-2.5 mb-5">
@@ -93,7 +95,7 @@ export function MoodChart({ distribution, loading = false }: MoodChartProps) {
               <span className={cn("text-2xl transition-transform duration-200", isActive && "scale-110")}>
                 {meta.emoji}
               </span>
-                            <span className={cn("text-[11px] font-semibold", meta.color)}>{meta.label}</span>
+                            <span className={cn("text-[11px] font-semibold", meta.color)}>{t(`moodChart.moods.${mood}`, { defaultValue: meta.label })}</span>
                             <div className="flex items-baseline gap-1">
                                 <span className="text-base font-bold text-text-primary tabular-nums">{count}</span>
                                 <span className="text-[10px] text-text-tertiary">{pct}%</span>
@@ -113,8 +115,8 @@ export function MoodChart({ distribution, loading = false }: MoodChartProps) {
                         <span className="text-3xl">{activeMeta.emoji}</span>
                         <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between mb-1.5">
-                                <span className={cn("text-sm font-semibold", activeMeta.color)}>{activeMeta.label}</span>
-                                <span className="text-xs font-bold text-text-primary tabular-nums">{activeEntry[1]} chats</span>
+                                <span className={cn("text-sm font-semibold", activeMeta.color)}>{t(`moodChart.moods.${active}`, { defaultValue: activeMeta.label })}</span>
+                                <span className="text-xs font-bold text-text-primary tabular-nums">{activeEntry[1]} {t("moodChart.chats")}</span>
                             </div>
                             <div className="h-1.5 rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
                                 <div
@@ -144,19 +146,19 @@ export function MoodChart({ distribution, loading = false }: MoodChartProps) {
                                 !isActive && active !== null && "opacity-30",
                             )}
                             style={{ width: `${pct}%` }}
-                            title={`${getMeta(mood).label}: ${count} (${Math.round(pct)}%)`}
+                            title={`${t(`moodChart.moods.${mood}`, { defaultValue: getMeta(mood).label })}: ${count} (${Math.round(pct)}%)`}
                         />
                     );
                 })}
             </div>
             <div className="flex items-center justify-between mt-2">
-                <span className="text-[10px] text-text-tertiary">{total} total conversations</span>
+                <span className="text-[10px] text-text-tertiary">{t("moodChart.totalConversations", { count: total })}</span>
                 {active === null && entries.length > 0 && (() => {
                     const top = entries[0]!;
                     const topMeta = getMeta(top[0]);
                     return (
                         <span className="text-[10px] text-text-tertiary">
-              {topMeta.emoji} {Math.round((top[1] / total) * 100)}% {topMeta.label.toLowerCase()}
+              {topMeta.emoji} {Math.round((top[1] / total) * 100)}% {t(`moodChart.moods.${top[0]}`, { defaultValue: topMeta.label }).toLowerCase()}
             </span>
                     );
                 })()}

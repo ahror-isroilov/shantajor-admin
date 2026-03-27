@@ -1,25 +1,23 @@
 import { Badge } from "@/components/ui/badge";
+import { useTranslation } from "react-i18next";
 import type { OnboardingStatus } from "@/lib/types";
 
 interface OnboardingStatusBadgeProps {
-  status: OnboardingStatus;
+    status: OnboardingStatus;
 }
 
-const config: Record<
-    OnboardingStatus,
-    { variant: "success" | "warning" | "danger" | "neutral"; label: string }
-> = {
-  healthy: { variant: "success", label: "Group healthy" },
-  warning: { variant: "warning", label: "Attention needed" },
-  blocked: { variant: "danger", label: "Not working" },
-  pending: { variant: "neutral", label: "Checking..." },
-};
+
 
 export function OnboardingStatusBadge({ status }: OnboardingStatusBadgeProps) {
-  const { variant, label } = config[status];
-  return (
-      <Badge variant={variant} dot>
-        {label}
-      </Badge>
-  );
+    const { t } = useTranslation();
+    const variantMap: Record<OnboardingStatus, "success" | "warning" | "danger" | "neutral"> = {
+        healthy: "success", warning: "warning", blocked: "danger", pending: "neutral",
+    };
+    const variant = variantMap[status];
+    const label = t(`groups.detail.health.status.${status}`);
+    return (
+        <Badge variant={variant} dot>
+            {label}
+        </Badge>
+    );
 }

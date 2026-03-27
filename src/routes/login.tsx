@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { Eye, EyeOff, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/lib/auth";
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/login")({
 });
 
 function LoginPage() {
+    const { t } = useTranslation();
     const { login, isAuthenticated } = useAuth();
     const navigate = useNavigate();
     const [showPassword, setShowPassword] = useState(false);
@@ -36,14 +38,14 @@ function LoginPage() {
     const onSubmit = async (data: LoginRequest) => {
         try {
             await login(data);
-            toast.success("Welcome back!");
+            toast.success(t("login.welcome"));
             navigate({ to: "/" });
         } catch (err) {
             if (err instanceof ApiRequestError) {
                 if (err.status === 401 || err.status === 405) {
-                    setError("password", { message: "Invalid username or password" });
+                    setError("password", { message: t("login.invalidCredentials") });
                 } else {
-                    toast.error("Login failed. Please try again.");
+                    toast.error(t("login.failed"));
                 }
             }
         }
@@ -98,7 +100,7 @@ function LoginPage() {
                     <div className="rounded-3xl border border-black/[0.08] dark:border-white/[0.08] bg-white/60 dark:bg-white/[0.05] backdrop-blur-sm overflow-hidden mb-4">
 
                         <input
-                            placeholder="Username"
+                            placeholder={t("login.usernamePlaceholder")}
                             autoComplete="username"
                             autoCapitalize="none"
                             autoCorrect="off"
@@ -112,7 +114,7 @@ function LoginPage() {
                         <div className="relative">
                             <input
                                 type={showPassword ? "text" : "password"}
-                                placeholder="Password"
+                                placeholder={t("login.passwordPlaceholder")}
                                 autoComplete="current-password"
                                 className="w-full bg-transparent px-4 h-14 pr-12 text-base caret-primary-500 placeholder:text-text-tertiary focus:outline-none focus:bg-white/30 dark:focus:bg-white/8 transition-colors duration-200"
                                 {...register("password")}
@@ -155,7 +157,7 @@ function LoginPage() {
                                 <ArrowRight className="w-5 h-5 ml-1" />
                             </>
                         )}
-                        {isSubmitting && "Signing in..."}
+                        {isSubmitting && t("login.signingIn")}
                     </Button>
                 </form>
             </div>

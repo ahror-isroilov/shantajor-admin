@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app";
 import "./globals.css";
+import i18n from "@/lib/i18n";
 
 // Telegram Mini App type declarations
 declare global {
@@ -64,17 +65,35 @@ if (tg) {
     tg.setHeaderColor?.(bgColor);
     tg.setBackgroundColor?.(bgColor);
 
+    // Apply any values already available synchronously
     applyTgSafeArea();
 
+    // Listen for updates — Telegram fires these after ready()
     tg.onEvent?.("safeAreaChanged", applyTgSafeArea);
     tg.onEvent?.("contentSafeAreaChanged", applyTgSafeArea);
 
+    // Explicitly request safe area values via the native bridge.
+    // Per the docs, calling these causes Telegram to emit the events above
+    // with the real pixel values.
     tgPostEvent("web_app_request_safe_area");
     tgPostEvent("web_app_request_content_safe_area");
 }
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Root element not found");
+
+// Apply stored locale before first render so UI is immediately in the correct language
+try {
+    const raw = localStorage.getItem("shantajor_auth");
+    if (raw) {
+        const stored = JSON.parse(raw) as { locale?: string };
+        if (stored.locale === "ru" || stored.locale === "uz") {
+            i18n.changeLanguage(stored.locale);
+        }
+    }
+} catch {
+    // Ignore — default "uz" will be used
+}
 
 createRoot(root).render(
     <StrictMode>

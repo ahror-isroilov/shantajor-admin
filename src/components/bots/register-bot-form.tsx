@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { RegisterBotSchema } from "@/lib/schemas";
 import type { RegisterBot } from "@/lib/types";
+import { useTranslation } from "react-i18next";
 import { ApiRequestError } from "@/lib/api-client";
 import { PersonaPicker, PERSONAS } from "./persona-picker";
 import { cn } from "@/lib/utils";
@@ -16,8 +17,6 @@ interface RegisterBotFormProps {
     loading?: boolean;
     error?: Error | null;
 }
-
-// ── Step progress strip ───────────────────────────────────────────────────────
 
 function StepStrip({ step }: { step: 1 | 2 }) {
     return (
@@ -35,8 +34,6 @@ function StepStrip({ step }: { step: 1 | 2 }) {
     );
 }
 
-// ── Step 1: Token ─────────────────────────────────────────────────────────────
-
 function StepToken({
                        register,
                        error,
@@ -46,6 +43,7 @@ function StepToken({
     error?: string;
     onNext: () => void;
 }) {
+    const { t } = useTranslation();
     return (
         <div className="space-y-6 animate-in">
             <div className="flex items-center gap-3">
@@ -59,9 +57,9 @@ function StepToken({
             </div>
 
             <Input
-                label="Bot Token"
+                label={t("bots_new.token")}
                 placeholder="7890123456:AAF..."
-                hint="Get this from @BotFather on Telegram → /newbot or /mybots"
+                hint={t("bots_new.tokenHint")}
                 error={error}
                 autoComplete="off"
                 spellCheck={false}
@@ -72,9 +70,9 @@ function StepToken({
                 <div className="text-xs font-semibold text-amber-800 dark:text-amber-400 mb-2">How to get a bot token</div>
                 <ol className="space-y-1">
                     {[
-                        "Open Telegram and search for @BotFather",
-                        "Send /newbot and follow the prompts",
-                        "Copy the token BotFather gives you",
+                        t("bots_new.step1"),
+                        t("bots_new.step2"),
+                        t("bots_new.step3"),
                     ].map((s, i) => (
                         <li key={i} className="flex gap-2 text-xs text-amber-700 dark:text-amber-400">
                             <span className="font-bold shrink-0">{i + 1}.</span>
@@ -152,6 +150,7 @@ function StepPersona({
     loading?: boolean;
     submitError?: Error | null;
 }) {
+    const { t } = useTranslation();
     // false = show intro panel, true = show picker cards
     const [pickerOpen, setPickerOpen] = useState(false);
 
@@ -171,7 +170,7 @@ function StepPersona({
                         Step 2 of 2
                     </div>
                     <div className="text-base font-bold text-text-primary leading-tight">
-                        {pickerOpen ? "Pick your persona" : "About personas"}
+                        {pickerOpen ? t("bots_new.pickPersona") : t("bots_new.aboutPersonas")}
                     </div>
                 </div>
             </div>
@@ -211,6 +210,7 @@ function StepPersona({
 // ── Root ──────────────────────────────────────────────────────────────────────
 
 export function RegisterBotForm({ onSubmit, loading, error }: RegisterBotFormProps) {
+    const { t } = useTranslation();
     const [step, setStep] = useState<1 | 2>(1);
 
     const {
@@ -241,7 +241,7 @@ export function RegisterBotForm({ onSubmit, loading, error }: RegisterBotFormPro
                     });
                     if (err.fields.plainToken) setStep(1);
                 } else if (err.status === 409 || err.status === 400) {
-                    setError("plainToken", { message: err.message || "Invalid bot token" });
+                    setError("plainToken", { message: err.message || t("bots_new.invalidToken") });
                     setStep(1);
                 }
             }

@@ -5,6 +5,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 type LimitType =
     | "GROUP_LIMIT"
@@ -22,55 +23,13 @@ interface PlanLimitDialogProps {
     requiredPlan: string;
 }
 
-const LIMIT_META: Record<LimitType, {
-    icon: React.ElementType;
-    title: string;
-    description: string;
-    color: string;
-    bg: string;
-}> = {
-    GROUP_LIMIT: {
-        icon: Users2,
-        title: "Group limit reached",
-        description: "Your current plan allows a limited number of groups. Upgrade to add more groups and scale your reach.",
-        color: "text-primary-500",
-        bg: "bg-primary-50 dark:bg-primary-500/15",
-    },
-    BOT_LIMIT: {
-        icon: Bot,
-        title: "Bot limit reached",
-        description: "Your current plan doesn't include additional bots. Upgrade to register and manage more bots.",
-        color: "text-info",
-        bg: "bg-info-light dark:bg-info/15",
-    },
-    DIRECTIVES: {
-        icon: Scroll,
-        title: "Directives unavailable",
-        description: "Owner directives are not available on your current plan. Upgrade to control your bot's behavior in real time.",
-        color: "text-warning",
-        bg: "bg-warning-light dark:bg-warning/15",
-    },
-    PERSONA_TYPES: {
-        icon: Palette,
-        title: "Persona types locked",
-        description: "Additional persona types are available on higher plans. Upgrade to customize your bot's personality.",
-        color: "text-success",
-        bg: "bg-success-light dark:bg-success/15",
-    },
-    CUSTOM_PERSONA: {
-        icon: Wand2,
-        title: "Custom persona locked",
-        description: "Custom personas are an Enterprise feature. Upgrade to build a fully custom bot identity.",
-        color: "text-primary-500",
-        bg: "bg-primary-50 dark:bg-primary-500/15",
-    },
-    BOT_ANALYTICS: {
-        icon: Crown,
-        title: "Analytics locked",
-        description: "Bot analytics are not available on your current plan. Upgrade to see how your bot is performing.",
-        color: "text-warning",
-        bg: "bg-warning-light dark:bg-warning/15",
-    },
+const LIMIT_ICONS: Record<LimitType, { icon: React.ElementType; color: string; bg: string }> = {
+    GROUP_LIMIT:   { icon: Users2,  color: "text-primary-500", bg: "bg-primary-50 dark:bg-primary-500/15" },
+    BOT_LIMIT:     { icon: Bot,     color: "text-info",        bg: "bg-info-light dark:bg-info/15" },
+    DIRECTIVES:    { icon: Scroll,  color: "text-warning",     bg: "bg-warning-light dark:bg-warning/15" },
+    PERSONA_TYPES: { icon: Palette, color: "text-success",     bg: "bg-success-light dark:bg-success/15" },
+    CUSTOM_PERSONA:{ icon: Wand2,   color: "text-primary-500", bg: "bg-primary-50 dark:bg-primary-500/15" },
+    BOT_ANALYTICS: { icon: Crown,   color: "text-warning",     bg: "bg-warning-light dark:bg-warning/15" },
 };
 
 const PLAN_ORDER = ["FREE", "PRO", "BUSINESS", "ENTERPRISE"];
@@ -86,9 +45,12 @@ export function PlanLimitDialog({
                                     currentPlan,
                                     requiredPlan,
                                 }: PlanLimitDialogProps) {
+    const { t } = useTranslation();
     if (!limitType) return null;
-    const meta = LIMIT_META[limitType] ?? LIMIT_META.GROUP_LIMIT;
+    const meta = LIMIT_ICONS[limitType] ?? LIMIT_ICONS.GROUP_LIMIT;
     const Icon = meta.icon;
+    const title = t(`planLimit.${limitType}.title`);
+    const description = t(`planLimit.${limitType}.desc`);
 
     const planSteps = PLAN_ORDER.slice(
         PLAN_ORDER.indexOf(currentPlan.toUpperCase()),
@@ -98,7 +60,7 @@ export function PlanLimitDialog({
     return (
         <Dialog open={open} onClose={onClose}>
             <DialogHeader onClose={onClose}>
-                <DialogTitle>Plan upgrade required</DialogTitle>
+                <DialogTitle>{t("planLimit.title")}</DialogTitle>
             </DialogHeader>
             <DialogBody>
                 <div className="space-y-4">
@@ -107,13 +69,13 @@ export function PlanLimitDialog({
                             <Icon className="w-5 h-5" />
                         </div>
                         <div>
-                            <p className="text-sm font-semibold text-text-primary mb-0.5">{meta.title}</p>
-                            <p className="text-xs text-text-secondary">{meta.description}</p>
+                            <p className="text-sm font-semibold text-text-primary mb-0.5">{title}</p>
+                            <p className="text-xs text-text-secondary">{description}</p>
                         </div>
                     </div>
 
                     <div>
-                        <p className="text-xs text-text-tertiary mb-2">Required plan</p>
+                        <p className="text-xs text-text-tertiary mb-2">{t("planLimit.requiredPlan")}</p>
                         <div className="flex items-center gap-2">
                             {planSteps.map((plan, i) => (
                                 <div key={plan} className="flex items-center gap-2">
@@ -133,18 +95,15 @@ export function PlanLimitDialog({
                         </div>
                     </div>
 
-                    <p className="text-xs text-text-tertiary">
-                        Subscription management is handled by your account administrator.
-                        Contact support to upgrade your plan.
-                    </p>
+                    <p className="text-xs text-text-tertiary">{t("planLimit.adminNote")}</p>
                 </div>
             </DialogBody>
             <DialogFooter>
-                <Button variant="ghost" onClick={onClose}>Close</Button>
+                <Button variant="ghost" onClick={onClose}>{t("planLimit.close")}</Button>
                 <Link to={"/profile" as any} onClick={onClose}>
                     <Button>
                         <Crown className="w-4 h-4" />
-                        View subscription
+                        {t("planLimit.viewSubscription")}
                     </Button>
                 </Link>
             </DialogFooter>

@@ -1,4 +1,5 @@
 import { Link, useMatchRoute } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import {
     Shield,
@@ -14,19 +15,19 @@ import { useHaptics } from "@/hooks/use-haptics";
 
 interface NavItem {
     to: string;
-    label: string;
+    labelKey: string;
     icon: React.ElementType;
     superOnly?: boolean;
     isProfile?: boolean;
 }
 
 const navItems: NavItem[] = [
-    { to: "/", label: "Home", icon: HomeIcon },
-    { to: "/groups", label: "Groups", icon: Users2Icon },
-    { to: "/media", label: "Media", icon: GalleryVerticalEndIcon, superOnly: true },
-    { to: "/bots", label: "Bots", icon: BotIcon },
-    { to: "/users", label: "Users", icon: Shield, superOnly: true },
-    { to: "/profile", label: "Profile", icon: UserCircle, isProfile: true },
+    { to: "/", labelKey: "nav.dashboard", icon: HomeIcon },
+    { to: "/groups", labelKey: "nav.groups", icon: Users2Icon },
+    { to: "/media", labelKey: "nav.media", icon: GalleryVerticalEndIcon, superOnly: true },
+    { to: "/bots", labelKey: "nav.bots", icon: BotIcon },
+    { to: "/users", labelKey: "nav.users", icon: Shield, superOnly: true },
+    { to: "/profile", labelKey: "nav.profileLabel", icon: UserCircle, isProfile: true },
 ];
 
 // Returns true when a text input or textarea is focused (keyboard is open).
@@ -67,6 +68,7 @@ function useKeyboardOpen() {
 }
 
 export function BottomNav() {
+    const { t } = useTranslation();
     const { isSuper, user } = useAuth();
     const matchRoute = useMatchRoute();
     const { selection } = useHaptics();
@@ -146,7 +148,7 @@ export function BottomNav() {
                                         isActive ? "font-semibold" : "font-medium",
                                     )}
                                 >
-                                    {item.label}
+                                    {t(item.labelKey)}
                                 </span>
                             </Link>
                         );

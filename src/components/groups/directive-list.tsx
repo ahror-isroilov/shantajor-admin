@@ -1,5 +1,6 @@
 import { formatDistanceToNow, format } from "date-fns";
 import { Scroll, Clock, AlertCircle } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -7,77 +8,78 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { DirectiveSummary } from "@/lib/types";
 
 interface DirectiveListProps {
-  directives: DirectiveSummary[] | undefined;
-  isLoading: boolean;
+    directives: DirectiveSummary[] | undefined;
+    isLoading: boolean;
 }
 
 export function DirectiveList({ directives, isLoading }: DirectiveListProps) {
-  if (isLoading) {
+    const { t } = useTranslation();
+    if (isLoading) {
+        return (
+            <Card>
+                <Skeleton className="h-5 w-32 mb-4" />
+                <div className="space-y-3">
+                    <Skeleton className="h-16 w-full" />
+                    <Skeleton className="h-16 w-full" />
+                </div>
+            </Card>
+        );
+    }
+
     return (
-      <Card>
-        <Skeleton className="h-5 w-32 mb-4" />
-        <div className="space-y-3">
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
-        </div>
-      </Card>
+        <Card>
+            <CardTitle className="mb-4">{t("groupDetail.activeDirectives")}</CardTitle>
+
+            {(!directives || directives.length === 0) ? (
+                <EmptyState
+                    icon={<Scroll className="w-6 h-6" />}
+                    title={t("groups_directives.noDirectives")}
+                    description={t("groups_directives.noDirectivesDesc")}
+                    className="py-8"
+                />
+            ) : (
+                <div className="space-y-3">
+                    {directives.map((d) => (
+                        <DirectiveCard key={d.id} directive={d} />
+                    ))}
+                </div>
+            )}
+        </Card>
     );
-  }
-
-  return (
-    <Card>
-      <CardTitle className="mb-4">Active Directives</CardTitle>
-
-      {(!directives || directives.length === 0) ? (
-        <EmptyState
-          icon={<Scroll className="w-6 h-6" />}
-          title="No active directives"
-          description="Owner directives will appear here when set in the group chat"
-          className="py-8"
-        />
-      ) : (
-        <div className="space-y-3">
-          {directives.map((d) => (
-            <DirectiveCard key={d.id} directive={d} />
-          ))}
-        </div>
-      )}
-    </Card>
-  );
 }
 
 function DirectiveCard({ directive }: { directive: DirectiveSummary }) {
-  const isExpiring = directive.expiresAt !== null;
+    const isExpiring = directive.expiresAt !== null;
 
-  return (
-    <div className="rounded-xl border border-border-subtle p-3.5">
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-sm text-text-primary font-medium flex-1">
-          {directive.directive}
-        </p>
-        <Badge variant={directive.active ? "success" : "neutral"} dot>
-          {directive.active ? "Active" : "Expired"}
-        </Badge>
-      </div>
+    return (
+        <div className="rounded-xl border border-border-subtle p-3.5">
+            <div className="flex items-start justify-between gap-2">
+                <p className="text-sm text-text-primary font-medium flex-1">
+                    {directive.directive}
+                </p>
+                <Badge variant={directive.active ? "success" : "neutral"} dot>
+                    {directive.active ? "Active" : "Expired"}
+                </Badge>
+            </div>
 
-      {directive.rawText && directive.rawText !== directive.directive && (
-        <p className="text-xs text-text-tertiary mt-1.5 italic">
-          "{directive.rawText}"
-        </p>
-      )}
+            {directive.rawText && directive.rawText !== directive.directive && (
+                <p className="text-xs text-text-tertiary mt-1.5 italic">
+                    "{directive.rawText}"
+                </p>
+            )}
 
-      <div className="flex items-center gap-3 mt-2 text-[11px] text-text-tertiary">
+            <div className="flex items-center gap-3 mt-2 text-[11px] text-text-tertiary">
         <span className="flex items-center gap-1">
           <Clock className="w-3 h-3" />
-          {formatDistanceToNow(new Date(directive.issuedAt), { addSuffix: true })}
+            {formatDistanceToNow(new Date(directive.issuedAt), { addSuffix: true })}
         </span>
-        {isExpiring && directive.expiresAt && (
-          <span className="flex items-center gap-1 text-warning">
+                {isExpiring && directive.expiresAt && (
+                    <span className="flex items-center gap-1 text-warning">
             <AlertCircle className="w-3 h-3" />
             Expires {format(new Date(directive.expiresAt), "MMM d, HH:mm")}
           </span>
-        )}
-      </div>
-    </div>
-  );
+                )}
+            </div>
+        </div>
+    );
 }

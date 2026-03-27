@@ -1,6 +1,7 @@
 import {createFileRoute, Link} from "@tanstack/react-router";
 import {useState} from "react";
 import {formatDistanceToNow} from "date-fns";
+import {ru as ruLocale} from "date-fns/locale/ru";
 import {
     ArrowLeft,
     Power,
@@ -39,6 +40,7 @@ import {
 import {cn} from "@/lib/utils";
 import type {UpdateGroupConfig, GroupVerifyResponse, OnboardingStatus} from "@/lib/types";
 import {useHaptics} from "@/hooks/use-haptics.ts";
+import {useTranslation} from "react-i18next";
 import {ApiRequestError, PlanLimitError} from "@/lib/api-client";
 import {toast} from "sonner";
 import {PlanLimitDialog} from "@/components/ui/plan-limit-dialog";
@@ -49,11 +51,11 @@ export const Route = createFileRoute("/_authenticated/groups/$groupId")({
 
 type TabId = "config" | "directives" | "members" | "health";
 
-const tabs: { id: TabId; label: string; icon: React.ElementType }[] = [
-    {id: "config",     label: "Config",     icon: Settings},
-    {id: "directives", label: "Directives", icon: Scroll},
-    {id: "members",    label: "Members",    icon: User},
-    {id: "health",     label: "Health",     icon: ShieldCheck},
+const tabs: { id: TabId; labelKey: string; icon: React.ElementType }[] = [
+    {id: "config",     labelKey: "groups.detail.tabs.config",     icon: Settings},
+    {id: "directives", labelKey: "groups.detail.tabs.directives", icon: Scroll},
+    {id: "members",    labelKey: "groups.detail.tabs.members",    icon: User},
+    {id: "health",     labelKey: "groups.detail.tabs.health",     icon: ShieldCheck},
 ];
 
 // ── Health status helpers ─────────────────────────────────────────────────────
@@ -63,7 +65,7 @@ type HealthStatusCfg = {
     icon: React.ElementType;
     iconClass: string;
     badgeVariant: "success" | "warning" | "danger" | "neutral";
-    label: string;
+    labelKey: string;
     bg: string;
     border: string;
 };
@@ -72,7 +74,7 @@ const statusConfig: Record<HealthStatusKey, HealthStatusCfg> = {
         icon: CheckCircle2,
         iconClass: "text-success",
         badgeVariant: "success",
-        label: "Healthy",
+        labelKey: "groups.detail.health.status.healthy",
         bg: "bg-success-light dark:bg-success/10",
         border: "border-success/30",
     },
@@ -80,7 +82,7 @@ const statusConfig: Record<HealthStatusKey, HealthStatusCfg> = {
         icon: AlertTriangle,
         iconClass: "text-warning",
         badgeVariant: "warning",
-        label: "Needs attention",
+        labelKey: "groups.detail.health.status.warning",
         bg: "bg-warning-light dark:bg-warning/10",
         border: "border-warning/30",
     },
@@ -88,7 +90,7 @@ const statusConfig: Record<HealthStatusKey, HealthStatusCfg> = {
         icon: XCircle,
         iconClass: "text-danger",
         badgeVariant: "danger",
-        label: "Not working",
+        labelKey: "groups.detail.health.status.blocked",
         bg: "bg-danger-light dark:bg-danger/10",
         border: "border-danger/30",
     },
@@ -96,7 +98,7 @@ const statusConfig: Record<HealthStatusKey, HealthStatusCfg> = {
         icon: Clock,
         iconClass: "text-text-tertiary",
         badgeVariant: "neutral",
-        label: "Not yet verified",
+        labelKey: "groups.detail.health.status.pending",
         bg: "bg-black/[0.03] dark:bg-white/[0.04]",
         border: "border-border-subtle",
     },
@@ -115,6 +117,7 @@ function HealthTab({
     lastVerifiedAt?: string | null;
     fixSteps?: string[];
 }) {
+    const { t, i18n } = useTranslation();
     const verify = useVerifyGroup(groupId);
     const [verifyResult, setVerifyResult] = useState<GroupVerifyResponse | null>(null);
 
@@ -124,8 +127,8 @@ function HealthTab({
 
     const friendlyNotes: Record<HealthStatusKey, string | null> = {
         healthy:  null,
-        warning:  "The bot is in the group but doesn't have admin permissions. It may miss some messages.",
-        blocked:  "The bot is not in this group or was removed. Add it back to restore functionality.",
+        warning:  t("groups.detail.health.notes.warning"),
+        blocked:  t("groups.detail.health.notes.blocked"),
         pending:  null,
     };
     const notes = friendlyNotes[(status as HealthStatusKey) in friendlyNotes ? (status as HealthStatusKey) : "pending"];
@@ -138,9 +141,9 @@ function HealthTab({
             onSuccess: (data) => {
                 setVerifyResult(data);
                 if (data.status === "healthy") {
-                    toast.success("Bot is healthy and active in the group");
+                    toast.success(t("groups.detail.health.toastHealthy"));
                 } else {
-                    toast.warning("Issues found — see steps below");
+                    toast.warning(t("groups.detail.health.toastWarning"));
                 }
             },
         });
@@ -151,7 +154,7 @@ function HealthTab({
             {/* Status card */}
             <Card>
                 <div className="flex items-center justify-between mb-4">
-                    <CardTitle>Bot Health</CardTitle>
+                    <CardTitle>{t("groups.detail.health.title")}</CardTitle>
                     <Button
                         size="sm"
                         variant="secondary"
@@ -160,7 +163,7 @@ function HealthTab({
                         disabled={verify.isPending || onboardingStatus === "pending"}
                     >
                         <RefreshCw className="w-3.5 h-3.5" />
-                        Re-check
+                        {t("groupDetail.recheckBtn")}
                     </Button>
                 </div>
 
@@ -171,7 +174,7 @@ function HealthTab({
                 )}>
                     <StatusIcon className={cn("w-5 h-5 shrink-0 mt-0.5", cfg.iconClass)} />
                     <div className="min-w-0">
-                        <div className="text-sm font-semibold text-text-primary">{cfg.label}</div>
+                        <div className="text-sm font-semibold text-text-primary">{t(cfg.labelKey)}</div>
                         {notes && (
                             <p className="text-xs text-text-secondary mt-1 leading-relaxed">{notes}</p>
                         )}
@@ -180,8 +183,8 @@ function HealthTab({
 
                 {checkedAt && (
                     <p className="text-[11px] text-text-tertiary">
-                        Last checked{" "}
-                        {formatDistanceToNow(new Date(checkedAt), {addSuffix: true})}
+                        {t("groupDetail.lastCheckedDate")}{" "}
+                        {formatDistanceToNow(new Date(checkedAt), {addSuffix: true, ...(i18n.language === "ru" ? {locale: ruLocale} : {})})}
                     </p>
                 )}
                 {!checkedAt && onboardingStatus === "pending" && (
@@ -194,7 +197,7 @@ function HealthTab({
             {/* Fix steps */}
             {(status === "warning" || status === "blocked") && fixSteps.length > 0 && (
                 <Card>
-                    <CardTitle className="mb-4">How to fix</CardTitle>
+                    <CardTitle className="mb-4">{t("groups.detail.health.howToFix")}</CardTitle>
                     <FixStepsAccordion steps={fixSteps} />
                 </Card>
             )}
@@ -202,7 +205,7 @@ function HealthTab({
             {status === "healthy" && (
                 <div className="flex items-center justify-center gap-2 py-6 text-sm text-success">
                     <CheckCircle2 className="w-5 h-5" />
-                    <span>Everything looks good</span>
+                    <span>{t("groups.detail.health.allGood")}</span>
                 </div>
             )}
         </div>
@@ -212,6 +215,7 @@ function HealthTab({
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 function GroupDetailPage() {
+    const { t, i18n } = useTranslation();
     const {groupId: groupIdStr} = Route.useParams();
     const groupId = Number(groupIdStr);
 
@@ -263,8 +267,8 @@ function GroupDetailPage() {
         return (
             <EmptyState
                 icon={<Users2 className="w-6 h-6"/>}
-                title="Group not found"
-                description="This group doesn't exist or you don't have access"
+                title={t("groups.detail.notFound")}
+                description={t("groups.detail.notFoundDesc")}
             />
         );
     }
@@ -301,17 +305,17 @@ function GroupDetailPage() {
                         loading={toggleStatus.isPending}
                     >
                         {group.active ? <PowerOff className="w-3.5 h-3.5"/> : <Power className="w-3.5 h-3.5"/>}
-                        {group.active ? "Deactivate" : "Activate"}
+                        {group.active ? t("groups.detail.deactivate") : t("groups.detail.activate")}
                     </Button>
                 </div>
                 {/* Row 2: status badges */}
                 <div className="flex items-center gap-1.5 flex-wrap">
                     <Badge variant={group.active ? "success" : "neutral"} dot>
-                        {group.active ? "Active" : "Inactive"}
+                        {group.active ? t("groups.detail.active") : t("groups.detail.inactive")}
                     </Badge>
                     <MoodBadge mood={group.currentMood}/>
                     <Badge variant="default">
-                        {group.memberCount} member{group.memberCount !== 1 ? "s" : ""}
+                        {group.memberCount} {t("common.members")}
                     </Badge>
                 </div>
             </div>
@@ -319,7 +323,7 @@ function GroupDetailPage() {
             {/* ── Desktop header ── */}
             <div className="hidden lg:block mb-4">
                 <Link to="/groups">
-                    <Button variant="ghost" size="sm"><ArrowLeft className="w-4 h-4"/> Back to groups</Button>
+                    <Button variant="ghost" size="sm"><ArrowLeft className="w-4 h-4"/> {t("common.backToGroups")}</Button>
                 </Link>
             </div>
             <div className="hidden lg:block">
@@ -333,21 +337,21 @@ function GroupDetailPage() {
                             onClick={handleToggleStatus}
                             loading={toggleStatus.isPending}
                         >
-                            {group.active ? <><PowerOff className="w-4 h-4"/> Deactivate</> : <><Power className="w-4 h-4"/> Activate</>}
+                            {group.active ? <><PowerOff className="w-4 h-4"/> {t("groups.detail.deactivate")}</> : <><Power className="w-4 h-4"/> {t("groups.detail.activate")}</>}
                         </Button>
                     }
                 />
                 <div className="flex items-center gap-2 mb-5 flex-wrap">
                     <Badge variant={group.active ? "success" : "neutral"} dot>
-                        {group.active ? "Active" : "Inactive"}
+                        {group.active ? t("groups.detail.active") : t("groups.detail.inactive")}
                     </Badge>
                     <MoodBadge mood={group.currentMood}/>
                     <Badge variant="default">
-                        {group.memberCount} member{group.memberCount !== 1 ? "s" : ""}
+                        {group.memberCount} {t("common.members")}
                     </Badge>
                     {group.lastActiveAt && (
                         <span className="text-[11px] text-text-tertiary">
-                            Active {formatDistanceToNow(new Date(group.lastActiveAt), {addSuffix: true})}
+                            {formatDistanceToNow(new Date(group.lastActiveAt), {addSuffix: true, ...(i18n.language === "ru" ? {locale: ruLocale} : {})})}
                         </span>
                     )}
                 </div>
@@ -358,7 +362,7 @@ function GroupDetailPage() {
                 <div className="flex items-start gap-3 p-4 rounded-2xl bg-danger-light dark:bg-danger/10 border border-danger/30 mb-5 animate-in">
                     <XCircle className="w-5 h-5 text-danger shrink-0 mt-0.5" />
                     <div>
-                        <div className="text-sm font-semibold text-danger">Cannot activate</div>
+                        <div className="text-sm font-semibold text-danger">{t("groups.detail.cannotActivate")}</div>
                         <p className="text-xs text-text-secondary mt-0.5">{reactivateError}</p>
                     </div>
                 </div>
@@ -399,7 +403,7 @@ function GroupDetailPage() {
                         )}
                     >
                         <tab.icon className="w-4 h-4"/>
-                        <span className="hidden sm:inline">{tab.label}</span>
+                        <span className="hidden sm:inline">{t(tab.labelKey)}</span>
                     </button>
                 ))}
             </div>
@@ -409,7 +413,7 @@ function GroupDetailPage() {
                 {activeTab === "config" && (
                     <div className="space-y-6">
                         <Card>
-                            <CardTitle className="mb-3">Bot Mood</CardTitle>
+                            <CardTitle className="mb-3">{t("groups.detail.config.botMood")}</CardTitle>
                             {loadingMood ? (
                                 <div className="space-y-3">
                                     <Skeleton className="h-6 w-32"/>
@@ -421,6 +425,7 @@ function GroupDetailPage() {
                                         <MoodBadge mood={mood.mood}/>
                                         <div className="flex items-center gap-1.5 text-sm">
                                             <Zap className="w-3.5 h-3.5 text-primary-400"/>
+                                            <span className="text-text-tertiary text-xs">{t("groupDetail.energy")}</span>
                                             <span className="font-semibold text-text-primary">{mood.energy}</span>
                                             <span className="text-text-tertiary">/100</span>
                                         </div>
@@ -437,12 +442,12 @@ function GroupDetailPage() {
                                         <p className="text-xs text-text-secondary italic">"{mood.reason}"</p>
                                     )}
                                     <p className="text-[10px] text-text-tertiary mt-2">
-                                        Updated{" "}
-                                        {formatDistanceToNow(new Date(mood.updatedAt), {addSuffix: true})}
+                                        {t("groups.detail.config.updated")}{" "}
+                                        {formatDistanceToNow(new Date(mood.updatedAt), {addSuffix: true, ...(i18n.language === "ru" ? {locale: ruLocale} : {})})}
                                     </p>
                                 </div>
                             ) : (
-                                <p className="text-sm text-text-tertiary">No mood data</p>
+                                <p className="text-sm text-text-tertiary">{t("groups.detail.config.noMoodData")}</p>
                             )}
                         </Card>
                         <GroupConfigForm

@@ -1,4 +1,5 @@
 import { Link, useMatchRoute } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import {
     LayoutDashboard,
     Users2,
@@ -11,20 +12,21 @@ import { cn } from "@/lib/utils";
 
 interface NavItem {
     to: string;
-    label: string;
+    labelKey: string;
     icon: React.ElementType;
     superOnly?: boolean;
 }
 
 const navItems: NavItem[] = [
-    { to: "/", label: "Dashboard", icon: LayoutDashboard },
-    { to: "/groups", label: "Groups", icon: Users2 },
-    { to: "/media", label: "Media", icon: Image, superOnly: true },
-    { to: "/bots", label: "Bots", icon: Bot },
-    { to: "/users", label: "Users", icon: Shield, superOnly: true },
+    { to: "/", labelKey: "nav.dashboard", icon: LayoutDashboard },
+    { to: "/groups", labelKey: "nav.groups", icon: Users2 },
+    { to: "/media", labelKey: "nav.media", icon: Image, superOnly: true },
+    { to: "/bots", labelKey: "nav.bots", icon: Bot },
+    { to: "/users", labelKey: "nav.users", icon: Shield, superOnly: true },
 ];
 
 export function Sidebar() {
+    const { t } = useTranslation();
     const { user, isSuper } = useAuth();
     const matchRoute = useMatchRoute();
 
@@ -65,7 +67,7 @@ export function Sidebar() {
                                   )}
                             >
                                 <item.icon className={cn("w-[18px] h-[18px] shrink-0", isActive ? "text-primary-500" : "")} />
-                                {item.label}
+                                {t(item.labelKey)}
                             </Link>
                         );
                     })}
@@ -98,7 +100,7 @@ export function Sidebar() {
                                 {user?.username}
                             </div>
                             <div className="text-[11px] text-text-tertiary">
-                                {user?.role === "SUPER_ADMIN" ? "Super Admin" : "Owner"}
+                                {user?.role === "SUPER_ADMIN" ? t("profile.superAdmin") : t("nav.profileLabel")}
                             </div>
                         </div>
                         <div className={cn(

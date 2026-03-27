@@ -1,5 +1,6 @@
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import i18n from "@/lib/i18n";
 import { api, handleApiError, normalizePage, PlanLimitError } from "@/lib/api-client";
 import { queryKeys } from "@/lib/query-keys";
 import type {
@@ -83,11 +84,11 @@ export function useRegisterBot() {
         },
         onSuccess: () => {
             qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
-            toast.success("Bot registered successfully");
+            toast.success(i18n.t("toast.botRegistered"));
         },
         onError: (error) => {
             if (!(error instanceof PlanLimitError)) {
-                toast.error("Something went wrong. Please try again.");
+                toast.error(i18n.t("toast.error"));
             }
         },
     });
@@ -109,9 +110,9 @@ export function useUpdateBot(botId: number) {
         onSuccess: () => {
             qc.invalidateQueries({ queryKey: queryKeys.bots.detail(botId) });
             qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
-            toast.success("Bot updated");
+            toast.success(i18n.t("toast.botUpdated"));
         },
-        onError: () => toast.error("Something went wrong. Please try again."),
+        onError: () => toast.error(i18n.t("toast.error")),
     });
 }
 
@@ -128,9 +129,9 @@ export function useDeleteBot() {
         },
         onSuccess: () => {
             qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
-            toast.success("Bot deactivated");
+            toast.success(i18n.t("toast.botDeactivated"));
         },
-        onError: () => toast.error("Something went wrong. Please try again."),
+        onError: () => toast.error(i18n.t("toast.error")),
     });
 }
 
@@ -149,9 +150,9 @@ export function useReactivateBot() {
         },
         onSuccess: () => {
             qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
-            toast.success("Bot reactivated");
+            toast.success(i18n.t("toast.botReactivated"));
         },
-        onError: () => toast.error("Something went wrong. Please try again."),
+        onError: () => toast.error(i18n.t("toast.error")),
     });
 }
 
@@ -168,9 +169,9 @@ export function usePermanentDeleteBot() {
         },
         onSuccess: () => {
             qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
-            toast.success("Bot permanently deleted");
+            toast.success(i18n.t("toast.botDeleted"));
         },
-        onError: () => toast.error("Something went wrong. Please try again."),
+        onError: () => toast.error(i18n.t("toast.error")),
     });
 }
 
@@ -207,7 +208,7 @@ export function useVerifyBot(botId: number) {
             qc.invalidateQueries({ queryKey: queryKeys.bots.detail(botId) });
             qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
         },
-        onError: () => toast.error("Something went wrong. Please try again."),
+        onError: () => toast.error(i18n.t("toast.error")),
     });
 }
 
@@ -244,9 +245,9 @@ export function useUpdateBotConfig(botId: number) {
         },
         onSuccess: () => {
             qc.invalidateQueries({ queryKey: queryKeys.bots.detail(botId) });
-            toast.success("Config saved");
+            toast.success(i18n.t("toast.configSaved"));
         },
-        onError: () => toast.error("Something went wrong. Please try again."),
+        onError: () => toast.error(i18n.t("toast.error")),
     });
 }
 
@@ -307,7 +308,7 @@ export function useUpsertKnowledge(botId: number) {
             qc.invalidateQueries({ queryKey: queryKeys.bots.knowledge(botId) });
             qc.invalidateQueries({ queryKey: queryKeys.bots.knowledgeSummary(botId) });
         },
-        onError: () => toast.error("Something went wrong. Please try again."),
+        onError: () => toast.error(i18n.t("toast.error")),
     });
 }
 
@@ -325,10 +326,11 @@ export function useDeleteKnowledge(botId: number) {
             qc.invalidateQueries({ queryKey: queryKeys.bots.knowledge(botId) });
             qc.invalidateQueries({ queryKey: queryKeys.bots.knowledgeSummary(botId) });
         },
-        onError: () => toast.error("Something went wrong. Please try again."),
+        onError: () => toast.error(i18n.t("toast.error")),
     });
 }
 
+// ── Insights hooks ────────────────────────────────────────────────────────────
 
 export function useInsightsSummary(botId: number, days = 7) {
     return useQuery({

@@ -11,6 +11,7 @@ import { useTheme, type Theme } from "@/lib/theme";
 import { useAuth } from "@/lib/auth";
 import { useHaptics } from "@/hooks/use-haptics";
 import { useMySubscription } from "@/hooks";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -20,14 +21,14 @@ export const Route = createFileRoute("/_authenticated/profile" as any)({
 
 const THEME_OPTIONS: {
     value: Theme;
-    label: string;
-    description: string;
+    labelKey: string;
+    descKey: string;
     icon: React.ElementType;
     preview: "light" | "dark" | "split";
 }[] = [
-    { value: "light",  label: "Light",  description: "Warm cream surfaces",        icon: Sun,     preview: "light" },
-    { value: "dark",   label: "Dark",   description: "Cool gray, crisp contrast",  icon: Moon,    preview: "dark" },
-    { value: "system", label: "System", description: "Follows your device",        icon: Monitor, preview: "split" },
+    { value: "light",  labelKey: "profile.theme.light",  descKey: "profile.theme.lightDesc",        icon: Sun,     preview: "light" },
+    { value: "dark",   labelKey: "profile.theme.dark",   descKey: "profile.theme.darkDesc",  icon: Moon,    preview: "dark" },
+    { value: "system", labelKey: "profile.theme.system", descKey: "profile.theme.systemDesc",        icon: Monitor, preview: "split" },
 ];
 
 const LOCALE_OPTIONS: { value: string; label: string; native: string }[] = [
@@ -105,6 +106,7 @@ function PhonePreview({ mode }: { mode: "light" | "dark" | "split" }) {
 }
 
 function ThemeSection({ theme, onSelect }: { theme: Theme; onSelect: (v: Theme) => void }) {
+    const { t } = useTranslation();
     return (
         <>
             {/* Mobile: compact segmented row */}
@@ -122,7 +124,7 @@ function ThemeSection({ theme, onSelect }: { theme: Theme; onSelect: (v: Theme) 
                         >
                             <opt.icon className={cn("w-4 h-4", active ? "text-primary-500" : "text-text-tertiary")} />
                             <span className={cn("text-[11px] font-semibold", active ? "text-primary-700 dark:text-primary-400" : "text-text-secondary")}>
-                {opt.label}
+                {t(opt.labelKey)}
               </span>
                             {active && <div className="w-1 h-1 rounded-full bg-primary-500" />}
                         </button>
@@ -154,10 +156,10 @@ function ThemeSection({ theme, onSelect }: { theme: Theme; onSelect: (v: Theme) 
                                     <div className="flex items-center justify-center gap-1.5 mb-0.5">
                                         <opt.icon className={cn("w-4 h-4", active ? "text-primary-500" : "text-text-tertiary")} />
                                         <span className={cn("text-sm font-bold", active ? "text-primary-700 dark:text-primary-400" : "text-text-primary")}>
-                      {opt.label}
+                      {t(opt.labelKey)}
                     </span>
                                     </div>
-                                    <p className="text-xs text-text-secondary">{opt.description}</p>
+                                    <p className="text-xs text-text-secondary">{t(opt.descKey)}</p>
                                 </div>
                             </div>
                         </button>
@@ -169,6 +171,7 @@ function ThemeSection({ theme, onSelect }: { theme: Theme; onSelect: (v: Theme) 
 }
 
 function LocaleSection({ locale, loading, onSelect }: { locale: string; loading: boolean; onSelect: (v: string) => void }) {
+    const { t } = useTranslation();
     return (
         <Card padding="none">
             <div className="px-2 py-1.5 space-y-0.5">
@@ -193,7 +196,7 @@ function LocaleSection({ locale, loading, onSelect }: { locale: string; loading:
                                     <p className={cn("text-sm font-medium leading-tight", active ? "text-primary-700 dark:text-primary-400" : "text-text-primary")}>
                                         {opt.native}
                                     </p>
-                                    <p className="text-[11px] text-text-tertiary leading-tight">{opt.label}</p>
+                                    <p className="text-[11px] text-text-tertiary leading-tight">{t(opt.label)}</p>
                                 </div>
                             </div>
                             {active && <Check className="w-4 h-4 text-primary-500" />}
@@ -206,6 +209,7 @@ function LocaleSection({ locale, loading, onSelect }: { locale: string; loading:
 }
 
 function ProfilePage() {
+    const { t} = useTranslation();
     const { user, logout, updateLocale } = useAuth();
     const { theme, setTheme } = useTheme();
     const { impact, selection } = useHaptics();
@@ -225,9 +229,9 @@ function ProfilePage() {
     const handleLogout = () => { impact("medium"); logout(); navigate({ to: "/login" }); };
 
     const initials  = user?.username?.slice(0, 2).toUpperCase() ?? "?";
-    const roleLabel = user?.role === "SUPER_ADMIN" ? "Super Admin" : "Business Owner";
+    const roleLabel = user?.role === "SUPER_ADMIN" ? t("profile.superAdmin") : t("profile.owner");
     const locale    = user?.locale ?? "uz";
-    const planName  = sub?.plan ? sub.plan.charAt(0) + sub.plan.slice(1).toLowerCase() : "Free";
+    const planName  = sub?.plan ? sub.plan.charAt(0) + sub.plan.slice(1).toLowerCase() : t("common.noPlan");
 
     return (
         <div className="animate-in" style={{ animationDelay: "30ms" }}>
@@ -257,7 +261,7 @@ function ProfilePage() {
                                 className="flex items-center justify-center gap-2 w-full py-2 rounded-xl text-sm text-danger hover:bg-danger-light dark:hover:bg-danger/10 transition-colors"
                         >
                             <LogOut className="w-3.5 h-3.5" />
-                            Sign out
+                            {t("profile.signOut")}
                         </button>
                     </div>
                 </div>
@@ -265,15 +269,15 @@ function ProfilePage() {
                 {/* Right: settings */}
                 <div className="flex-1 min-w-0 space-y-8 pb-8">
                     <div>
-                        <SectionLabel label="Appearance" />
+                        <SectionLabel label={t("profile.appearance")} />
                         <ThemeSection theme={theme} onSelect={handleTheme} />
                     </div>
                     <div>
-                        <SectionLabel label="Language" />
+                        <SectionLabel label={t("profile.language")} />
                         <LocaleSection locale={locale} loading={localeLoading} onSelect={handleLocale} />
                     </div>
                     <div>
-                        <SectionLabel label="Subscription & Billing" />
+                        <SectionLabel label={t("profile.billing")} />
                         <BillingNavCard planName={planName} subLoading={subLoading} />
                     </div>
                 </div>
@@ -282,19 +286,19 @@ function ProfilePage() {
             {/* ── Mobile: stacked ── */}
             <div className="space-y-4 lg:hidden">
                 <div>
-                    <SectionLabel label="Subscription & Billing" />
+                    <SectionLabel label={t("profile.billing")} />
                     <BillingNavCard planName={planName} subLoading={subLoading} />
                 </div>
                 <div>
-                    <SectionLabel label="Appearance" />
+                    <SectionLabel label={t("profile.appearance")} />
                     <ThemeSection theme={theme} onSelect={handleTheme} />
                 </div>
                 <div>
-                    <SectionLabel label="Language" />
+                    <SectionLabel label={t("profile.language")} />
                     <LocaleSection locale={locale} loading={localeLoading} onSelect={handleLocale} />
                 </div>
                 <div>
-                    <SectionLabel label="Account" />
+                    <SectionLabel label={t("profile.account")} />
                     <Card padding="none">
                         <div className="px-2 py-1.5">
                             <button
@@ -304,7 +308,7 @@ function ProfilePage() {
                                 <div className="w-8 h-8 rounded-xl bg-danger-light dark:bg-danger/15 flex items-center justify-center shrink-0">
                                     <LogOut className="w-4 h-4 text-danger" />
                                 </div>
-                                <p className="text-sm font-medium text-danger">Sign out</p>
+                                <p className="text-sm font-medium text-danger">{t("profile.signOut")}</p>
                             </button>
                         </div>
                     </Card>
@@ -314,14 +318,14 @@ function ProfilePage() {
 
             <Dialog open={logoutOpen} onClose={() => setLogoutOpen(false)}>
                 <DialogHeader onClose={() => setLogoutOpen(false)}>
-                    <DialogTitle>Sign out</DialogTitle>
+                    <DialogTitle>{t("profile.signOut")}</DialogTitle>
                 </DialogHeader>
                 <DialogBody>
                     <p className="text-sm text-text-secondary">Are you sure you want to sign out?</p>
                 </DialogBody>
                 <DialogFooter>
-                    <Button variant="ghost" onClick={() => setLogoutOpen(false)}>Cancel</Button>
-                    <Button variant="danger" onClick={handleLogout}>Sign out</Button>
+                    <Button variant="ghost" onClick={() => setLogoutOpen(false)}>{t("common.cancel")}</Button>
+                    <Button variant="danger" onClick={handleLogout}>{t("profile.signOut")}</Button>
                 </DialogFooter>
             </Dialog>
         </div>
@@ -329,6 +333,7 @@ function ProfilePage() {
 }
 
 function BillingNavCard({ planName, subLoading }: { planName: string; subLoading: boolean }) {
+    const { t } = useTranslation();
     return (
         <Card padding="none">
             <div className="px-2 py-1.5 space-y-0.5">
@@ -338,10 +343,10 @@ function BillingNavCard({ planName, subLoading }: { planName: string; subLoading
                         <Crown className="w-4 h-4 text-primary-500" />
                     </div>
                     <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-text-primary leading-tight">Current plan</p>
+                        <p className="text-sm font-medium text-text-primary leading-tight">{t("profile.currentPlan")}</p>
                         {subLoading
                             ? <div className="h-3 w-16 rounded-md bg-black/[0.06] dark:bg-white/[0.08] animate-pulse mt-1" />
-                            : <p className="text-[11px] text-text-tertiary">{planName} Plan · active</p>
+                            : <p className="text-[11px] text-text-tertiary">{planName} {t("profile.planSuffix")} · {t("profile.active")}</p>
                         }
                     </div>
                 </div>
@@ -354,8 +359,8 @@ function BillingNavCard({ planName, subLoading }: { planName: string; subLoading
                         <Crown className="w-4 h-4 text-warning" />
                     </div>
                     <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-text-primary leading-tight">View Plans</p>
-                        <p className="text-[11px] text-text-tertiary">Compare and upgrade your plan</p>
+                        <p className="text-sm font-medium text-text-primary leading-tight">{t("profile.viewPlans")}</p>
+                        <p className="text-[11px] text-text-tertiary">{t("plans.subtitle")}</p>
                     </div>
                     <ChevronRight className="w-4 h-4 text-text-tertiary shrink-0" />
                 </Link>

@@ -7,6 +7,7 @@ import {MoodBadge} from "./mood-badge";
 import {cn} from "@/lib/utils";
 import type {GroupSummary} from "@/lib/types";
 import {useHaptics} from "@/hooks/use-haptics.ts";
+import {useTranslation} from "react-i18next";
 
 interface GroupCardProps {
     group: GroupSummary;
@@ -22,6 +23,7 @@ const statusBadgeProps: Record<HealthKey, HealthBadge> = {
 };
 
 export function GroupCard({group}: GroupCardProps) {
+    const { t } = useTranslation();
     const energyPercent = Math.max(0, Math.min(100, group.energy));
     const energyColor =
         energyPercent >= 60
@@ -63,7 +65,7 @@ export function GroupCard({group}: GroupCardProps) {
                     {/* Badges */}
                     <div className="flex items-center gap-2 mt-3 flex-wrap">
                         <Badge variant={group.active ? "success" : "neutral"} dot>
-                            {group.active ? "Active" : "Inactive"}
+                            {group.active ? t("groupCard.active") : t("groupCard.inactive")}
                         </Badge>
                         {healthStatus !== "healthy" && (
                             <Badge variant={badgeCfg.variant} dot>
@@ -74,7 +76,7 @@ export function GroupCard({group}: GroupCardProps) {
                         {group.activeDirectives > 0 && (
                             <Badge variant="info">
                                 <Scroll className="w-3 h-3"/>
-                                {group.activeDirectives} directive{group.activeDirectives !== 1 ? "s" : ""}
+                                {t("groupCard.directives", { count: group.activeDirectives })}
                             </Badge>
                         )}
                     </div>
@@ -84,7 +86,7 @@ export function GroupCard({group}: GroupCardProps) {
                         <div className="flex items-center justify-between text-[11px] mb-1">
                             <span className="text-text-tertiary">Energy</span>
                             <span className="text-text-secondary font-medium">
-                {energyPercent}/100
+                {t("groupCard.energy")} {energyPercent}/100
               </span>
                         </div>
                         <div className="h-1.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] overflow-hidden">

@@ -1,5 +1,6 @@
 import { useRef, useEffect, useState, useCallback } from "react";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 import { useHaptics } from "@/hooks/use-haptics";
 import type { PersonaTemplate } from "@/lib/types";
 
@@ -97,6 +98,18 @@ export const PERSONAS: PersonaConfig[] = [
         glowClass: "shadow-slate-100 dark:shadow-slate-900/50",
     },
 ];
+
+function useTranslatedPersonas(): PersonaConfig[] {
+    const { t } = useTranslation();
+    return PERSONAS.map((p) => ({
+        ...p,
+        label: t(`persona.${p.value.toLowerCase()}_label`, { defaultValue: p.label }),
+        tagline: t(`persona.${p.value.toLowerCase()}_tagline`, { defaultValue: p.tagline }),
+        description: t(`persona.${p.value.toLowerCase()}_desc`, { defaultValue: p.description }),
+        badge: t(`persona.${p.value.toLowerCase()}_badge`, { defaultValue: p.badge }),
+    }));
+}
+
 
 // ── SVG icons ─────────────────────────────────────────────────────────────────
 
@@ -479,9 +492,10 @@ export function PersonaPicker({ value, onChange, error }: PersonaPickerProps) {
 // ── Public: PersonaDisplay (read-only) ────────────────────────────────────────
 
 export function PersonaDisplay({ persona }: { persona?: PersonaTemplate }) {
+    const personas = useTranslatedPersonas();
     if (!persona) return null;
 
-    const p = PERSONAS.find((x) => x.value === persona);
+    const p = personas.find((x) => x.value === persona);
     if (!p) return null;
 
     const Icon = ICON_MAP[persona] ?? ICON_MAP["SHANTAJOR"];

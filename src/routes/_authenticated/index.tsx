@@ -14,6 +14,7 @@ import {
     useInsightsSentiment,
 } from "@/hooks";
 import { useAuth } from "@/lib/auth";
+import { useTranslation } from "react-i18next";
 import { useHaptics } from "@/hooks/use-haptics.ts";
 import { cn } from "@/lib/utils";
 import type { RegisteredBot } from "@/lib/types";
@@ -31,8 +32,11 @@ const SENT_COLORS = {
 type SentKey = keyof typeof SENT_COLORS;
 const SENT_STACKED: SentKey[] = ["frustrated", "negative", "neutral", "positive"];
 const SENT_LEGEND:  SentKey[] = ["positive", "neutral", "negative", "frustrated"];
-const SENT_LABELS:  Record<SentKey, string> = {
-    positive: "Positive", neutral: "Neutral", negative: "Negative", frustrated: "Frustrated",
+const SENT_LABEL_KEYS: Record<SentKey, string> = {
+    positive: "dashboard.sentiment.positive",
+    neutral:  "dashboard.sentiment.neutral",
+    negative: "dashboard.sentiment.negative",
+    frustrated: "dashboard.sentiment.frustrated",
 };
 
 function StatValue({ value, loading, className }: { value: string | number; loading: boolean; className?: string }) {
@@ -115,6 +119,7 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
     days: 7 | 14 | 30;
     onDaysChange: (d: 7 | 14 | 30) => void;
 }) {
+    const { t } = useTranslation();
     const { impact } = useHaptics();
     const { data: summary, isLoading: ls, isFetching: fs } = useInsightsSummary(bot.id, days);
     const { data: sentiment, isLoading: lsen, isFetching: fsen } = useInsightsSentiment(bot.id, 30);
@@ -127,10 +132,10 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
         : 1;
 
     const summaryStats = [
-        { label: "Total chats",    value: summary?.totalInteractions ?? 0,    icon: <TrendingUp className="w-4 h-4" />,            color: "text-primary-500", bg: "bg-primary-50 dark:bg-primary-500/15" },
-        { label: "Not answered",   value: summary?.unansweredCount ?? 0,       icon: <MessageCircleQuestion className="w-4 h-4" />, color: "text-warning",    bg: "bg-warning-light dark:bg-warning/15" },
-        { label: "Needs a person", value: summary?.pendingHandoffCount ?? 0,   icon: <PhoneForwarded className="w-4 h-4" />,        color: "text-danger",     bg: "bg-danger-light dark:bg-danger/15" },
-        { label: "Happy customers",value: summary ? `${summary.positiveRatePct.toFixed(0)}%` : "-", icon: <BarChart2 className="w-4 h-4" />, color: "text-success", bg: "bg-success-light dark:bg-success/15" },
+        { label: t("dashboard.insights.totalChats"),    value: summary?.totalInteractions ?? 0,    icon: <TrendingUp className="w-4 h-4" />,            color: "text-primary-500", bg: "bg-primary-50 dark:bg-primary-500/15" },
+        { label: t("dashboard.insights.notAnswered"),   value: summary?.unansweredCount ?? 0,       icon: <MessageCircleQuestion className="w-4 h-4" />, color: "text-warning",    bg: "bg-warning-light dark:bg-warning/15" },
+        { label: t("dashboard.insights.needsPerson"), value: summary?.pendingHandoffCount ?? 0,   icon: <PhoneForwarded className="w-4 h-4" />,        color: "text-danger",     bg: "bg-danger-light dark:bg-danger/15" },
+        { label: t("dashboard.insights.happyCustomers"),value: summary ? `${summary.positiveRatePct.toFixed(0)}%` : "-", icon: <BarChart2 className="w-4 h-4" />, color: "text-success", bg: "bg-success-light dark:bg-success/15" },
     ];
 
     const SentimentChart = ({ tall }: { tall?: boolean }) => (
@@ -153,12 +158,12 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
                             {SENT_LEGEND.map((k) => (
                                 <div key={k} className="flex items-center gap-1.5">
                                     <div className={cn("w-1.5 h-1.5 rounded-full shrink-0", SENT_COLORS[k])} />
-                                    <span className="text-[10px] text-text-tertiary">{SENT_LABELS[k]}</span>
+                                    <span className="text-[10px] text-text-tertiary">{t(SENT_LABEL_KEYS[k])}</span>
                                 </div>
                             ))}
                         </div>
                     </div>
-                ) : <p className="text-sm text-text-tertiary text-center py-8">No data yet</p>
+                ) : <p className="text-sm text-text-tertiary text-center py-8">{t("dashboard.noData")}</p>
             }
         </>
     );
@@ -169,7 +174,7 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
             <div className="lg:hidden space-y-3">
                 {/* Header: title + day pills in one row */}
                 <div className="flex items-center justify-between">
-                    <span className="text-xs text-text-tertiary">Bot performance</span>
+                    <span className="text-xs text-text-tertiary">{t("dashboard.botPerformance")}</span>
                     <DayPills days={days} onDaysChange={onDaysChange} />
                 </div>
 
@@ -187,8 +192,8 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
                 {/* Sentiment */}
                 <Card onClick={() => impact("light")}>
                     <div className="flex items-center justify-between mb-3">
-                        <CardTitle>Customer mood</CardTitle>
-                        <span className="text-[10px] text-text-tertiary">30 days</span>
+                        <CardTitle>{t("dashboard.customerMood")}</CardTitle>
+                        <span className="text-[10px] text-text-tertiary">{t("dashboard.moodSubtitle")}</span>
                     </div>
                     <SentimentChart />
                 </Card>
@@ -197,7 +202,7 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
             {/* Desktop layout */}
             <div className="hidden lg:block space-y-4">
                 <div className="flex items-center justify-between">
-                    <span className="text-xs text-text-tertiary">Bot performance</span>
+                    <span className="text-xs text-text-tertiary">{t("dashboard.botPerformance")}</span>
                     <DayPills days={days} onDaysChange={onDaysChange} />
                 </div>
                 <div className="grid grid-cols-4 gap-3">
@@ -211,8 +216,8 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
                 </div>
                 <Card onClick={() => impact("light")}>
                     <div className="flex items-center justify-between mb-4">
-                        <CardTitle>Customer mood</CardTitle>
-                        <span className="text-[10px] text-text-tertiary">30 days</span>
+                        <CardTitle>{t("dashboard.customerMood")}</CardTitle>
+                        <span className="text-[10px] text-text-tertiary">{t("dashboard.moodSubtitle")}</span>
                     </div>
                     <SentimentChart tall />
                 </Card>
@@ -226,6 +231,7 @@ function MessagesPanel({ bot, days, onDaysChange }: {
     days: 7 | 14 | 30;
     onDaysChange: (d: 7 | 14 | 30) => void;
 }) {
+    const { t } = useTranslation();
     const { impact, selection } = useHaptics();
     type MsgSection = "handoff" | "unanswered" | "questions";
     const [section, setSection] = useState<MsgSection>("handoff");
@@ -284,7 +290,7 @@ function MessagesPanel({ bot, days, onDaysChange }: {
         if (items.length === 0) return (
             <div className="flex items-center justify-center gap-2 py-10 text-sm text-success">
                 <AlertCircle className="w-4 h-4" />
-                <span>{variant === "unanswered" ? "All messages were answered" : "No escalations - great job!"}</span>
+                <span>{variant === "unanswered" ? t("dashboard.messages.allAnswered") : t("dashboard.messages.noEscalations")}</span>
             </div>
         );
         return (
@@ -308,7 +314,7 @@ function MessagesPanel({ bot, days, onDaysChange }: {
             </div>
         );
         if (!topQuestions || topQuestions.length === 0) return (
-            <p className="text-sm text-text-tertiary text-center py-10">No data yet</p>
+            <p className="text-sm text-text-tertiary text-center py-10">{t("dashboard.noData")}</p>
         );
         return (
             <div className="overflow-y-auto scrollbar-none max-h-[55vh] lg:max-h-[400px] space-y-2 rounded-2xl overflow-hidden">
@@ -334,9 +340,9 @@ function MessagesPanel({ bot, days, onDaysChange }: {
     };
 
     const sections: Array<{ id: MsgSection; label: string; icon: React.ElementType; count?: number; activeColor: string; badgeColor: string }> = [
-        { id: "handoff",    label: "Needs a person", icon: PhoneForwarded,       count: handoffTotal,    activeColor: "border-danger text-danger",    badgeColor: "bg-danger/15 text-danger" },
-        { id: "unanswered", label: "Not answered",   icon: MessageCircleQuestion, count: unansweredTotal, activeColor: "border-warning text-warning",  badgeColor: "bg-warning/15 text-warning" },
-        { id: "questions",  label: "Top questions",  icon: BarChart2,                                     activeColor: "border-primary-400 text-primary-500", badgeColor: "bg-primary-50 text-primary-500" },
+        { id: "handoff",    label: t("dashboard.insights.needsPerson"), icon: PhoneForwarded,       count: handoffTotal,    activeColor: "border-danger text-danger",    badgeColor: "bg-danger/15 text-danger" },
+        { id: "unanswered", label: t("dashboard.insights.notAnswered"),   icon: MessageCircleQuestion, count: unansweredTotal, activeColor: "border-warning text-warning",  badgeColor: "bg-warning/15 text-warning" },
+        { id: "questions",  label: t("dashboard.messages.topQuestions"),  icon: BarChart2,                                     activeColor: "border-primary-400 text-primary-500", badgeColor: "bg-primary-50 text-primary-500" },
     ];
 
     return (
@@ -344,7 +350,7 @@ function MessagesPanel({ bot, days, onDaysChange }: {
             {/* Mobile: single unified card */}
             <div className="lg:hidden">
                 <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs text-text-tertiary">Customer messages</span>
+                    <span className="text-xs text-text-tertiary">{t("dashboard.messages.title")}</span>
                     <DayPills days={days} onDaysChange={onDaysChange} />
                 </div>
 
@@ -381,13 +387,13 @@ function MessagesPanel({ bot, days, onDaysChange }: {
             {/* Desktop: 2-col */}
             <div className="hidden lg:block space-y-4">
                 <div className="flex items-center justify-between">
-                    <span className="text-xs text-text-tertiary">Customer messages</span>
+                    <span className="text-xs text-text-tertiary">{t("dashboard.messages.title")}</span>
                     <DayPills days={days} onDaysChange={onDaysChange} />
                 </div>
                 <div className="grid grid-cols-[1fr_1.4fr] gap-5 items-start">
                     {/* Top questions */}
                     <Card>
-                        <CardTitle className="mb-1">Most asked questions</CardTitle>
+                        <CardTitle className="mb-1">{t("dashboard.messages.mostAsked")}</CardTitle>
                         <p className="text-xs text-text-tertiary mb-3">What customers ask most</p>
                         {renderTopQuestions()}
                     </Card>
@@ -431,15 +437,16 @@ function PlatformPanel({ data, isLoading, isFetching }: {
     isLoading: boolean;
     isFetching: boolean;
 }) {
+    const { t } = useTranslation();
     const limits = data?.planLimits;
 
     const platformStats = data ? [
-        { label: "Total Groups",      value: data.totalGroups,      used: data.activeGroups,   max: limits?.maxGroups ?? null,  icon: <Users2 className="w-4 h-4" />,   color: "text-primary-400",  bg: "bg-primary-50 dark:bg-primary-500/15" },
-        { label: "Active Groups",     value: data.activeGroups,     used: data.activeGroups,   max: limits?.maxGroups ?? null,  icon: <Radio className="w-4 h-4" />,    color: "text-success",      bg: "bg-success-light dark:bg-success/15" },
-        { label: "Total Members",     value: data.totalMembers,     used: null,                max: null,                       icon: <Zap className="w-4 h-4" />,      color: "text-warning",      bg: "bg-warning-light dark:bg-warning/15" },
-        { label: "Active Directives", value: data.activeDirectives, used: null,                max: null,                       icon: <Scroll className="w-4 h-4" />,   color: "text-info",         bg: "bg-info-light dark:bg-info/15" },
-        { label: "Registered Bots",   value: data.registeredBots,   used: data.registeredBots, max: limits?.maxBots ?? null,    icon: <Bot className="w-4 h-4" />,      color: "text-primary-500",  bg: "bg-primary-50 dark:bg-primary-500/15" },
-        { label: "Assigned Bots",     value: data.assignedBots,     used: data.assignedBots,   max: limits?.maxBots ?? null,    icon: <Network className="w-4 h-4" />,  color: "text-primary-300",  bg: "bg-primary-50/70 dark:bg-primary-500/10" },
+        { label: t("dashboard.platform.totalGroups"),      value: data.totalGroups,      used: data.activeGroups,   max: limits?.maxGroups ?? null,  icon: <Users2 className="w-4 h-4" />,   color: "text-primary-400",  bg: "bg-primary-50 dark:bg-primary-500/15" },
+        { label: t("dashboard.platform.activeGroups"),     value: data.activeGroups,     used: data.activeGroups,   max: limits?.maxGroups ?? null,  icon: <Radio className="w-4 h-4" />,    color: "text-success",      bg: "bg-success-light dark:bg-success/15" },
+        { label: t("dashboard.platform.totalMembers"),     value: data.totalMembers,     used: null,                max: null,                       icon: <Zap className="w-4 h-4" />,      color: "text-warning",      bg: "bg-warning-light dark:bg-warning/15" },
+        { label: t("dashboard.platform.activeDirectives"), value: data.activeDirectives, used: null,                max: null,                       icon: <Scroll className="w-4 h-4" />,   color: "text-info",         bg: "bg-info-light dark:bg-info/15" },
+        { label: t("dashboard.platform.registeredBots"),   value: data.registeredBots,   used: data.registeredBots, max: limits?.maxBots ?? null,    icon: <Bot className="w-4 h-4" />,      color: "text-primary-500",  bg: "bg-primary-50 dark:bg-primary-500/15" },
+        { label: t("dashboard.platform.assignedBots"),     value: data.assignedBots,     used: data.assignedBots,   max: limits?.maxBots ?? null,    icon: <Network className="w-4 h-4" />,  color: "text-primary-300",  bg: "bg-primary-50/70 dark:bg-primary-500/10" },
     ] : [];
 
     const atGroupLimit = limits && data ? data.activeGroups >= limits.maxGroups : false;
@@ -456,7 +463,7 @@ function PlatformPanel({ data, isLoading, isFetching }: {
                             <div className="flex items-center gap-2.5">
                                 <Users2 className="w-4 h-4 text-warning shrink-0" />
                                 <p className="text-xs font-medium text-text-primary">
-                                    Group limit reached <span className="text-text-tertiary">({data.activeGroups}/{limits!.maxGroups})</span>
+                                    {t("dashboard.platform.groupLimitReached")} <span className="text-text-tertiary">({data.activeGroups}/{limits!.maxGroups})</span>
                                 </p>
                             </div>
                             <span className="text-[10px] font-bold text-warning bg-warning/15 px-2 py-0.5 rounded-full shrink-0">Upgrade</span>
@@ -467,7 +474,7 @@ function PlatformPanel({ data, isLoading, isFetching }: {
                             <div className="flex items-center gap-2.5">
                                 <Bot className="w-4 h-4 text-warning shrink-0" />
                                 <p className="text-xs font-medium text-text-primary">
-                                    Bot limit reached <span className="text-text-tertiary">({data.registeredBots}/{limits!.maxBots})</span>
+                                    {t("dashboard.platform.botLimitReached")} <span className="text-text-tertiary">({data.registeredBots}/{limits!.maxBots})</span>
                                 </p>
                             </div>
                             <span className="text-[10px] font-bold text-warning bg-warning/15 px-2 py-0.5 rounded-full shrink-0">Upgrade</span>
@@ -477,7 +484,7 @@ function PlatformPanel({ data, isLoading, isFetching }: {
                         <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04]">
                             <Zap className="w-4 h-4 text-text-tertiary shrink-0" />
                             <p className="text-xs text-text-secondary">
-                                Bot responds to <span className="font-semibold text-text-primary">{limits!.responseRateCap}%</span> of messages on your current plan
+                                {t("dashboard.platform.responseCapNote", { cap: limits!.responseRateCap })}
                             </p>
                         </div>
                     )}
@@ -537,6 +544,8 @@ function PlatformPanel({ data, isLoading, isFetching }: {
 type DashTab = "insights" | "platform" | "messages";
 
 function DashboardPage() {
+    const { t } = useTranslation();
+    const greeting = useGreeting();
     const { user } = useAuth();
     const { impact, selection } = useHaptics();
     const { data, isLoading, isFetching: platformFetching } = useAnalyticsSummary();
@@ -569,9 +578,9 @@ function DashboardPage() {
             <div className="flex items-start justify-between mb-4">
                 <div>
                     <h1 className="text-xl font-bold text-text-primary font-display">
-                        {getGreeting()}, {user?.username ?? "Admin"}
+                        {greeting}, {user?.username ?? "Admin"}
                     </h1>
-                    <p className="text-sm text-text-secondary mt-0.5">Here's what's happening today</p>
+                    <p className="text-sm text-text-secondary mt-0.5">{t("dashboard.subtitle")}</p>
                 </div>
             </div>
 
@@ -608,7 +617,7 @@ function DashboardPage() {
                                     activeTab === "insights" ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary" : "text-text-tertiary hover:text-text-secondary")}
                         >
                             <BarChart2 className="w-3.5 h-3.5" />
-                            Insights
+                            {t("dashboard.tabs.insights")}
                         </button>
                     )}
                     {hasBots && (
@@ -617,7 +626,7 @@ function DashboardPage() {
                                     activeTab === "messages" ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary" : "text-text-tertiary hover:text-text-secondary")}
                         >
                             <MessagesSquare className="w-3.5 h-3.5" />
-                            Messages
+                            {t("dashboard.tabs.messages")}
                         </button>
                     )}
                 </div>
@@ -627,7 +636,7 @@ function DashboardPage() {
                                 activeTab === "platform" ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary" : "text-text-tertiary hover:text-text-secondary")}
                     >
                         <Layers className="w-3.5 h-3.5" />
-                        Platform
+                        {t("dashboard.tabs.platform")}
                     </button>
                 </div>
             </div>
@@ -643,9 +652,9 @@ function DashboardPage() {
                 <Card>
                     <div className="py-10 text-center">
                         <Bot className="w-10 h-10 text-text-tertiary mx-auto mb-3" />
-                        <p className="text-sm font-semibold text-text-primary mb-1">No bots yet</p>
-                        <p className="text-xs text-text-secondary mb-4">Add a bot to your Telegram group to start seeing insights</p>
-                        <Link to="/bots/new" className="text-xs font-semibold text-primary-500">Register a bot</Link>
+                        <p className="text-sm font-semibold text-text-primary mb-1">{t("dashboard.noBots")}</p>
+                        <p className="text-xs text-text-secondary mb-4">{t("dashboard.noBotsDesc")}</p>
+                        <Link to="/bots/new" className="text-xs font-semibold text-primary-500">{t("dashboard.registerBot")}</Link>
                     </div>
                 </Card>
             )}
@@ -653,9 +662,10 @@ function DashboardPage() {
     );
 }
 
-function getGreeting(): string {
+function useGreeting() {
+    const { t } = useTranslation();
     const hour = new Date().getHours();
-    if (hour < 12) return "Good morning";
-    if (hour < 18) return "Good afternoon";
-    return "Good evening";
+    if (hour < 12) return t("dashboard.greeting_morning");
+    if (hour < 18) return t("dashboard.greeting_afternoon");
+    return t("dashboard.greeting_evening");
 }

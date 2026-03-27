@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBotSetupInstructions } from "@/hooks";
+import {useTranslation} from "react-i18next";
 
 interface AddGroupDialogProps {
     open: boolean;
@@ -23,12 +24,13 @@ export function AddGroupDialog({
                                    botId,
                                    botUsername,
                                }: AddGroupDialogProps) {
+    const { t } = useTranslation();
     const { data, isLoading } = useBotSetupInstructions(botId, open);
 
     return (
         <Dialog open={open} onClose={onClose}>
             <DialogHeader onClose={onClose}>
-                <DialogTitle>Add to Group</DialogTitle>
+                <DialogTitle>{t("add_group.title")}</DialogTitle>
                 <DialogDescription>
                     Follow these steps to add{" "}
                     {botUsername ? `@${botUsername}` : "this bot"} to your Telegram group
@@ -63,7 +65,7 @@ export function AddGroupDialog({
                 </p>
             </DialogBody>
             <DialogFooter>
-                <Button onClick={onClose}>Done</Button>
+                <Button onClick={onClose}>{t("add_group.done")}</Button>
             </DialogFooter>
         </Dialog>
     );

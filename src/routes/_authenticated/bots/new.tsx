@@ -8,12 +8,14 @@ import { RegisterBotForm } from "@/components/bots";
 import { useRegisterBot, usePlanLimit } from "@/hooks";
 import { PlanLimitError } from "@/lib/api-client";
 import type { RegisterBot } from "@/lib/types";
+import { useTranslation } from "react-i18next";
 
 export const Route = createFileRoute("/_authenticated/bots/new")({
     component: NewBotPage,
 });
 
 function NewBotPage() {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const registerBot = useRegisterBot();
     const { limitError, handleError, clear } = usePlanLimit();
@@ -33,14 +35,14 @@ function NewBotPage() {
                 <Link to="/bots">
                     <Button variant="ghost" size="sm">
                         <ArrowLeft className="w-4 h-4" />
-                        Back to bots
+                        {t("bots_new.backToBots")}
                     </Button>
                 </Link>
             </div>
 
             <PageHeader
-                title="Register Bot"
-                description="Add a new white-label bot from @BotFather"
+                title={t("bots_new.title")}
+                description={t("bots_new.description")}
             />
 
             <RegisterBotForm

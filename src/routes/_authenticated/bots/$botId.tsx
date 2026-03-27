@@ -29,6 +29,7 @@ import {
 import { UpdateBotSchema, BotConfigSchema, UpsertKnowledgeSchema } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 import { useHaptics } from "@/hooks/use-haptics";
+import { useTranslation } from "react-i18next";
 import type {
     UpdateBot, BotConfig, UpsertKnowledge, VerifyBotResponse,
     KnowledgeItem, KnowledgeCategory,
@@ -38,24 +39,25 @@ export const Route = createFileRoute("/_authenticated/bots/$botId")({
     component: BotDetailPage,
 });
 
-// ?? Tab definition ????????????????????????????????????????????????????????????
+// ── Tab definition ────────────────────────────────────────────────────────────
 
 type TabId = "persona" | "config" | "knowledge" | "group";
 
-const TABS: { id: TabId; label: string; icon: React.ElementType }[] = [
-    { id: "persona",   label: "Persona",    icon: Bot },
-    { id: "config",    label: "Config",     icon: Settings },
-    { id: "knowledge", label: "Knowledge",  icon: BookOpen },
-    { id: "group",     label: "Group",      icon: Users2 },
+const TABS: { id: TabId; labelKey: string; icon: React.ElementType }[] = [
+    { id: "persona",   labelKey: "bots.detail.tabs.persona",   icon: Bot },
+    { id: "config",    labelKey: "bots.detail.tabs.config",    icon: Settings },
+    { id: "knowledge", labelKey: "bots.detail.tabs.knowledge", icon: BookOpen },
+    { id: "group",     labelKey: "bots.detail.tabs.group",     icon: Users2 },
 ];
 
-// ?? Persona tab ???????????????????????????????????????????????????????????????
+// ── Persona tab ───────────────────────────────────────────────────────────────
 
 function PersonaTab({
                         bot,
                     }: {
     bot: NonNullable<ReturnType<typeof useBotDetail>["data"]>;
 }) {
+    const { t } = useTranslation();
     const updateBot = useUpdateBot(bot.id);
     const updateConfig = useUpdateBotConfig(bot.id);
     const { data: styles = [] } = useBotStyles(bot.personaTemplate);
@@ -94,7 +96,7 @@ function PersonaTab({
                 {editing ? (
                     <form onSubmit={handleSubmit(handleSave)} className="space-y-4">
                         <div className="flex items-center justify-between mb-4 -mt-1">
-                            <CardTitle>Choose Persona</CardTitle>
+                            <CardTitle>{t("bots.detail.persona.choosePersona")}</CardTitle>
                             <div className="flex gap-2">
                                 <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(false)}>
                                     Cancel
@@ -122,12 +124,12 @@ function PersonaTab({
                 )}
             </Card>
 
-            {/* Communication style � directly below persona */}
+            {/* Communication style — directly below persona */}
             {styles.length > 0 && (
                 <form onSubmit={handleStyleSubmit((d) => updateConfig.mutate(d))}>
                     <Card>
                         <div className="flex items-center justify-between mb-4">
-                            <CardTitle>Communication Style</CardTitle>
+                            <CardTitle>{t("bots.detail.persona.commStyle")}</CardTitle>
                             {isStyleDirty && (
                                 <Button type="submit" size="sm" loading={updateConfig.isPending}>
                                     <Save className="w-3.5 h-3.5" /> Save
@@ -154,7 +156,7 @@ function PersonaTab({
                                             isActive ? "bg-primary-500 border-primary-500" : "border-black/20 dark:border-white/20 bg-white dark:bg-white/10",
                                         )} />
                                         <span className={cn("text-sm font-medium transition-colors", isActive ? "text-primary-700" : "text-text-secondary")}>
-                      {s.displayName}
+                      {t(`botDetail.commStyles.${s.value?.toLowerCase()}`, { defaultValue: s.displayName })}
                     </span>
                                     </label>
                                 );
@@ -167,13 +169,14 @@ function PersonaTab({
     );
 }
 
-// ?? Config tab ????????????????????????????????????????????????????????????????
+// ── Config tab ────────────────────────────────────────────────────────────────
 
 function ConfigTab({
                        bot,
                    }: {
     bot: NonNullable<ReturnType<typeof useBotDetail>["data"]>;
 }) {
+    const { t } = useTranslation();
     const updateConfig = useUpdateBotConfig(bot.id);
 
     const isBusinessPersona =
@@ -198,22 +201,22 @@ function ConfigTab({
             {/* Business details */}
             {isBusinessPersona && (
                 <Card>
-                    <CardTitle className="mb-4">Business Details</CardTitle>
+                    <CardTitle className="mb-4">{t("bots.detail.config.businessDetails")}</CardTitle>
                     <div className="space-y-3">
                         <Input
-                            label="Business Name"
-                            placeholder="e.g. Alomir Cafe"
+                            label={t("bots.detail.config.businessName")}
+                            placeholder={t("bots.detail.config.businessNamePlaceholder")}
                             {...register("businessName")}
                         />
                         <Textarea
-                            label="Description"
-                            placeholder="Coffee shop in Tashkent, Chilonzor district"
+                            label={t("bots.detail.config.description")}
+                            placeholder={t("bots.detail.config.descriptionPlaceholder")}
                             {...register("businessDescription")}
                         />
                         <Input
-                            label="Escalation Contact"
-                            placeholder="@manager_username"
-                            hint="Who to tag when the bot can't handle a request"
+                            label={t("bots.detail.config.escalationContact")}
+                            placeholder={t("bots.detail.config.escalationPlaceholder")}
+                            hint={t("bots.detail.config.escalationHint")}
                             {...register("escalationContact")}
                         />
                     </div>
@@ -222,12 +225,12 @@ function ConfigTab({
 
             {/* Custom instructions */}
             <Card>
-                <CardTitle className="mb-1">Custom Instructions</CardTitle>
+                <CardTitle className="mb-1">{t("bots.detail.config.customInstructions")}</CardTitle>
                 <p className="text-xs text-text-tertiary mb-4">
                     Optional extra instructions appended to the system prompt
                 </p>
                 <Textarea
-                    placeholder="Always mention our loyalty card program when relevant�"
+                    placeholder={t("bots.detail.config.customInstructionsPlaceholder")}
                     className="min-h-[96px]"
                     {...register("customInstructions")}
                 />
@@ -240,22 +243,14 @@ function ConfigTab({
                     disabled={!isDirty}
                 >
                     <Save className="w-4 h-4" />
-                    Save changes
+                    {t("bots.detail.config.saveChanges")}
                 </Button>
             </div>
         </form>
     );
 }
 
-// ?? Knowledge tab ?????????????????????????????????????????????????????????????
-
-const CATEGORY_LABELS: Record<KnowledgeCategory, string> = {
-    PRODUCT: "Product",
-    FAQ: "FAQ",
-    POLICY: "Policy",
-    HOURS: "Hours",
-    CONTACT: "Contact",
-};
+// ── Knowledge tab ─────────────────────────────────────────────────────────────
 
 const CATEGORY_COLORS: Record<KnowledgeCategory, string> = {
     PRODUCT: "bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400",
@@ -280,6 +275,7 @@ function KnowledgeFormDialog({
     initial?: KnowledgeItem;
     defaultCategory?: KnowledgeCategory;
 }) {
+    const { t } = useTranslation();
     const upsert = useUpsertKnowledge(botId);
     const { register, handleSubmit, reset, formState: { errors } } = useForm<UpsertKnowledge>({
         resolver: zodResolver(UpsertKnowledgeSchema),
@@ -306,34 +302,34 @@ function KnowledgeFormDialog({
     return (
         <Dialog open={open} onClose={onClose} panelClassName="animate-pop">
             <DialogHeader onClose={onClose}>
-                <DialogTitle>{isEditing ? "Edit item" : "Add knowledge item"}</DialogTitle>
+                <DialogTitle>{isEditing ? t("bots.detail.knowledge.editItem") : t("bots.detail.knowledge.addKnowledge")}</DialogTitle>
             </DialogHeader>
             <DialogBody className="space-y-3">
                 <div className="grid grid-cols-2 gap-2">
                     <div className="space-y-1.5">
-                        <label className="block text-sm font-medium text-text-primary">Category</label>
+                        <label className="block text-sm font-medium text-text-primary">{t("bots.detail.knowledge.category")}</label>
                         <div className="relative">
                             <select
                                 className="w-full appearance-none rounded-xl border border-border-subtle bg-white/50 dark:bg-white/[0.06] px-4 pr-10 py-2.5 text-sm text-text-primary focus-ring focus:border-primary-300"
                                 {...register("category")}
                             >
                                 {CATEGORY_ORDER.map((c) => (
-                                    <option key={c} value={c}>{CATEGORY_LABELS[c]}</option>
+                                    <option key={c} value={c}>{t(`bots.detail.knowledge.categories.${c}`)}</option>
                                 ))}
                             </select>
                             <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-tertiary pointer-events-none" />
                         </div>
                     </div>
                     <Input
-                        label="Key"
-                        placeholder="Espresso"
+                        label={t("bots.detail.knowledge.key")}
+                        placeholder={t("bots.detail.knowledge.keyPlaceholder")}
                         error={errors.itemKey?.message}
                         {...register("itemKey")}
                     />
                 </div>
                 <Textarea
-                    label="Value"
-                    placeholder="12,000 UZS � double shot, served hot or iced"
+                    label={t("bots.detail.knowledge.value")}
+                    placeholder={t("bots.detail.knowledge.valuePlaceholder")}
                     error={errors.itemValue?.message}
                     className="min-h-[80px]"
                     {...register("itemValue")}
@@ -359,6 +355,7 @@ function KnowledgeTab({
                       }: {
     bot: NonNullable<ReturnType<typeof useBotDetail>["data"]>;
 }) {
+    const { t } = useTranslation();
     const [selectedCat, setSelectedCat] = useState<KnowledgeCategory>("PRODUCT");
     const [dialogOpen, setDialogOpen] = useState(false);
     const [editingItem, setEditingItem] = useState<KnowledgeItem | null>(null);
@@ -414,14 +411,14 @@ function KnowledgeTab({
                 {/* Header */}
                 <div className="flex items-center justify-between mb-4">
                     <div>
-                        <CardTitle>Knowledge Base</CardTitle>
+                        <CardTitle>{t("bots.detail.knowledge.title")}</CardTitle>
                         <p className="text-xs text-text-tertiary mt-0.5">
-                            {summaryLoading ? "Loading�" : `${summary?.totalItems ?? 0} total items`}
+                            {summaryLoading ? t("bots.detail.knowledge.loading") : t("bots.detail.knowledge.totalItems", { count: summary?.totalItems ?? 0 })}
                         </p>
                     </div>
                     <Button size="sm" variant="secondary" onClick={openAdd}>
                         <Plus className="w-3.5 h-3.5" />
-                        Add item
+                        {t("bots.detail.knowledge.addItem")}
                     </Button>
                 </div>
 
@@ -442,12 +439,12 @@ function KnowledgeTab({
                                         : "bg-black/[0.04] dark:bg-white/[0.05] text-text-tertiary hover:bg-black/[0.07] dark:hover:bg-white/[0.08] hover:text-text-secondary",
                                 )}
                             >
-                                {CATEGORY_LABELS[cat]}
+                                {t(`bots.detail.knowledge.categories.${cat}`)}
                                 <span className={cn(
                                     "min-w-[16px] text-center leading-none px-1 py-0.5 rounded-full text-[10px] font-bold",
                                     isActive ? "bg-white/40" : "bg-black/[0.06]",
                                 )}>
-                  {summaryLoading ? "�" : count}
+                  {summaryLoading ? "·" : count}
                 </span>
                             </button>
                         );
@@ -464,7 +461,7 @@ function KnowledgeTab({
                 ) : items.length === 0 ? (
                     <div className="py-10 text-center">
                         <BookOpen className="w-8 h-8 text-text-tertiary mx-auto mb-2" />
-                        <p className="text-sm text-text-tertiary">No {CATEGORY_LABELS[selectedCat].toLowerCase()} items yet</p>
+                        <p className="text-sm text-text-tertiary">{t("bots.detail.knowledge.noItems", { category: t(`bots.detail.knowledge.categories.${selectedCat}`).toLowerCase() })}</p>
                         <button onClick={openAdd} className="mt-3 text-xs text-primary-500 font-semibold hover:underline">
                             Add first item
                         </button>
@@ -516,7 +513,7 @@ function KnowledgeTab({
 
                             {!hasNextPage && items.length > 0 && (
                                 <p className="text-center text-[11px] text-text-tertiary py-3">
-                                    {items.length} of {totalElements} item{totalElements !== 1 ? "s" : ""}
+                                    {t("bots.detail.knowledge.ofTotal", { shown: items.length, total: totalElements })}
                                 </p>
                             )}
                         </div>
@@ -536,13 +533,14 @@ function KnowledgeTab({
     );
 }
 
-// ?? Group tab ?????????????????????????????????????????????????????????????????
+// ── Group tab ─────────────────────────────────────────────────────────────────
 
 function GroupTab({
                       bot,
                   }: {
     bot: NonNullable<ReturnType<typeof useBotDetail>["data"]>;
 }) {
+    const { t } = useTranslation();
     const verifyBot = useVerifyBot(bot.id);
     const [addGroupOpen, setAddGroupOpen] = useState(false);
 
@@ -554,9 +552,9 @@ function GroupTab({
                 <Card>
                     <EmptyState
                         icon={<Users2 className="w-6 h-6" />}
-                        title="No group assigned"
-                        description="Add the bot to a Telegram group to get started"
-                        action={{ label: "Add to Group", onClick: () => setAddGroupOpen(true) }}
+                        title={t("bots.detail.group.noGroup")}
+                        description={t("bots.detail.group.noGroupDesc")}
+                        action={{ label: t("bots.detail.group.addToGroup"), onClick: () => setAddGroupOpen(true) }}
                     />
                 </Card>
             ) : (
@@ -577,11 +575,12 @@ function GroupTab({
     );
 }
 
-// ?? Insights tab ?????????????????????????????????????????????????????????????
+// ── Insights tab ─────────────────────────────────────────────────────────────
 
-// ?? Main page ?????????????????????????????????????????????????????????????????
+// ── Main page ─────────────────────────────────────────────────────────────────
 
 function BotDetailPage() {
+    const { t} = useTranslation();
     const { botId: botIdStr } = Route.useParams();
     const botId = Number(botIdStr);
     const navigate = useNavigate();
@@ -607,9 +606,9 @@ function BotDetailPage() {
         return (
             <EmptyState
                 icon={<Bot className="w-6 h-6" />}
-                title="Bot not found"
-                description="This bot doesn't exist or you don't have access"
-                action={{ label: "Back to bots", onClick: () => navigate({ to: "/bots" }) }}
+                title={t("bots.detail.notFound")}
+                description={t("bots.detail.notFoundDesc")}
+                action={{ label: t("bots.detail.backToBots"), onClick: () => navigate({ to: "/bots" }) }}
             />
         );
     }
@@ -619,7 +618,7 @@ function BotDetailPage() {
 
     return (
         <div className="animate-in">
-            {/* ?? Compact mobile header ?? */}
+            {/* ── Compact mobile header ── */}
             <div className="lg:hidden mb-3">
                 {/* Row 1: back + title + action */}
                 <div className="flex items-center gap-2 mb-2">
@@ -633,13 +632,13 @@ function BotDetailPage() {
                     </div>
                     <Button variant="danger" size="sm" onClick={() => setDeleteOpen(true)}>
                         <Trash2 className="w-3.5 h-3.5" />
-                        Deactivate
+                        {t("common.deactivate")}
                     </Button>
                 </div>
                 {/* Row 2: status badges */}
                 <div className="flex items-center gap-1.5 flex-wrap">
                     <Badge variant={bot.active ? "success" : "neutral"} dot>
-                        Bot {bot.active ? "active" : "inactive"}
+                        {t(bot.active ? "bots.detail.botActive" : "bots.detail.botInactive")}
                     </Badge>
                     {bot.groupId != null && (
                         <OnboardingStatusBadge status={bot.onboardingStatus} />
@@ -647,10 +646,10 @@ function BotDetailPage() {
                 </div>
             </div>
 
-            {/* ?? Desktop header ?? */}
+            {/* ── Desktop header ── */}
             <div className="hidden lg:block mb-4">
                 <Link to="/bots">
-                    <Button variant="ghost" size="sm"><ArrowLeft className="w-4 h-4" /> Back to bots</Button>
+                    <Button variant="ghost" size="sm"><ArrowLeft className="w-4 h-4" /> {t("bots.detail.backToBots")}</Button>
                 </Link>
             </div>
             <div className="hidden lg:block">
@@ -665,7 +664,7 @@ function BotDetailPage() {
                 />
                 <div className="flex items-center gap-2 mb-5 flex-wrap">
                     <Badge variant={bot.active ? "success" : "neutral"} dot>
-                        Bot {bot.active ? "active" : "inactive"}
+                        {t(bot.active ? "bots.detail.botActive" : "bots.detail.botInactive")}
                     </Badge>
                     {bot.groupId != null && (
                         <OnboardingStatusBadge status={bot.onboardingStatus} />
@@ -687,22 +686,22 @@ function BotDetailPage() {
 
             {/* Desktop: two-column layout; mobile: tab bar + single pane */}
 
-            {/* ?? Mobile tab bar ?? */}
+            {/* ── Mobile tab bar ── */}
             <div className="lg:hidden">
                 <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] mb-4 animate-in stagger-1">
-                    {TABS.map((t) => (
+                    {TABS.map((tabItem) => (
                         <button
-                            key={t.id}
-                            onClick={() => { impact(); setTab(t.id); }}
+                            key={tabItem.id}
+                            onClick={() => { impact(); setTab(tabItem.id); }}
                             className={cn(
                                 "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-full text-sm font-medium transition-all duration-200",
-                                tab === t.id
+                                tab === tabItem.id
                                     ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary"
                                     : "text-text-tertiary hover:text-text-secondary",
                             )}
                         >
-                            <t.icon className="w-4 h-4" strokeWidth={tab === t.id ? 2.2 : 1.8} />
-                            <span className="hidden sm:inline">{t.label}</span>
+                            <tabItem.icon className="w-4 h-4" strokeWidth={tab === tabItem.id ? 2.2 : 1.8} />
+                            <span className="hidden sm:inline">{t(tabItem.labelKey)}</span>
                         </button>
                     ))}
                 </div>
@@ -715,25 +714,25 @@ function BotDetailPage() {
                 </div>
             </div>
 
-            {/* ?? Desktop two-column layout ?? */}
+            {/* ── Desktop two-column layout ── */}
             <div className="hidden lg:grid lg:grid-cols-[1fr_360px] lg:gap-6">
                 {/* Left column: vertical tabs */}
                 <div>
-                    {/* Inline tab strip � horizontal, same pill style */}
+                    {/* Inline tab strip — horizontal, same pill style */}
                     <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] mb-6">
-                        {TABS.map((t) => (
+                        {TABS.map((tabItem) => (
                             <button
-                                key={t.id}
-                                onClick={() => { impact(); setTab(t.id); }}
+                                key={tabItem.id}
+                                onClick={() => { impact(); setTab(tabItem.id); }}
                                 className={cn(
                                     "flex items-center gap-2 py-2 px-4 rounded-full text-sm font-medium transition-all duration-200",
-                                    tab === t.id
+                                    tab === tabItem.id
                                         ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary"
                                         : "text-text-tertiary hover:text-text-secondary",
                                 )}
                             >
-                                <t.icon className="w-4 h-4" strokeWidth={tab === t.id ? 2.2 : 1.8} />
-                                {t.label}
+                                <tabItem.icon className="w-4 h-4" strokeWidth={tab === tabItem.id ? 2.2 : 1.8} />
+                                {t(tabItem.labelKey)}
                             </button>
                         ))}
                     </div>
@@ -764,7 +763,7 @@ function BotDetailPage() {
                         <div className="space-y-2">
                             {bot.groupTitle && (
                                 <div className="flex items-center justify-between text-xs">
-                                    <span className="text-text-tertiary">Group</span>
+                                    <span className="text-text-tertiary">{t("bots.detail.groupLabel")}</span>
                                     <span className="text-text-secondary font-medium truncate ml-4 max-w-[160px]">
                     {bot.groupTitle}
                   </span>
@@ -781,20 +780,20 @@ function BotDetailPage() {
 
                     {/* Persona summary */}
                     <Card>
-                        <CardTitle className="mb-3">Current Persona</CardTitle>
+                        <CardTitle className="mb-3">{t("bots.detail.currentPersona")}</CardTitle>
                         <PersonaDisplay persona={bot.personaTemplate} />
                     </Card>
 
                     {/* Quick actions */}
                     <Card>
-                        <CardTitle className="mb-3">Actions</CardTitle>
+                        <CardTitle className="mb-3">{t("bots.detail.actions.title")}</CardTitle>
                         <div className="space-y-1">
                             <button
                                 onClick={() => { impact(); setTab("group"); }}
                                 className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-text-secondary hover:bg-black/5 hover:text-text-primary transition-colors"
                             >
                                 <RefreshCw className="w-4 h-4 text-primary-400" />
-                                Re-check group health
+                                {t("bots.detail.actions.recheckHealth")}
                             </button>
                             <button
                                 onClick={() => { impact(); setTab("knowledge"); }}
@@ -818,13 +817,11 @@ function BotDetailPage() {
             {/* Delete dialog */}
             <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)} panelClassName="animate-pop">
                 <DialogHeader onClose={() => setDeleteOpen(false)}>
-                    <DialogTitle>Deactivate Bot</DialogTitle>
+                    <DialogTitle>{t("bots.deleteConfirm.title")}</DialogTitle>
                 </DialogHeader>
                 <DialogBody>
                     <p className="text-sm text-text-secondary">
-                        Are you sure you want to deactivate{" "}
-                        <span className="font-semibold text-text-primary">@{bot.botUsername}</span>?
-                        The bot will stop processing messages in its assigned group.
+                        {t("bots.deleteConfirm.desc", { username: bot.botUsername })}
                     </p>
                 </DialogBody>
                 <DialogFooter>
@@ -838,7 +835,7 @@ function BotDetailPage() {
                             })
                         }
                     >
-                        Deactivate
+                        {t("bots.deleteConfirm.deleteBtn")}
                     </Button>
                 </DialogFooter>
             </Dialog>

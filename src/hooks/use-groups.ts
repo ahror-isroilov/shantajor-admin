@@ -1,5 +1,6 @@
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import i18n from "@/lib/i18n";
 import { api, handleApiError, normalizePage, PlanLimitError } from "@/lib/api-client";
 import { queryKeys } from "@/lib/query-keys";
 import type {
@@ -87,9 +88,9 @@ export function useUpdateGroupConfig(groupId: number) {
         onSuccess: () => {
             qc.invalidateQueries({ queryKey: queryKeys.groups.config(groupId) });
             qc.invalidateQueries({ queryKey: queryKeys.groups.detail(groupId) });
-            toast.success("Config updated");
+            toast.success(i18n.t("toast.groupConfigUpdated"));
         },
-        onError: () => toast.error("Failed to save config. Please try again."),
+        onError: () => toast.error(i18n.t("toast.groupConfigFailed")),
     });
 }
 
@@ -109,7 +110,7 @@ export function useToggleGroupStatus(groupId: number) {
         onSuccess: () => {
             qc.invalidateQueries({ queryKey: queryKeys.groups.all() });
             qc.invalidateQueries({ queryKey: queryKeys.groups.detail(groupId) });
-            toast.success("Group status updated");
+            toast.success(i18n.t("toast.groupStatusUpdated"));
         },
         // PlanLimitError is rethrown for the caller to handle; other errors are silent (caller shows UI message)
         onError: (error) => {
@@ -135,7 +136,7 @@ export function useVerifyGroup(groupId: number) {
             qc.invalidateQueries({ queryKey: queryKeys.groups.detail(groupId) });
             qc.invalidateQueries({ queryKey: queryKeys.groups.all() });
         },
-        onError: () => toast.error("Health check failed. Make sure the bot is added to the group first."),
+        onError: () => toast.error(i18n.t("toast.healthCheckFailed")),
     });
 }
 

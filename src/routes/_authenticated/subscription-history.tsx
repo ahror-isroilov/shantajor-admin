@@ -3,8 +3,10 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Crown, Clock } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { useMySubscription, useSubscriptionHistory } from "@/hooks";
+import { useTranslation } from "react-i18next";
 import { useHaptics } from "@/hooks/use-haptics";
 import { cn } from "@/lib/utils";
+import i18n from "@/lib/i18n.ts";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const Route = createFileRoute("/_authenticated/subscription-history" as any)({
@@ -12,12 +14,13 @@ export const Route = createFileRoute("/_authenticated/subscription-history" as a
 });
 
 function formatDate(iso: string) {
-    return new Date(iso).toLocaleDateString(undefined, {
+    return new Date(iso).toLocaleDateString(i18n.language === 'ru' ? 'ru-RU' : 'uz-UZ', {
         month: "short", day: "numeric", year: "numeric",
     });
 }
 
 function SubscriptionHistoryPage() {
+    const { t} = useTranslation();
     const navigate = useNavigate();
     const { impact } = useHaptics();
     const { data: current, isLoading: currentLoading } = useMySubscription();
@@ -55,7 +58,7 @@ function SubscriptionHistoryPage() {
 
             {/* Current plan — fixed, doesn't scroll */}
             <div className="shrink-0 mb-4 max-w-xl">
-                <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest px-1 mb-1.5">Current plan</p>
+                <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest px-1 mb-1.5">{t("subscriptionHistory.currentPlanLabel")}</p>
                 {currentLoading ? (
                     <Card padding="sm">
                         <div className="flex items-center gap-3">
@@ -78,7 +81,7 @@ function SubscriptionHistoryPage() {
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-2">
                                         <p className="text-sm font-bold text-text-primary">
-                                            {current.plan.charAt(0) + current.plan.slice(1).toLowerCase()} Plan
+                                            {current.plan.charAt(0) + current.plan.slice(1).toLowerCase()} {t("subscriptionHistory.planSuffix")}
                                         </p>
                                         <span className={cn("text-[10px] font-bold px-2 py-0.5 rounded-full",
                                             current.status === "active"
@@ -89,17 +92,17 @@ function SubscriptionHistoryPage() {
                     </span>
                                     </div>
                                     <p className="text-xs text-text-tertiary mt-0.5">
-                                        Started {formatDate(current.startedAt)}
-                                        {current.expiresAt && ` · Expires ${formatDate(current.expiresAt)}`}
+                                        {t("common.started")} {formatDate(current.startedAt)}
+                                        {current.expiresAt && ` · ${t("subscriptionHistory.expires")} ${formatDate(current.expiresAt)}`}
                                     </p>
                                 </div>
                             </div>
                             {current.limits && (
                                 <div className="relative mt-4 grid grid-cols-3 gap-2">
                                     {[
-                                        { label: "Max bots",   value: current.limits.maxBots === 0 ? "None" : String(current.limits.maxBots) },
-                                        { label: "Max groups", value: String(current.limits.maxGroups) },
-                                        { label: "Rate cap",   value: current.limits.responseRateCap === -1 ? "None" : `${current.limits.responseRateCap}%` },
+                                        { label: t("subscriptionHistory.limits.maxBots"),   value: current.limits.maxBots === 0 ? t("subscriptionHistory.limits.none") : String(current.limits.maxBots) },
+                                        { label: t("subscriptionHistory.limits.maxGroups"), value: String(current.limits.maxGroups) },
+                                        { label: t("subscriptionHistory.limits.rateCap"),   value: current.limits.responseRateCap === -1 ? t("subscriptionHistory.limits.none") : `${current.limits.responseRateCap}%` },
                                     ].map(({ label, value }) => (
                                         <div key={label} className="bg-black/[0.03] dark:bg-white/[0.05] rounded-xl px-3 py-2">
                                             <p className="text-[10px] text-text-tertiary">{label}</p>
@@ -119,7 +122,7 @@ function SubscriptionHistoryPage() {
 
             {/* History list — fills remaining height, scrolls seamlessly */}
             <div className="flex-1 min-h-0 flex flex-col max-w-xl">
-                <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest px-1 mb-1.5 shrink-0">History</p>
+                <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest px-1 mb-1.5 shrink-0">{t("subscriptionHistory.historyLabel")}</p>
 
                 {historyLoading ? (
                     <div className="space-y-2">
@@ -153,7 +156,7 @@ function SubscriptionHistoryPage() {
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <p className="text-sm font-semibold text-text-primary leading-tight">
-                                                {entry.plan.charAt(0) + entry.plan.slice(1).toLowerCase()} Plan
+                                                {entry.plan.charAt(0) + entry.plan.slice(1).toLowerCase()} {t("subscriptionHistory.planSuffix")}
                                             </p>
                                             <p className="text-[11px] text-text-tertiary mt-0.5">
                                                 {formatDate(entry.startedAt)}

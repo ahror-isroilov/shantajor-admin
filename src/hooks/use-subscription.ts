@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import i18n from "@/lib/i18n";
 import { api, handleApiError } from "@/lib/api-client";
 import { queryKeys } from "@/lib/query-keys";
 import type { Subscription } from "@/lib/types";
@@ -75,9 +76,9 @@ export function useAssignSubscription(ownerId: number) {
                 qc.resetQueries({ queryKey: queryKeys.subscriptions.owner(ownerId) }),
                 qc.resetQueries({ queryKey: queryKeys.subscriptions.all() }),
             ]);
-            toast.success("Subscription assigned.");
+            toast.success(i18n.t("toast.subscriptionAssigned"));
         },
-        onError: () => toast.error("Failed to assign subscription."),
+        onError: () => toast.error(i18n.t("toast.subscriptionAssignFailed")),
     });
 }
 
@@ -98,8 +99,8 @@ export function useCancelSubscription(ownerId: number) {
                 qc.resetQueries({ queryKey: queryKeys.subscriptions.owner(ownerId) }),
                 qc.resetQueries({ queryKey: queryKeys.subscriptions.all() }),
             ]);
-            toast.success("Subscription cancelled.");
+            toast.success(i18n.t("toast.subscriptionCancelled"));
         },
-        onError: () => toast.error("Failed to cancel subscription."),
+        onError: () => toast.error(i18n.t("toast.subscriptionCancelFailed")),
     });
 }

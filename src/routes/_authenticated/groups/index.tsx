@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Users2, MessageSquare, Zap, BotIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { PageHeader } from "@/components/ui/page-header";
 import { SkeletonCard } from "@/components/ui/skeleton";
 import { Pagination } from "@/components/ui/pagination";
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/_authenticated/groups/")({
 });
 
 function GroupsEmptyState() {
+    const { t } = useTranslation();
     return (
         <div className="flex flex-col items-center text-center px-4 py-10">
             <div className="relative mb-6">
@@ -34,9 +36,9 @@ function GroupsEmptyState() {
             <div className="w-full max-w-sm rounded-3xl bg-black/[0.025] dark:bg-white/[0.04] border border-border-subtle p-5 text-left space-y-3">
                 <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest">How it works</p>
                 {[
-                    { icon: MessageSquare,  text: "Add @shantajorbot to your Telegram group" },
-                    { icon: Users2,         text: "Grant it admin rights so it can read messages" },
-                    { icon: Zap,            text: "The group appears here within seconds" },
+                    { icon: MessageSquare,  text: t("groups.empty.step1") },
+                    { icon: Users2,         text: t("groups.empty.step2") },
+                    { icon: Zap,            text: t("groups.empty.step3") },
                 ].map(({ icon: Icon, text }, i) => (
                     <div key={i} className="flex items-center gap-3">
                         <div className="w-7 h-7 rounded-xl bg-primary-50 dark:bg-primary-500/15 flex items-center justify-center shrink-0">
@@ -51,6 +53,7 @@ function GroupsEmptyState() {
 }
 
 function GroupsPage() {
+    const { t } = useTranslation();
     const [params, setParams] = useState<GroupListParams>({ page: 0, size: 10 });
     const { data, isLoading } = useGroups(params);
 
@@ -61,11 +64,11 @@ function GroupsPage() {
     return (
         <div className="animate-in">
             <PageHeader
-                title="Groups"
+                title={t("groups.title")}
                 description={
                     totalElements > 0
                         ? `${totalElements} group${totalElements !== 1 ? "s" : ""} total`
-                        : "Manage your Telegram groups"
+                        : t("groups.description_empty")
                 }
                 action={
                     <ListControls

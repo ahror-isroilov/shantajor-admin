@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useAssignSubscription, useCancelSubscription, useOwnerSubscription } from "@/hooks";
 import { cn } from "@/lib/utils";
 import type { AdminUser } from "@/lib/types";
+import { useTranslation } from "react-i18next";
 
 interface ManageSubscriptionDialogProps {
     user: AdminUser;
@@ -29,6 +30,7 @@ function planLabel(plan: string) {
 }
 
 export function ManageSubscriptionDialog({ user, open, onClose }: ManageSubscriptionDialogProps) {
+    const { t } = useTranslation();
     const ownerId = user.ownerId ?? user.id;
     const { data: currentSub, isLoading: subLoading } = useOwnerSubscription(ownerId);
 
@@ -60,7 +62,7 @@ export function ManageSubscriptionDialog({ user, open, onClose }: ManageSubscrip
     return (
         <Dialog open={open} onClose={onClose}>
             <DialogHeader onClose={onClose}>
-                <DialogTitle>Manage subscription</DialogTitle>
+                <DialogTitle>{t("manage_subscription.title")}</DialogTitle>
             </DialogHeader>
 
             <DialogBody>
@@ -94,7 +96,7 @@ export function ManageSubscriptionDialog({ user, open, onClose }: ManageSubscrip
 
                     {/* Plan selector */}
                     <div>
-                        <p className="text-xs font-semibold text-text-tertiary uppercase tracking-widest mb-2">Assign plan</p>
+                        <p className="text-xs font-semibold text-text-tertiary uppercase tracking-widest mb-2">{t("users.manageSubscription.assignPlan")}</p>
                         <div className="grid grid-cols-2 gap-2">
                             {PLANS.map((plan) => {
                                 const active = selectedPlan === plan;

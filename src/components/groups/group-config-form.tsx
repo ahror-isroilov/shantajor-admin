@@ -10,6 +10,7 @@ import {Skeleton} from "@/components/ui/skeleton";
 import {Slider} from "@/components/ui/slider"; // <-- Import the new Slider
 import {UpdateGroupConfigSchema} from "@/lib/schemas";
 import type {GroupConfig, UpdateGroupConfig} from "@/lib/types";
+import {useTranslation} from "react-i18next";
 
 interface GroupConfigFormProps {
     config: GroupConfig | undefined;
@@ -18,14 +19,7 @@ interface GroupConfigFormProps {
     saving?: boolean;
 }
 
-const moodOptions = [
-    {value: "neutral", label: "Neutral 😐"},
-    {value: "amused", label: "Amused 😄"},
-    {value: "engaged", label: "Engaged 🔥"},
-    {value: "bored", label: "Bored 🥱"},
-    {value: "annoyed", label: "Annoyed 😤"},
-    {value: "tired", label: "Tired 😴"},
-];
+
 
 export function GroupConfigForm({
                                     config,
@@ -33,6 +27,15 @@ export function GroupConfigForm({
                                     onSubmit,
                                     saving,
                                 }: GroupConfigFormProps) {
+    const { t } = useTranslation();
+    const moodOptions = [
+        {value: "neutral", label: t("groups_form.moods.neutral")},
+        {value: "amused", label: t("groups_form.moods.amused")},
+        {value: "engaged", label: t("groups_form.moods.engaged")},
+        {value: "bored", label: t("groups_form.moods.bored")},
+        {value: "annoyed", label: t("groups_form.moods.annoyed")},
+        {value: "tired", label: t("groups_form.moods.tired")},
+    ];
     const {
         register,
         handleSubmit,
@@ -69,7 +72,7 @@ export function GroupConfigForm({
     return (
         <Card>
             <div className="flex items-center justify-between mb-4">
-                <CardTitle>Configuration</CardTitle>
+                <CardTitle>{t("groups_form.configTitle")}</CardTitle>
                 {isDirty && (
                     <Button
                         size="sm"
@@ -84,7 +87,7 @@ export function GroupConfigForm({
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                 <Select
-                    label="Base Mood"
+                    label={t("groups_form.baseMood")}
                     options={moodOptions}
                     {...register("baseMood")}
                 />
@@ -96,7 +99,7 @@ export function GroupConfigForm({
                     render={({field: {value, onChange, ref}}) => (
                         <Slider
                             ref={ref}
-                            label="Response Rate"
+                            label={t("groups_form.responseRate")}
                             value={value ?? config?.responseRate ?? 50}
                             onChange={onChange}
                             min={0}
@@ -107,9 +110,9 @@ export function GroupConfigForm({
                 />
 
                 <Textarea
-                    label="Custom Prompt (optional)"
-                    placeholder="Always speak formally in this group..."
-                    hint="Leave blank for default behavior. Set empty to clear."
+                    label={t("groups_form.customPrompt")}
+                    placeholder={t("groups_form.customPromptPlaceholder")}
+                    hint={t("groups_form.customPromptHint")}
                     {...register("customPrompt")}
                 />
             </form>
