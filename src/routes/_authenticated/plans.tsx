@@ -74,8 +74,7 @@ function PlanCard({plan, current}: { plan: typeof PLAN_CONFIGS[0]; current: bool
     const {impact} = useHaptics();
     const Icon = plan.icon;
     const isCurrent = current;
-
-    const planNameKey = `plans.name_${plan.key.toLowerCase()}` as const;
+    `plans.name_${plan.key.toLowerCase()}` as const;
     const planName = plan.key.charAt(0) + plan.key.slice(1).toLowerCase();
     const features = t(plan.featuresKey, { returnObjects: true }) as string[];
 

@@ -171,7 +171,6 @@ function ThemeSection({ theme, onSelect }: { theme: Theme; onSelect: (v: Theme) 
 }
 
 function LocaleSection({ locale, loading, onSelect }: { locale: string; loading: boolean; onSelect: (v: string) => void }) {
-    const { t } = useTranslation();
     return (
         <Card padding="none">
             <div className="px-2 py-1.5 space-y-0.5">
