@@ -12,101 +12,80 @@ export const Route = createFileRoute("/_authenticated/plans" as any)({
 
 type PlanKey = "FREE" | "PRO" | "BUSINESS" | "ENTERPRISE";
 
-const PLANS: {
+const PLAN_CONFIGS: {
     key: PlanKey;
-    name: string;
     price: string;
     periodKey: string;
-    description: string;
+    featuresKey: string;
     icon: React.ElementType;
     iconBg: string;
     iconColor: string;
     highlight: boolean;
-    features: string[];
-    limits: { groups: string; bots: string; rate: string };
+    limitsKeys: { groups: string; bots: string; rate: string };
 }[] = [
     {
         key: "FREE",
-        name: "Free",
         price: "0",
         periodKey: "plans.forever",
-        description: "Get started with one group and the core Shantajor experience.",
+        featuresKey: "plans.features.free",
         icon: Zap,
         iconBg: "bg-black/[0.04] dark:bg-white/[0.06]",
         iconColor: "text-text-secondary",
         highlight: false,
-        limits: {groups: "1 group", bots: "No bots", rate: "30% response rate"},
-        features: [
-            "1 Telegram group",
-            "Shantajor AI persona",
-            "Basic mood management",
-            "30% response rate cap",
-        ],
+        limitsKeys: { groups: "plans.limits.groups", bots: "plans.limits.bots", rate: "plans.limits.rateCap" },
     },
     {
         key: "PRO",
-        name: "Pro",
         price: "29",
         periodKey: "plans.perMonth",
-        description: "Expand to more groups and unlock owner directives.",
+        featuresKey: "plans.features.pro",
         icon: Crown,
         iconBg: "bg-primary-50 dark:bg-primary-500/15",
         iconColor: "text-primary-500",
         highlight: true,
-        limits: {groups: "3 groups", bots: "No bots", rate: "No cap"},
-        features: [
-            "3 Telegram groups",
-            "Owner directives",
-            "Unlimited response rate",
-            "Full analytics & insights",
-            "Priority support",
-        ],
+        limitsKeys: { groups: "plans.limits.groups", bots: "plans.limits.bots", rate: "plans.limits.rateNone" },
     },
     {
         key: "BUSINESS",
-        name: "Business",
         price: "79",
         periodKey: "plans.perMonth",
-        description: "White-label bots and custom persona types for your brand.",
+        featuresKey: "plans.features.business",
         icon: Building2,
         iconBg: "bg-info-light dark:bg-info/15",
         iconColor: "text-info",
         highlight: false,
-        limits: {groups: "3 groups", bots: "1 bot", rate: "No cap"},
-        features: [
-            "Everything in Pro",
-            "1 white-label bot",
-            "Persona types",
-            "Bot analytics",
-            "Custom branding",
-        ],
+        limitsKeys: { groups: "plans.limits.groups", bots: "plans.limits.bots_n", rate: "plans.limits.rateNone" },
     },
     {
         key: "ENTERPRISE",
-        name: "Enterprise",
         price: "199",
         periodKey: "plans.perMonth",
-        description: "Full control with multiple bots and fully custom personas.",
+        featuresKey: "plans.features.enterprise",
         icon: Sparkles,
         iconBg: "bg-warning-light dark:bg-warning/15",
         iconColor: "text-warning",
         highlight: false,
-        limits: {groups: "3 groups", bots: "3 bots", rate: "No cap"},
-        features: [
-            "Everything in Business",
-            "3 white-label bots",
-            "Custom persona",
-            "Dedicated support",
-            "Early access to features",
-        ],
+        limitsKeys: { groups: "plans.limits.groups", bots: "plans.limits.bots_n", rate: "plans.limits.rateNone" },
     },
 ];
 
-function PlanCard({plan, current}: { plan: typeof PLANS[0]; current: boolean }) {
+function PlanCard({plan, current}: { plan: typeof PLAN_CONFIGS[0]; current: boolean }) {
     const {t} = useTranslation();
     const {impact} = useHaptics();
     const Icon = plan.icon;
     const isCurrent = current;
+
+    const planNameKey = `plans.name_${plan.key.toLowerCase()}` as const;
+    const planName = plan.key.charAt(0) + plan.key.slice(1).toLowerCase();
+    const features = t(plan.featuresKey, { returnObjects: true }) as string[];
+
+    const limitsGroups = t(plan.limitsKeys.groups, { n: plan.key === "FREE" ? 1 : 3 });
+    const limitsBots = plan.key === "FREE" || plan.key === "PRO"
+        ? t("plans.limits.bots")
+        : t(plan.limitsKeys.bots, { n: plan.key === "BUSINESS" ? 1 : 3 });
+    const limitsRate = plan.key === "FREE"
+        ? t("plans.limits.rateCap", { n: 30 })
+        : t("plans.limits.rateNone");
 
     return (
         <div className={cn(
@@ -122,7 +101,7 @@ function PlanCard({plan, current}: { plan: typeof PLANS[0]; current: boolean }) 
             {plan.highlight && (
                 <div className="absolute top-3 right-3">
                     <span
-                        className="text-[10px] font-bold text-white bg-primary-500 px-2 py-0.5 rounded-full">Popular</span>
+                        className="text-[10px] font-bold text-white bg-primary-500 px-2 py-0.5 rounded-full">{t("plans.popular")}</span>
                 </div>
             )}
 
@@ -135,13 +114,12 @@ function PlanCard({plan, current}: { plan: typeof PLANS[0]; current: boolean }) 
                     </div>
                     <div>
                         <div className="flex items-center gap-2">
-                            <p className="text-sm font-bold text-text-primary">{plan.name}</p>
+                            <p className="text-sm font-bold text-text-primary">{planName}</p>
                             {isCurrent && (
                                 <span
-                                    className="text-[10px] font-bold text-success bg-success-light dark:bg-success/15 px-2 py-0.5 rounded-full">Current</span>
+                                    className="text-[10px] font-bold text-success bg-success-light dark:bg-success/15 px-2 py-0.5 rounded-full">{t("plans.currentPlan")}</span>
                             )}
                         </div>
-                        <p className="text-[11px] text-text-tertiary">{plan.description}</p>
                     </div>
                 </div>
 
@@ -149,7 +127,7 @@ function PlanCard({plan, current}: { plan: typeof PLANS[0]; current: boolean }) 
                 <div className="mb-4">
                     <div className="flex items-baseline gap-1">
                         {plan.price === "0" ? (
-                            <span className="text-2xl font-bold text-text-primary">Free</span>
+                            <span className="text-2xl font-bold text-text-primary">{t("plans.forever")}</span>
                         ) : (
                             <>
                                 <span className="text-xs text-text-tertiary mt-1">$</span>
@@ -159,7 +137,7 @@ function PlanCard({plan, current}: { plan: typeof PLANS[0]; current: boolean }) 
                         )}
                     </div>
                     <div className="flex gap-3 mt-2">
-                        {Object.values(plan.limits).map((l) => (
+                        {[limitsGroups, limitsBots, limitsRate].map((l) => (
                             <span key={l}
                                   className="text-[10px] font-medium text-text-tertiary bg-black/[0.03] dark:bg-white/[0.04] px-2 py-0.5 rounded-full">{l}</span>
                         ))}
@@ -168,7 +146,7 @@ function PlanCard({plan, current}: { plan: typeof PLANS[0]; current: boolean }) 
 
                 {/* Features */}
                 <div className="space-y-2 mb-5">
-                    {plan.features.map((f) => (
+                    {Array.isArray(features) && features.map((f) => (
                         <div key={f} className="flex items-center gap-2">
                             <Check
                                 className={cn("w-3.5 h-3.5 shrink-0", plan.highlight ? "text-primary-500" : "text-success")}/>
@@ -181,12 +159,12 @@ function PlanCard({plan, current}: { plan: typeof PLANS[0]; current: boolean }) 
                 {isCurrent ? (
                     <div
                         className="w-full py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-center text-sm font-semibold text-text-tertiary">
-                        Current plan
+                        {t("plans.currentPlan")}
                     </div>
                 ) : plan.key === "FREE" ? (
                     <div
                         className="w-full py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-center text-sm font-semibold text-text-tertiary">
-                        Downgrade
+                        {t("plans.downgrade")}
                     </div>
                 ) : (
                     <button
@@ -198,7 +176,7 @@ function PlanCard({plan, current}: { plan: typeof PLANS[0]; current: boolean }) 
                                 : "bg-black/[0.05] dark:bg-white/[0.08] text-text-primary hover:bg-black/[0.08] dark:hover:bg-white/[0.12]",
                         )}
                     >
-                        {t("plans.upgradeBtn", {name: plan.name})}
+                        {t("plans.upgradeBtn", {name: planName})}
                         <span className="text-[10px] font-medium opacity-60 ml-1.5">— {t("plans.comingSoon")}</span>
                     </button>
                 )}
@@ -230,20 +208,20 @@ function PlansPage() {
                 <>
                     {/* Mobile: vertical stack */}
                     <div className="flex flex-col gap-4 lg:hidden">
-                        {PLANS.map((plan) => (
+                        {PLAN_CONFIGS.map((plan) => (
                             <PlanCard key={plan.key} plan={plan} current={plan.key === currentPlan}/>
                         ))}
                     </div>
 
                     {/* Desktop: 2×2 grid */}
                     <div className="hidden lg:grid lg:grid-cols-2 lg:gap-5">
-                        {PLANS.map((plan) => (
+                        {PLAN_CONFIGS.map((plan) => (
                             <PlanCard key={plan.key} plan={plan} current={plan.key === currentPlan}/>
                         ))}
                     </div>
 
                     <p className="text-center text-xs text-text-tertiary mt-8">
-                        Payments and plan upgrades are coming soon. Contact support to upgrade manually.
+                        {t("plans.contactNote")}
                     </p>
                 </>
             )}

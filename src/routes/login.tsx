@@ -88,7 +88,7 @@ function LoginPage() {
                     className="text-[13px] text-text-tertiary mt-1 mb-10 shrink-0"
                     style={{ animation: "login-fade-in 0.5s ease 0.15s both" }}
                 >
-                    Sign in to continue
+                    {t("login.subtitle")}
                 </p>
 
                 {/* Form */}
@@ -153,7 +153,7 @@ function LoginPage() {
                     >
                         {!isSubmitting && (
                             <>
-                                Sign in
+                                {t("login.signIn")}
                                 <ArrowRight className="w-5 h-5 ml-1" />
                             </>
                         )}

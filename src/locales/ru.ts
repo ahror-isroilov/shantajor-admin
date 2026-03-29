@@ -37,6 +37,7 @@ const ru = {
         groups: "Группы",
         bots: "Боты",
         profile: "Профиль",
+        profileLabel: "Профиль",
         users: "Пользователи",
         media: "Медиа",
         platform: "Платформа",
@@ -480,31 +481,62 @@ const ru = {
         "title": "Управление подпиской"
     },
 
-    moodChart: {
-        "title": "Настроение клиентов",
-        "subtitle": "Настроение, выявленное в ходе разговоров",
-        "noData": "Данных о настроении пока нет",
-        "tapHint": "Нажмите для подробностей",
-        "totalConversations": "{{count}} разговоров",
-        "clear": "сбросить",
-        "chats": "чатов",
-        "moods": {
-            "engaged": "Активный",
-            "amused": "Весёлый",
-            "neutral": "Нейтральный",
-            "bored": "Скучающий",
-            "tired": "Усталый",
-            "annoyed": "Раздражённый",
-            "other": "Другое"
-        }
+    media: {
+        "title": "Медиа",
+    },
+
+    login: {
+        "subtitle": "Войдите, чтобы продолжить",
+        "usernamePlaceholder": "Имя пользователя",
+        "passwordPlaceholder": "Пароль",
+        "signIn": "Войти",
+        "signingIn": "Вход...",
+        "welcome": "Добро пожаловать!",
+        "invalidCredentials": "Неверное имя пользователя или пароль",
+        "failed": "Ошибка входа. Попробуйте ещё раз.",
+    },
+
+    users: {
+        "title": "Пользователи",
+        "description": "Управление admin-пользователями",
+        "addUser": "Добавить пользователя",
+        "empty": "Пользователей нет",
+        "emptyDesc": "Создайте первого admin-пользователя",
     },
 
     groupCard: {
         "active": "Активна",
         "inactive": "Неактивна",
         "directives": "{{count}} директив",
-        "energy": "Энергия"
+        "energy": "Энергия",
+        "health": {
+            "healthy": "Работает",
+            "warning": "Требует внимания",
+            "blocked": "Не работает",
+            "pending": "Проверяется…",
+        },
     },
+
+    directive: {
+        "active": "Активна",
+        "expired": "Истекла",
+        "expires": "Истекает",
+    },
+
+    registerBot: {
+        "step1Label": "Шаг 1 из 2",
+        "step1Title": "Подключить бота",
+        "howToGet": "Как получить токен бота",
+        "continue": "Продолжить",
+        "step2Label": "Шаг 2 из 2",
+        "personaIntroTitle": "Что такое персонаж?",
+        "personaIntroDesc": "Персонаж — это ключевая идентичность бота — шаблон личности, определяющий как он думает, говорит и ведёт себя в каждом групповом взаимодействии.",
+        "personasAvailable": "3 персонажа доступно",
+        "choosePersona": "Выбрать персонажа",
+        "register": "Зарегистрировать бота",
+    },
+
+
 
     moodBadge: {
         "neutral": "Нейтральный",
@@ -556,6 +588,26 @@ const ru = {
             "friendly": "Дружелюбно",
             "enthusiastic": "Энергично"
         }
-    },} as const;
+    },
+
+    moodChart: {
+        "title": "Настроение клиентов",
+        "subtitle": "Настроение, выявленное в ходе разговоров",
+        "noData": "Данных о настроении пока нет",
+        "tapHint": "Нажмите для подробностей",
+        "totalConversations": "{{count}} разговоров",
+        "clear": "сбросить",
+        "chats": "чатов",
+        "moods": {
+            "engaged": "Активный",
+            "amused": "Весёлый",
+            "neutral": "Нейтральный",
+            "bored": "Скучающий",
+            "tired": "Усталый",
+            "annoyed": "Раздражённый",
+            "other": "Другое"
+        }
+    },
+} as const;
 
 export default ru;

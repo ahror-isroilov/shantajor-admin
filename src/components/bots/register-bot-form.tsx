@@ -51,8 +51,8 @@ function StepToken({
                     <Bot className="w-4 h-4 text-primary-500" />
                 </div>
                 <div>
-                    <div className="text-[11px] font-bold uppercase tracking-widest text-text-tertiary">Step 1 of 2</div>
-                    <div className="text-base font-bold text-text-primary leading-tight">Connect your bot</div>
+                    <div className="text-[11px] font-bold uppercase tracking-widest text-text-tertiary">{t("registerBot.step1Label")}</div>
+                    <div className="text-base font-bold text-text-primary leading-tight">{t("registerBot.step1Title")}</div>
                 </div>
             </div>
 
@@ -67,7 +67,7 @@ function StepToken({
             />
 
             <div className="bg-amber-50 dark:bg-amber-500/10 border border-amber-100 dark:border-amber-500/20 rounded-2xl p-4">
-                <div className="text-xs font-semibold text-amber-800 dark:text-amber-400 mb-2">How to get a bot token</div>
+                <div className="text-xs font-semibold text-amber-800 dark:text-amber-400 mb-2">{t("registerBot.howToGet")}</div>
                 <ol className="space-y-1">
                     {[
                         t("bots_new.step1"),
@@ -84,7 +84,7 @@ function StepToken({
 
             <div className="flex justify-end">
                 <Button type="button" onClick={onNext}>
-                    Continue
+                    {t("registerBot.continue")}
                     <ArrowRight className="w-4 h-4" />
                 </Button>
             </div>
@@ -94,8 +94,8 @@ function StepToken({
 
 // ── Persona intro panel ───────────────────────────────────────────────────────
 
-// Small preview of all 3 unlocked persona colours as coloured dots
 function PersonaPreviewDots() {
+    const { t } = useTranslation();
     const unlocked = PERSONAS.filter((p) => !p.locked);
     const dotColors = ["bg-orange-400", "bg-blue-500", "bg-emerald-400"];
     return (
@@ -103,31 +103,28 @@ function PersonaPreviewDots() {
             {unlocked.map((p, i) => (
                 <span key={p.value} className={cn("w-2.5 h-2.5 rounded-full", dotColors[i])} />
             ))}
-            <span className="text-xs text-text-tertiary ml-1">3 personas available</span>
+            <span className="text-xs text-text-tertiary ml-1">{t("registerBot.personasAvailable")}</span>
         </div>
     );
 }
 
 function PersonaIntroPanel({ onChoose }: { onChoose: () => void }) {
+    const { t } = useTranslation();
     return (
         <div className="space-y-5 animate-in">
-            {/* Hero */}
             <div className="rounded-3xl bg-gradient-to-br from-primary-50 via-orange-50 to-amber-50 dark:from-white/[0.04] dark:via-white/[0.03] dark:to-transparent border border-orange-100 dark:border-white/[0.08] p-5 space-y-3">
                 <div>
-                    <div className="text-base font-bold text-text-primary mb-1">What is a Persona?</div>
+                    <div className="text-base font-bold text-text-primary mb-1">{t("registerBot.personaIntroTitle")}</div>
                     <p className="text-sm text-text-secondary leading-relaxed">
-                        A persona is your bot's core identity — the personality template that shapes{" "}
-                        <span className="font-semibold text-text-primary">how it thinks, talks, and behaves</span>{" "}
-                        in every group interaction. Think of it as hiring a specific type of person for a specific job.
+                        {t("registerBot.personaIntroDesc")}
                     </p>
                 </div>
                 <PersonaPreviewDots />
             </div>
 
-            {/* CTA */}
             <div className="flex justify-end">
                 <Button type="button" onClick={onChoose}>
-                    Choose your persona
+                    {t("registerBot.choosePersona")}
                     <ChevronRight className="w-4 h-4" />
                 </Button>
             </div>
@@ -167,7 +164,7 @@ function StepPersona({
                 </button>
                 <div>
                     <div className="text-[11px] font-bold uppercase tracking-widest text-text-tertiary">
-                        Step 2 of 2
+                        {t("registerBot.step2Label")}
                     </div>
                     <div className="text-base font-bold text-text-primary leading-tight">
                         {pickerOpen ? t("bots_new.pickPersona") : t("bots_new.aboutPersonas")}
@@ -198,7 +195,7 @@ function StepPersona({
 
                     <div className="flex justify-end">
                         <Button type="submit" loading={loading}>
-                            Register Bot
+                            {t("registerBot.register")}
                         </Button>
                     </div>
                 </div>

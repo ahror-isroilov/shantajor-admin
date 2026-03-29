@@ -49,6 +49,7 @@ export function DirectiveList({ directives, isLoading }: DirectiveListProps) {
 }
 
 function DirectiveCard({ directive }: { directive: DirectiveSummary }) {
+    const { t } = useTranslation();
     const isExpiring = directive.expiresAt !== null;
 
     return (
@@ -58,7 +59,7 @@ function DirectiveCard({ directive }: { directive: DirectiveSummary }) {
                     {directive.directive}
                 </p>
                 <Badge variant={directive.active ? "success" : "neutral"} dot>
-                    {directive.active ? "Active" : "Expired"}
+                    {directive.active ? t("directive.active") : t("directive.expired")}
                 </Badge>
             </div>
 
@@ -76,7 +77,7 @@ function DirectiveCard({ directive }: { directive: DirectiveSummary }) {
                 {isExpiring && directive.expiresAt && (
                     <span className="flex items-center gap-1 text-warning">
             <AlertCircle className="w-3 h-3" />
-            Expires {format(new Date(directive.expiresAt), "MMM d, HH:mm")}
+            {t("directive.expires")} {format(new Date(directive.expiresAt), "MMM d, HH:mm")}
           </span>
                 )}
             </div>

@@ -14,12 +14,12 @@ interface GroupCardProps {
 }
 
 type HealthKey = "healthy" | "warning" | "blocked" | "pending";
-type HealthBadge = { variant: "success" | "warning" | "danger" | "neutral"; label: string };
+type HealthBadge = { variant: "success" | "warning" | "danger" | "neutral"; labelKey: string };
 const statusBadgeProps: Record<HealthKey, HealthBadge> = {
-    healthy:  { variant: "success",  label: "Healthy" },
-    warning:  { variant: "warning",  label: "Needs attention" },
-    blocked:  { variant: "danger",   label: "Not working" },
-    pending:  { variant: "neutral",  label: "Checking…" },
+    healthy:  { variant: "success",  labelKey: "groupCard.health.healthy" },
+    warning:  { variant: "warning",  labelKey: "groupCard.health.warning" },
+    blocked:  { variant: "danger",   labelKey: "groupCard.health.blocked" },
+    pending:  { variant: "neutral",  labelKey: "groupCard.health.pending" },
 };
 
 export function GroupCard({group}: GroupCardProps) {
@@ -36,7 +36,6 @@ export function GroupCard({group}: GroupCardProps) {
     const healthStatus: HealthKey = (group.onboardingStatus ?? "pending") as HealthKey;
     const badgeCfg: HealthBadge = statusBadgeProps[healthStatus];
     const showWarning = group.active && (healthStatus === "warning" || healthStatus === "blocked");
-
     return (
         <Link
             to="/groups/$groupId"
@@ -69,7 +68,7 @@ export function GroupCard({group}: GroupCardProps) {
                         </Badge>
                         {healthStatus !== "healthy" && (
                             <Badge variant={badgeCfg.variant} dot>
-                                {badgeCfg.label}
+                                {t(badgeCfg.labelKey)}
                             </Badge>
                         )}
                         <MoodBadge mood={group.currentMood}/>
@@ -81,12 +80,11 @@ export function GroupCard({group}: GroupCardProps) {
                         )}
                     </div>
 
-                    {/* Energy bar */}
                     <div className="mt-3">
                         <div className="flex items-center justify-between text-[11px] mb-1">
-                            <span className="text-text-tertiary">Energy</span>
+                            <span className="text-text-tertiary">{t("groupCard.energy")}</span>
                             <span className="text-text-secondary font-medium">
-                {t("groupCard.energy")} {energyPercent}/100
+                {energyPercent}/100
               </span>
                         </div>
                         <div className="h-1.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] overflow-hidden">
@@ -97,18 +95,16 @@ export function GroupCard({group}: GroupCardProps) {
                         </div>
                     </div>
 
-                    {/* Footer */}
                     <div className="flex items-center justify-between mt-3 text-[11px] text-text-tertiary">
                         <div className="flex items-center gap-1">
                             <Users className="w-3 h-3"/>
-                            {group.memberCount} member{group.memberCount !== 1 ? "s" : ""}
+                            {group.memberCount} {t(group.memberCount !== 1 ? "common.members_plural" : "common.members")}
                         </div>
                         {group.lastActiveAt && (
                             <span>
-                Active{" "}
-                                {formatDistanceToNow(new Date(group.lastActiveAt), {
-                                    addSuffix: true,
-                                })}
+                {formatDistanceToNow(new Date(group.lastActiveAt), {
+                    addSuffix: true,
+                })}
               </span>
                         )}
                     </div>

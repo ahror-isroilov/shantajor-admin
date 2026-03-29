@@ -196,7 +196,7 @@ function LocaleSection({ locale, loading, onSelect }: { locale: string; loading:
                                     <p className={cn("text-sm font-medium leading-tight", active ? "text-primary-700 dark:text-primary-400" : "text-text-primary")}>
                                         {opt.native}
                                     </p>
-                                    <p className="text-[11px] text-text-tertiary leading-tight">{t(opt.label)}</p>
+                                    <p className="text-[11px] text-text-tertiary leading-tight">{opt.label}</p>
                                 </div>
                             </div>
                             {active && <Check className="w-4 h-4 text-primary-500" />}
@@ -251,7 +251,7 @@ function ProfilePage() {
                         {!subLoading && (
                             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-50 dark:bg-primary-500/15 mb-4">
                                 <Crown className="w-3 h-3 text-primary-500" />
-                                <span className="text-xs font-semibold text-primary-600 dark:text-primary-400">{planName} Plan</span>
+                                <span className="text-xs font-semibold text-primary-600 dark:text-primary-400">{planName} {t("profile.planSuffix")}</span>
                             </div>
                         )}
 
@@ -313,7 +313,7 @@ function ProfilePage() {
                         </div>
                     </Card>
                 </div>
-                <p className="text-center text-[11px] text-text-tertiary pt-2 pb-2">Shantajor v1.0</p>
+                <p className="text-center text-[11px] text-text-tertiary pt-2 pb-2">{t("profile.version")}</p>
             </div>
 
             <Dialog open={logoutOpen} onClose={() => setLogoutOpen(false)}>
@@ -321,7 +321,7 @@ function ProfilePage() {
                     <DialogTitle>{t("profile.signOut")}</DialogTitle>
                 </DialogHeader>
                 <DialogBody>
-                    <p className="text-sm text-text-secondary">Are you sure you want to sign out?</p>
+                    <p className="text-sm text-text-secondary">{t("profile.signOutConfirm")}</p>
                 </DialogBody>
                 <DialogFooter>
                     <Button variant="ghost" onClick={() => setLogoutOpen(false)}>{t("common.cancel")}</Button>
@@ -373,8 +373,8 @@ function BillingNavCard({ planName, subLoading }: { planName: string; subLoading
                         <CreditCard className="w-4 h-4 text-info" />
                     </div>
                     <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-text-primary leading-tight">Billing & history</p>
-                        <p className="text-[11px] text-text-tertiary">Plan history, usage limits</p>
+                        <p className="text-sm font-medium text-text-primary leading-tight">{t("profile.billingHistory")}</p>
+                        <p className="text-[11px] text-text-tertiary">{t("profile.planHistoryDesc")}</p>
                     </div>
                     <ChevronRight className="w-4 h-4 text-text-tertiary shrink-0" />
                 </Link>

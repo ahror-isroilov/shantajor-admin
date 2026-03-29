@@ -81,14 +81,14 @@ function PersonaTab({
             <Card>
                 {!editing && (
                     <div className="flex items-center justify-between mb-4">
-                        <CardTitle>Persona</CardTitle>
+                        <CardTitle>{t("bots.detail.persona.title")}</CardTitle>
                         <Button
                             variant="ghost"
                             size="sm"
                             onClick={() => { reset({ personaTemplate: bot.personaTemplate }); setEditing(true); }}
                         >
                             <Pencil className="w-3.5 h-3.5" />
-                            Change
+                            {t("bots.detail.persona.change")}
                         </Button>
                     </div>
                 )}
@@ -99,10 +99,10 @@ function PersonaTab({
                             <CardTitle>{t("bots.detail.persona.choosePersona")}</CardTitle>
                             <div className="flex gap-2">
                                 <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(false)}>
-                                    Cancel
+                                    {t("bots.detail.persona.cancel")}
                                 </Button>
                                 <Button type="submit" size="sm" loading={updateBot.isPending}>
-                                    Save
+                                    {t("bots.detail.persona.save")}
                                 </Button>
                             </div>
                         </div>
@@ -132,7 +132,7 @@ function PersonaTab({
                             <CardTitle>{t("bots.detail.persona.commStyle")}</CardTitle>
                             {isStyleDirty && (
                                 <Button type="submit" size="sm" loading={updateConfig.isPending}>
-                                    <Save className="w-3.5 h-3.5" /> Save
+                                    <Save className="w-3.5 h-3.5" /> {t("bots.detail.persona.save")}
                                 </Button>
                             )}
                         </div>
@@ -227,7 +227,7 @@ function ConfigTab({
             <Card>
                 <CardTitle className="mb-1">{t("bots.detail.config.customInstructions")}</CardTitle>
                 <p className="text-xs text-text-tertiary mb-4">
-                    Optional extra instructions appended to the system prompt
+                    {t("bots.detail.config.customInstructionsNote")}
                 </p>
                 <Textarea
                     placeholder={t("bots.detail.config.customInstructionsPlaceholder")}
@@ -336,14 +336,14 @@ function KnowledgeFormDialog({
                 />
             </DialogBody>
             <DialogFooter>
-                <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+                <Button type="button" variant="ghost" onClick={onClose}>{t("common.cancel")}</Button>
                 <Button
                     type="button"
                     loading={upsert.isPending}
                     onClick={handleSubmit(onSubmit)}
                 >
                     <Save className="w-3.5 h-3.5" />
-                    {isEditing ? "Save changes" : "Add item"}
+                    {isEditing ? t("bots.detail.knowledge.saveChanges") : t("bots.detail.knowledge.addItem")}
                 </Button>
             </DialogFooter>
         </Dialog>
@@ -463,7 +463,7 @@ function KnowledgeTab({
                         <BookOpen className="w-8 h-8 text-text-tertiary mx-auto mb-2" />
                         <p className="text-sm text-text-tertiary">{t("bots.detail.knowledge.noItems", { category: t(`bots.detail.knowledge.categories.${selectedCat}`).toLowerCase() })}</p>
                         <button onClick={openAdd} className="mt-3 text-xs text-primary-500 font-semibold hover:underline">
-                            Add first item
+                            {t("bots.detail.knowledge.addFirst")}
                         </button>
                     </div>
                 ) : (
@@ -489,7 +489,7 @@ function KnowledgeTab({
                                             className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-black/[0.04] dark:bg-white/[0.05] hover:bg-primary-50 dark:hover:bg-primary-500/15 text-text-tertiary hover:text-primary-600 text-[11px] font-semibold transition-all active:scale-95"
                                         >
                                             <Pencil className="w-3 h-3" />
-                                            <span className="hidden sm:inline">Edit</span>
+                                            <span className="hidden sm:inline">{t("common.edit")}</span>
                                         </button>
                                         <button
                                             onClick={() => deleteItem.mutate(item.id)}
@@ -499,7 +499,7 @@ function KnowledgeTab({
                                             {deleteItem.isPending
                                                 ? <Loader2 className="w-3 h-3 animate-spin" />
                                                 : <X className="w-3 h-3" />}
-                                            <span className="hidden sm:inline">Delete</span>
+                                            <span className="hidden sm:inline">{t("common.delete")}</span>
                                         </button>
                                     </div>
                                 </div>
@@ -658,7 +658,7 @@ function BotDetailPage() {
                     description={bot.botName}
                     action={
                         <Button variant="danger" size="sm" onClick={() => setDeleteOpen(true)}>
-                            <Trash2 className="w-4 h-4" /> Deactivate
+                            <Trash2 className="w-4 h-4" /> {t("common.deactivate")}
                         </Button>
                     }
                 />
@@ -676,9 +676,9 @@ function BotDetailPage() {
             {bot.groupId != null && needsAttention && (
                 <div className="flex items-center gap-3 p-3 rounded-2xl bg-warning-light dark:bg-warning/10 border border-yellow-200 dark:border-warning/20 mb-4 animate-in stagger-1">
                     <div>
-                        <div className="text-sm font-medium text-yellow-800 dark:text-yellow-400">Group needs attention</div>
+                        <div className="text-sm font-medium text-yellow-800 dark:text-yellow-400">{t("bots.detail.groupNeedsAttention")}</div>
                         <div className="text-xs text-yellow-700 dark:text-yellow-500 mt-0.5">
-                            Go to the Group tab to diagnose and fix
+                            {t("bots.detail.groupNeedsAttentionDesc")}
                         </div>
                     </div>
                 </div>
@@ -770,7 +770,7 @@ function BotDetailPage() {
                                 </div>
                             )}
                             <div className="flex items-center justify-between text-xs">
-                                <span className="text-text-tertiary">Registered</span>
+                                <span className="text-text-tertiary">{t("bots.detail.registered")}</span>
                                 <span className="text-text-secondary">
                   {new Date(bot.registeredAt).toLocaleDateString()}
                 </span>
@@ -800,14 +800,14 @@ function BotDetailPage() {
                                 className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-text-secondary hover:bg-black/5 hover:text-text-primary transition-colors"
                             >
                                 <Scroll className="w-4 h-4 text-primary-400" />
-                                Manage knowledge base
+                                {t("bots.detail.actions.manageKnowledge")}
                             </button>
                             <button
                                 onClick={() => setDeleteOpen(true)}
                                 className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-danger hover:bg-danger-light transition-colors"
                             >
                                 <Trash2 className="w-4 h-4" />
-                                Deactivate bot
+                                {t("bots.detail.actions.deactivateBot")}
                             </button>
                         </div>
                     </Card>

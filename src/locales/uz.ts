@@ -37,6 +37,7 @@ const uz = {
         groups: "Guruhlar",
         bots: "Botlar",
         profile: "Profil",
+        profileLabel: "Profil",
         users: "Foydalanuvchilar",
         media: "Mediya",
         platform: "Platforma",
@@ -480,6 +481,61 @@ const uz = {
         "title": "Obunani boshqarish"
     },
 
+    media: {
+        "title": "Mediya",
+    },
+
+    login: {
+        "subtitle": "Davom etish uchun kiring",
+        "usernamePlaceholder": "Foydalanuvchi nomi",
+        "passwordPlaceholder": "Parol",
+        "signIn": "Kirish",
+        "signingIn": "Kirilmoqda...",
+        "welcome": "Xush kelibsiz!",
+        "invalidCredentials": "Foydalanuvchi nomi yoki parol noto'g'ri",
+        "failed": "Kirishda xatolik. Qayta urinib ko'ring.",
+    },
+
+    users: {
+        "title": "Foydalanuvchilar",
+        "description": "Admin foydalanuvchilarni boshqarish",
+        "addUser": "Foydalanuvchi qo'shish",
+        "empty": "Foydalanuvchilar yo'q",
+        "emptyDesc": "Birinchi admin foydalanuvchini yarating",
+    },
+
+    groupCard: {
+        "active": "Faol",
+        "inactive": "Nofaol",
+        "directives": "{{count}} ta direktiv",
+        "energy": "Energiya",
+        "health": {
+            "healthy": "Sog'lom",
+            "warning": "E'tibor kerak",
+            "blocked": "Ishlamayapti",
+            "pending": "Tekshirilmoqda…",
+        },
+    },
+
+    directive: {
+        "active": "Faol",
+        "expired": "Muddati o'tgan",
+        "expires": "Tugaydi",
+    },
+
+    registerBot: {
+        "step1Label": "2 dan 1-qadam",
+        "step1Title": "Botni ulash",
+        "howToGet": "Bot tokenini qanday olish mumkin",
+        "continue": "Davom etish",
+        "step2Label": "2 dan 2-qadam",
+        "personaIntroTitle": "Persona nima?",
+        "personaIntroDesc": "Persona — bu botingizning asosiy identiteti — har bir guruh muloqotida qanday fikrlash, gapirish va o'zini tutishini belgilaydigan shaxsiyat shabloni.",
+        "personasAvailable": "3 ta persona mavjud",
+        "choosePersona": "Personani tanlash",
+        "register": "Botni ro'yxatdan o'tkazish",
+    },
+
     moodChart: {
         "title": "Mijozlar kayfiyati",
         "subtitle": "Suhbatlar davomida aniqlangan kayfiyat",
@@ -499,12 +555,7 @@ const uz = {
         }
     },
 
-    groupCard: {
-        "active": "Faol",
-        "inactive": "Nofaol",
-        "directives": "{{count}} ta direktiv",
-        "energy": "Energiya"
-    },
+
 
     moodBadge: {
         "neutral": "Neytral",

@@ -66,7 +66,7 @@ function BotEmptyState({plan}: { plan: string }) {
                 <Link to={"/plans" as any}>
                     <Button>
                         <Crown className="w-4 h-4"/>
-                        View Plans
+                        {t("bots.planGate.viewPlans")}
                     </Button>
                 </Link>
             </div>
@@ -113,7 +113,7 @@ function BotEmptyState({plan}: { plan: string }) {
             <Link to="/bots/new">
                 <Button>
                     <Plus className="w-4 h-4"/>
-                    Register Bot
+                    {t("bots.registerBot")}
                 </Button>
             </Link>
         </div>
@@ -145,8 +145,10 @@ function BotsPage() {
             <PageHeader
                 title={t("bots.title")}
                 description={
-                    bots.length > 0
-                        ? `${bots.length} bot${bots.length !== 1 ? "s" : ""} registered`
+                    bots.length > 1
+                        ? t("bots.description_plural", { count: bots.length })
+                        : bots.length === 1
+                        ? t("bots.description_single")
                         : t("bots.description_empty")
                 }
                 action={
@@ -154,7 +156,7 @@ function BotsPage() {
                         <Link to="/bots/new">
                             <Button size="sm">
                                 <Plus className="w-4 h-4"/>
-                                Register Bot
+                                {t("bots.registerBot")}
                             </Button>
                         </Link>
                     ) : undefined
@@ -188,7 +190,7 @@ function BotsPage() {
                                 <div className="flex-1 h-px bg-border-subtle dark:bg-white/[0.08]"/>
                                 <span
                                     className="text-[11px] font-semibold uppercase tracking-widest text-text-tertiary px-2">
-                  Deactivated
+                  {t("bots.deactivated")}
                 </span>
                                 <div className="flex-1 h-px bg-border-subtle dark:bg-white/[0.08]"/>
                             </div>
@@ -206,21 +208,17 @@ function BotsPage() {
 
             <Dialog open={!!confirmDelete} onClose={() => setConfirmDelete(null)} panelClassName="animate-pop">
                 <DialogHeader onClose={() => setConfirmDelete(null)}>
-                    <DialogTitle>Delete permanently</DialogTitle>
+                    <DialogTitle>{t("bots.deleteConfirm.title")}</DialogTitle>
                 </DialogHeader>
                 <DialogBody>
                     <p className="text-sm text-text-secondary">
-                        This will permanently remove{" "}
-                        <span className="font-semibold text-text-primary">
-              @{confirmDelete?.botUsername}
-            </span>{" "}
                         {t("bots.deleteConfirm.desc", {username: confirmDelete?.botUsername ?? ""})}
                     </p>
                 </DialogBody>
                 <DialogFooter>
-                    <Button variant="ghost" onClick={() => setConfirmDelete(null)}>Cancel</Button>
+                    <Button variant="ghost" onClick={() => setConfirmDelete(null)}>{t("bots.deleteConfirm.cancel")}</Button>
                     <Button variant="danger" loading={permanentDelete.isPending} onClick={handlePermanentDelete}>
-                        Delete permanently
+                        {t("bots.deleteConfirm.deleteBtn")}
                     </Button>
                 </DialogFooter>
             </Dialog>

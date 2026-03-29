@@ -189,7 +189,7 @@ function HealthTab({
                 )}
                 {!checkedAt && onboardingStatus === "pending" && (
                     <p className="text-xs text-text-tertiary mt-1">
-                        Add the bot to this group in Telegram, then come back to run a health check.
+                        {t("groups.detail.health.addBotNote")}
                     </p>
                 )}
             </Card>
@@ -247,7 +247,7 @@ function GroupDetailPage() {
                     setReactivateError(err.message);
                     setActiveTab("health");
                 } else {
-                    toast.error("Something went wrong. Please try again.");
+                    toast.error(t("common.notFound"));
                 }
             },
         });
@@ -373,14 +373,14 @@ function GroupDetailPage() {
                 <div className="flex items-center gap-3 p-4 rounded-2xl bg-warning-light dark:bg-warning/10 border border-warning/30 mb-5 animate-in">
                     <AlertTriangle className="w-4 h-4 text-warning shrink-0" />
                     <div className="flex-1 min-w-0">
-                        <div className="text-sm font-medium text-text-primary">Bot may not be receiving messages</div>
-                        <div className="text-xs text-text-secondary mt-0.5">Check the Health tab to diagnose</div>
+                        <div className="text-sm font-medium text-text-primary">{t("groups.detail.healthWarningTitle")}</div>
+                        <div className="text-xs text-text-secondary mt-0.5">{t("groups.detail.healthWarningDesc")}</div>
                     </div>
                     <button
                         onClick={() => setActiveTab("health")}
                         className="text-xs font-semibold text-warning shrink-0"
                     >
-                        View
+                        {t("groups.detail.view")}
                     </button>
                 </div>
             )}

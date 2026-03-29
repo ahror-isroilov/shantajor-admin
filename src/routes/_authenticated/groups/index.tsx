@@ -27,14 +27,14 @@ function GroupsEmptyState() {
             </div>
 
             <h2 className="text-lg font-bold text-text-primary font-display mb-1">
-                No groups yet
+                {t("groups.empty.title")}
             </h2>
             <p className="text-sm text-text-secondary max-w-xs mb-6">
-                Groups appear here automatically once @shantajorbot is added to your Telegram group as an admin.
+                {t("groups.empty.desc")}
             </p>
 
             <div className="w-full max-w-sm rounded-3xl bg-black/[0.025] dark:bg-white/[0.04] border border-border-subtle p-5 text-left space-y-3">
-                <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest">How it works</p>
+                <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest">{t("groups.empty.howItWorks")}</p>
                 {[
                     { icon: MessageSquare,  text: t("groups.empty.step1") },
                     { icon: Users2,         text: t("groups.empty.step2") },
@@ -66,8 +66,10 @@ function GroupsPage() {
             <PageHeader
                 title={t("groups.title")}
                 description={
-                    totalElements > 0
-                        ? `${totalElements} group${totalElements !== 1 ? "s" : ""} total`
+                    totalElements > 1
+                        ? t("groups.description_plural", { count: totalElements })
+                        : totalElements === 1
+                        ? t("groups.description_single")
                         : t("groups.description_empty")
                 }
                 action={

@@ -51,8 +51,8 @@ function SubscriptionHistoryPage() {
                     <ArrowLeft className="w-4 h-4" />
                 </button>
                 <div>
-                    <h1 className="text-lg font-bold text-text-primary font-display leading-tight">Subscription history</h1>
-                    <p className="text-xs text-text-tertiary mt-0.5">Your plan and billing history</p>
+                    <h1 className="text-lg font-bold text-text-primary font-display leading-tight">{t("subscriptionHistory.title")}</h1>
+                    <p className="text-xs text-text-tertiary mt-0.5">{t("subscriptionHistory.subtitle")}</p>
                 </div>
             </div>
 
@@ -88,7 +88,7 @@ function SubscriptionHistoryPage() {
                                                 ? "text-success bg-success-light dark:bg-success/15"
                                                 : "text-text-tertiary bg-black/[0.06] dark:bg-white/[0.08]"
                                         )}>
-                      {current.status}
+                      {current.status === "active" ? t("subscriptionHistory.active") : t("subscriptionHistory.inactive")}
                     </span>
                                     </div>
                                     <p className="text-xs text-text-tertiary mt-0.5">
@@ -115,7 +115,7 @@ function SubscriptionHistoryPage() {
                     </Card>
                 ) : (
                     <Card padding="sm">
-                        <p className="text-sm text-text-tertiary">No active subscription</p>
+                        <p className="text-sm text-text-tertiary">{t("subscriptionHistory.noActivePlan")}</p>
                     </Card>
                 )}
             </div>
@@ -169,7 +169,7 @@ function SubscriptionHistoryPage() {
                                                 ? "text-success bg-success-light dark:bg-success/15"
                                                 : "text-text-tertiary bg-black/[0.04] dark:bg-white/[0.06]",
                                         )}>
-                      {entry.status}
+                      {entry.status === "active" ? t("subscriptionHistory.active") : t("subscriptionHistory.inactive")}
                     </span>
                                     </div>
                                 ))}
@@ -182,8 +182,8 @@ function SubscriptionHistoryPage() {
                             <div className="w-12 h-12 rounded-2xl bg-black/[0.04] dark:bg-white/[0.06] flex items-center justify-center mb-3">
                                 <Clock className="w-5 h-5 text-text-tertiary" />
                             </div>
-                            <p className="text-sm font-semibold text-text-primary mb-0.5">No history yet</p>
-                            <p className="text-xs text-text-tertiary">Your subscription history will appear here</p>
+                            <p className="text-sm font-semibold text-text-primary mb-0.5">{t("subscriptionHistory.noHistory")}</p>
+                            <p className="text-xs text-text-tertiary">{t("subscriptionHistory.noHistoryDesc")}</p>
                         </div>
                     </div>
                 )}

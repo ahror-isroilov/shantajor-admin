@@ -309,11 +309,11 @@ function MobileCarousel({
     onChange: (v: PersonaTemplate) => void;
 }) {
     const { selection, impact } = useHaptics();
+    const translatedPersonas = useTranslatedPersonas();
     const scrollRef = useRef<HTMLDivElement>(null);
     const prevIndexRef = useRef(PERSONAS.findIndex((p) => p.value === value));
     const [activeIndex, setActiveIndex] = useState(prevIndexRef.current);
 
-    // Snap to initial card on mount — runs once only
     useEffect(() => {
         const el = scrollRef.current;
         if (!el || !el.children.length) return;
@@ -326,7 +326,6 @@ function MobileCarousel({
         const el = scrollRef.current;
         if (!el) return;
 
-        // Calculate index based on which card center is closest to container center
         const centerPosition = el.scrollLeft + el.clientWidth / 2;
         let closestIndex = 0;
         let minDistance = Infinity;
@@ -374,7 +373,6 @@ function MobileCarousel({
 
     return (
         <div className="space-y-4">
-            {/* py-4 prevents ring clipping; px-[10%] allows first/last cards to center properly */}
             <div
                 ref={scrollRef}
                 className="flex overflow-x-auto py-4 px-[10%] gap-4"
@@ -385,7 +383,7 @@ function MobileCarousel({
                     overscrollBehaviorX: "contain",
                 } as React.CSSProperties}
             >
-                {PERSONAS.map((p, i) => {
+                {translatedPersonas.map((p, i) => {
                     const isCentered = i === activeIndex;
                     return (
                         <div
@@ -417,7 +415,6 @@ function MobileCarousel({
                 })}
             </div>
 
-            {/* Dot indicators */}
             <div className="flex justify-center items-center gap-2">
                 {PERSONAS.map((p, i) => (
                     <button
@@ -447,10 +444,11 @@ function DesktopGrid({
     onChange: (v: PersonaTemplate) => void;
 }) {
     const { selection } = useHaptics();
+    const translatedPersonas = useTranslatedPersonas();
 
     return (
         <div className="grid grid-cols-2 gap-3">
-            {PERSONAS.map((p) => (
+            {translatedPersonas.map((p) => (
                 <PersonaCard
                     key={p.value}
                     p={p}
