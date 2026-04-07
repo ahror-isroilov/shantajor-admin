@@ -25,8 +25,8 @@ export interface PersonaConfig {
 
 export const PERSONAS: PersonaConfig[] = [
     {
-        value: "SHANTAJOR",
-        label: "Shantajor",
+        value: "ZYRAK",
+        label: "Zyrak",
         tagline: "The OG Street Voice",
         description:
             "Opinionated, sarcastic, with a Tashkent soul. Knows everyone's business, roasts with love, never boring.",
@@ -111,9 +111,8 @@ function useTranslatedPersonas(): PersonaConfig[] {
 }
 
 
-// ── SVG icons ─────────────────────────────────────────────────────────────────
 
-function ShantajorIcon({ className }: { className?: string }) {
+function ZyrakIcon({ className }: { className?: string }) {
     return (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>
             <circle cx="12" cy="12" r="10"/>
@@ -164,15 +163,14 @@ function LockIcon({ className }: { className?: string }) {
 }
 
 const ICON_MAP: Record<PersonaTemplate, React.FC<{ className?: string }>> = {
-    SHANTAJOR: ShantajorIcon,
+    ZYRAK: ZyrakIcon,
     BUSINESS_ASSISTANT: BusinessIcon,
     COMMUNITY_MANAGER: CommunityIcon,
     CUSTOM: CustomIcon,
 };
 
-// ── Decorative bg patterns ────────────────────────────────────────────────────
 
-function ShantajorPattern() {
+function ZyrakPattern() {
     return (
         <svg className="absolute inset-0 w-full h-full opacity-[0.08] pointer-events-none" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice">
             <circle cx="240" cy="30" r="90" fill="#F97316"/>
@@ -213,13 +211,12 @@ function CustomPattern() {
 }
 
 const PATTERN_MAP: Record<PersonaTemplate, React.FC> = {
-    SHANTAJOR: ShantajorPattern,
+    ZYRAK: ZyrakPattern,
     BUSINESS_ASSISTANT: BusinessPattern,
     COMMUNITY_MANAGER: CommunityPattern,
     CUSTOM: CustomPattern,
 };
 
-// ── Single card ───────────────────────────────────────────────────────────────
 
 export function PersonaCard({
                                 p,
@@ -299,7 +296,6 @@ export function PersonaCard({
     );
 }
 
-// ── Mobile carousel ───────────────────────────────────────────────────────────
 
 function MobileCarousel({
                             value,
@@ -434,7 +430,6 @@ function MobileCarousel({
     );
 }
 
-// ── Desktop grid ──────────────────────────────────────────────────────────────
 
 function DesktopGrid({
                          value,
@@ -465,7 +460,6 @@ function DesktopGrid({
     );
 }
 
-// ── Public: PersonaPicker ─────────────────────────────────────────────────────
 
 interface PersonaPickerProps {
     value: PersonaTemplate;
@@ -487,7 +481,6 @@ export function PersonaPicker({ value, onChange, error }: PersonaPickerProps) {
     );
 }
 
-// ── Public: PersonaDisplay (read-only) ────────────────────────────────────────
 
 export function PersonaDisplay({ persona }: { persona?: PersonaTemplate }) {
     const personas = useTranslatedPersonas();
@@ -496,8 +489,8 @@ export function PersonaDisplay({ persona }: { persona?: PersonaTemplate }) {
     const p = personas.find((x) => x.value === persona);
     if (!p) return null;
 
-    const Icon = ICON_MAP[persona] ?? ICON_MAP["SHANTAJOR"];
-    const Pattern = PATTERN_MAP[persona] ?? PATTERN_MAP["SHANTAJOR"];
+    const Icon = ICON_MAP[persona] ?? ICON_MAP["ZYRAK"];
+    const Pattern = PATTERN_MAP[persona] ?? PATTERN_MAP["ZYRAK"];
 
     return (
         <div className={cn(

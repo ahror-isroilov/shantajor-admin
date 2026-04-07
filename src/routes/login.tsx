@@ -71,7 +71,7 @@ function LoginPage() {
                 >
                     <img
                         src="/login-avatar.jpg"
-                        alt="Shantajor"
+                        alt="Zyrak"
                         className="w-full h-full object-cover"
                         draggable={false}
                     />
@@ -82,7 +82,7 @@ function LoginPage() {
                     className="text-[22px] font-semibold tracking-tight font-display shrink-0"
                     style={{ animation: "login-fade-in 0.5s ease 0.1s both" }}
                 >
-                    Shantajor
+                    Zyrak
                 </h1>
                 <p
                     className="text-[13px] text-text-tertiary mt-1 mb-10 shrink-0"
@@ -168,7 +168,7 @@ function LoginPage() {
                     className="text-[11px] text-text-tertiary/40 tracking-wider uppercase"
                     style={{ animation: "login-fade-in 0.5s ease 0.4s both" }}
                 >
-                    Shantajor
+                    Zyrak
                 </p>
             </div>
 

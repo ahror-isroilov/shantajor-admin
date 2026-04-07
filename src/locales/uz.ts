@@ -103,9 +103,9 @@ const uz = {
         description_empty: "Telegram guruhlarini boshqarish",
         empty: {
             title: "Guruhlar yo'q",
-            desc: "@shantajorbot guruhingizga admin sifatida qo'shilgach, guruhlar avtomatik paydo bo'ladi.",
+            desc: "@zyrakbot guruhingizga admin sifatida qo'shilgach, guruhlar avtomatik paydo bo'ladi.",
             howItWorks: "Qanday ishlaydi",
-            step1: "@shantajorbot ni Telegram guruhingizga qo'shing",
+            step1: "@zyrakbot ni Telegram guruhingizga qo'shing",
             step2: "Unga admin huquqini bering",
             step3: "Guruh bir necha soniyada paydo bo'ladi",
         },
@@ -284,7 +284,7 @@ const uz = {
         planHistoryDesc: "Tarix, foydalanish limitlari",
         active: "Faol",
         planSuffix: "Reja",
-        version: "Shantajor v1.0",
+        version: "Zyrak v1.0",
     },
 
     plans: {
@@ -306,7 +306,7 @@ const uz = {
             rateNone: "Cheklovsiz javob",
         },
         features: {
-            free: ["1 ta Telegram guruh", "Shantajor AI personasi", "Asosiy kayfiyat boshqaruvi", "30% javob tezligi cheklov"],
+            free: ["1 ta Telegram guruh", "Zyrak AI personasi", "Asosiy kayfiyat boshqaruvi", "30% javob tezligi cheklov"],
             pro: ["3 ta Telegram guruh", "Egasi direktivlari", "Cheklovsiz javob tezligi", "To'liq tahlil va hisobot", "Ustuvor qo'llab-quvvatlash"],
             business: ["Pro dagi hamma narsa", "1 ta white-label bot", "Persona turlari", "Bot tahlili", "Maxsus brending"],
             enterprise: ["Business dagi hamma narsa", "3 ta white-label bot", "Maxsus persona", "Bag'ishlangan qo'llab-quvvatlash", "Yangi funksiyalarga erta kirish"],
@@ -454,10 +454,10 @@ const uz = {
     },
 
     persona: {
-        "shantajor_label": "Shantajor",
-        "shantajor_tagline": "Original Ko'cha Ovozi",
-        "shantajor_desc": "Qat'iy fikrli, kinoyali, Toshkent ruhi bilan. Hamma ishini biladi, sevgi bilan masxara qiladi, hech qachon zeriктirmaydi.",
-        "shantajor_badge": "Jamiyat",
+        "zyrak_label": "Zyrak",
+        "zyrak_tagline": "Original Ko'cha Ovozi",
+        "zyrak_desc": "Qat'iy fikrli, kinoyali, Toshkent ruhi bilan. Hamma ishini biladi, sevgi bilan masxara qiladi, hech qachon zeriктirmaydi.",
+        "zyrak_badge": "Jamiyat",
         "business_label": "Biznes Yordamchi",
         "business_tagline": "24/7 Savdo Vakili",
         "business_desc": "Savollarga javob beradi, shikoyatlarni hal qiladi, xaridlarni yo'naltiradi. Do'stona, tez, brendga mos — hech qachon uxlamaydi.",
@@ -571,7 +571,7 @@ const uz = {
         "groupHealthy": "Guruh sog'lom",
         "noGroup": "Guruh tayinlanmagan",
         "personas": {
-            "SHANTAJOR": "Shantajor",
+            "ZYRAK": "Zyrak",
             "BUSINESS_ASSISTANT": "Biznes Yordamchi",
             "COMMUNITY_MANAGER": "Jamiyat Menejeri",
             "CUSTOM": "Maxsus"

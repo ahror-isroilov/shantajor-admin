@@ -58,7 +58,6 @@ const tabs: { id: TabId; labelKey: string; icon: React.ElementType }[] = [
     {id: "health",     labelKey: "groups.detail.tabs.health",     icon: ShieldCheck},
 ];
 
-// ── Health status helpers ─────────────────────────────────────────────────────
 
 type HealthStatusKey = "healthy" | "warning" | "blocked" | "pending";
 type HealthStatusCfg = {
@@ -104,7 +103,6 @@ const statusConfig: Record<HealthStatusKey, HealthStatusCfg> = {
     },
 };
 
-// ── Health tab ────────────────────────────────────────────────────────────────
 
 function HealthTab({
                        groupId,
@@ -212,7 +210,6 @@ function HealthTab({
     );
 }
 
-// ── Main page ─────────────────────────────────────────────────────────────────
 
 function GroupDetailPage() {
     const { t, i18n } = useTranslation();
@@ -286,7 +283,7 @@ function GroupDetailPage() {
 
     return (
         <div className="animate-in">
-            {/* ── Compact mobile header ── */}
+            {/* Compact mobile header */}
             <div className="lg:hidden mb-3">
                 {/* Row 1: back + title + action */}
                 <div className="flex items-center gap-2 mb-2">
@@ -320,7 +317,7 @@ function GroupDetailPage() {
                 </div>
             </div>
 
-            {/* ── Desktop header ── */}
+            {/* Desktop header */}
             <div className="hidden lg:block mb-4">
                 <Link to="/groups">
                     <Button variant="ghost" size="sm"><ArrowLeft className="w-4 h-4"/> {t("common.backToGroups")}</Button>

@@ -234,7 +234,7 @@ function ProfilePage() {
 
     return (
         <div className="animate-in" style={{ animationDelay: "30ms" }}>
-            {/* ── Desktop: two-column ── */}
+            {/* Desktop: two-column */}
             <div className="hidden lg:flex lg:gap-10 lg:items-start">
 
                 {/* Left sticky identity panel */}
@@ -282,7 +282,7 @@ function ProfilePage() {
                 </div>
             </div>
 
-            {/* ── Mobile: stacked ── */}
+            {/* Mobile: stacked */}
             <div className="space-y-4 lg:hidden">
                 <div>
                     <SectionLabel label={t("profile.billing")} />

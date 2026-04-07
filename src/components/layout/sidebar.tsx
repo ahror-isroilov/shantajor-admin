@@ -46,7 +46,7 @@ export function Sidebar() {
                             <path d="M13.5 20.5Q16 22 18.5 20.5" stroke="#F97316" strokeWidth="1" strokeLinecap="round" fill="none" />
                         </svg>
                     </div>
-                    <span className="text-base font-semibold tracking-tight font-display">Shantajor</span>
+                    <span className="text-base font-semibold tracking-tight font-display">Zyrak</span>
                 </div>
 
                 {/* Nav links */}

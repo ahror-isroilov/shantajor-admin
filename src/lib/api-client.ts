@@ -1,7 +1,7 @@
 import ky, { type KyInstance } from "ky";
 import type { ApiError } from "./types";
 
-const AUTH_STORAGE_KEY = "shantajor_auth";
+const AUTH_STORAGE_KEY = "zyrak_auth";
 
 function getToken(): string | null {
     try {

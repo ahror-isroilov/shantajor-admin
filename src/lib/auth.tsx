@@ -9,7 +9,7 @@ import { api, handleApiError } from "./api-client";
 import i18n from "./i18n";
 import type { AuthUser, LoginRequest, LoginResponse, JwtPayload, Locale } from "./types";
 
-const AUTH_STORAGE_KEY = "shantajor_auth";
+const AUTH_STORAGE_KEY = "zyrak_auth";
 
 interface AuthContextValue {
     user: AuthUser | null;

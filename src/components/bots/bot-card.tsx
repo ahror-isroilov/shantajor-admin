@@ -20,7 +20,7 @@ interface BotCardProps {
 export function BotCard({ bot, onAddToGroup, onPermanentDeleteConfirm }: BotCardProps) {
     const { t } = useTranslation();
     const PERSONA_LABELS: Record<string, string> = {
-        SHANTAJOR: t("botCard.personas.SHANTAJOR"),
+        ZYRAK: t("botCard.personas.ZYRAK"),
         BUSINESS_ASSISTANT: t("botCard.personas.BUSINESS_ASSISTANT"),
         COMMUNITY_MANAGER: t("botCard.personas.COMMUNITY_MANAGER"),
         CUSTOM: t("botCard.personas.CUSTOM"),

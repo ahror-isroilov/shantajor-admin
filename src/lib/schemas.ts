@@ -40,7 +40,7 @@ export const MediaGroupEnum = z.enum([
 ]);
 
 export const PersonaTemplate = z.enum([
-    "SHANTAJOR",
+    "ZYRAK",
     "BUSINESS_ASSISTANT",
     "COMMUNITY_MANAGER",
     "CUSTOM",
@@ -53,7 +53,6 @@ export const OnboardingStatus = z.enum([
     "blocked",
 ]);
 
-// ── Auth ─────────────────────────────────────────────────────────────────────
 
 export const LoginRequestSchema = z.object({
     username: z.string().min(1, "Username is required"),
@@ -69,7 +68,6 @@ export const LoginResponseSchema = z.object({
     locale: Locale.default("uz"),
 });
 
-// ── Analytics ────────────────────────────────────────────────────────────────
 
 export const PlanLimitsSchema = z.object({
     maxGroups: z.number(),
@@ -103,7 +101,6 @@ export const SubscriptionSchema = z.object({
     limits: PlanLimitsSchema,
 });
 
-// ── Groups ───────────────────────────────────────────────────────────────────
 
 export const GroupSummarySchema = z.object({
     groupId: z.number(),
@@ -179,7 +176,6 @@ export const MemberProfileSchema = z.object({
     lastUpdated: z.string().nullable(),
 });
 
-// ── Media ────────────────────────────────────────────────────────────────────
 
 export const MediaItemSchema = z.object({
     id: z.number(),
@@ -203,7 +199,6 @@ export const UpdateMediaSchema = z.object({
     description: z.string().optional(),
 });
 
-// ── White-label Bots ─────────────────────────────────────────────────────────
 
 export const CommunicationStyle = z.enum([
     "FRIENDLY",
@@ -330,7 +325,6 @@ export const AddGroupSchema = z.object({
 
 export const VerifyGroupResponseSchema = VerifyBotResponseSchema;
 
-// ── Admin Users ──────────────────────────────────────────────────────────────
 
 export const AdminUserSchema = z.object({
     id: z.number(),
@@ -358,7 +352,6 @@ export const ChangePasswordSchema = z.object({
     password: z.string().min(6, "Min 6 characters"),
 });
 
-// ── Pagination wrapper ───────────────────────────────────────────────────────
 
 export function pageSchema<T extends z.ZodTypeAny>(itemSchema: T) {
     return z.object({
@@ -372,7 +365,6 @@ export function pageSchema<T extends z.ZodTypeAny>(itemSchema: T) {
 
 export const MediaPageSchema = pageSchema(MediaItemSchema);
 
-// ── Error responses ──────────────────────────────────────────────────────────
 
 export const ApiErrorSchema = z.object({
     status: z.number(),
@@ -382,7 +374,6 @@ export const ApiErrorSchema = z.object({
     timestamp: z.string().optional(),
 });
 
-// ── Business Insights ────────────────────────────────────────────────────────
 
 export const InsightsSummarySchema = z.object({
     totalInteractions: z.number(),

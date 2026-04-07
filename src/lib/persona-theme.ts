@@ -35,7 +35,7 @@ export interface PersonaTheme {
 }
 
 const themes: Record<PersonaTemplate, PersonaTheme> = {
-    SHANTAJOR: {
+    ZYRAK: {
         // Warm orange — original brand feel
         pageBg: "bg-[#FFF7F0]",
         cardBg: "bg-white/70 backdrop-blur-xl",
@@ -133,5 +133,5 @@ const themes: Record<PersonaTemplate, PersonaTheme> = {
 };
 
 export function getPersonaTheme(persona: PersonaTemplate): PersonaTheme {
-    return themes[persona] ?? themes.SHANTAJOR;
+    return themes[persona] ?? themes.ZYRAK;
 }

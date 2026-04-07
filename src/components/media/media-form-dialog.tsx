@@ -43,7 +43,6 @@ const groupOptions = [
   { value: "politician", label: "politician" },
 ];
 
-// ── Create Media Dialog ─────────────────────────────────────────────────────
 
 interface CreateMediaDialogProps {
   open: boolean;
@@ -121,7 +120,6 @@ export function CreateMediaDialog({
   );
 }
 
-// ── Edit Media Dialog ───────────────────────────────────────────────────────
 
 interface EditMediaDialogProps {
   open: boolean;
@@ -204,7 +202,6 @@ export function EditMediaDialog({
   );
 }
 
-// ── Delete Confirmation Dialog ──────────────────────────────────────────────
 
 interface DeleteMediaDialogProps {
   open: boolean;

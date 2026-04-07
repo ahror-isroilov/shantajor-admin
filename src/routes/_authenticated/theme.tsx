@@ -40,7 +40,6 @@ const OPTIONS: {
     },
 ];
 
-// ── Tiny phone preview ────────────────────────────────────────────────────────
 
 function PhonePreview({ mode }: { mode: "light" | "dark" | "split" }) {
     const isDark = mode === "dark";
@@ -124,7 +123,6 @@ function PhonePreview({ mode }: { mode: "light" | "dark" | "split" }) {
     );
 }
 
-// ── Mobile option card ────────────────────────────────────────────────────────
 
 function MobileOptionCard({
                               option,
@@ -168,7 +166,6 @@ function MobileOptionCard({
     );
 }
 
-// ── Desktop option card ───────────────────────────────────────────────────────
 
 function DesktopOptionCard({
                                option,
@@ -213,7 +210,6 @@ function DesktopOptionCard({
     );
 }
 
-// ── Page ──────────────────────────────────────────────────────────────────────
 
 function ThemePage() {
     const { theme, resolvedTheme, setTheme } = useTheme();
@@ -240,11 +236,11 @@ function ThemePage() {
             <div className="mb-8">
                 <h1 className="text-xl font-bold text-text-primary font-display">Appearance</h1>
                 <p className="text-sm text-text-secondary mt-1">
-                    Choose how Shantajor looks for you
+                    Choose how Zyrak looks for you
                 </p>
             </div>
 
-            {/* ── Mobile layout: vertical stack ── */}
+            {/* Mobile layout: vertical stack */}
             <div className="flex flex-col gap-3 lg:hidden">
                 {OPTIONS.map((opt) => (
                     <MobileOptionCard
@@ -256,7 +252,7 @@ function ThemePage() {
                 ))}
             </div>
 
-            {/* ── Desktop layout: 3-column card grid ── */}
+            {/* Desktop layout: 3-column card grid */}
             <div className="hidden lg:grid lg:grid-cols-3 lg:gap-5">
                 {OPTIONS.map((opt) => (
                     <DesktopOptionCard

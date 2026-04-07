@@ -39,7 +39,6 @@ export const Route = createFileRoute("/_authenticated/bots/$botId")({
     component: BotDetailPage,
 });
 
-// ── Tab definition ────────────────────────────────────────────────────────────
 
 type TabId = "persona" | "config" | "knowledge" | "group";
 
@@ -50,7 +49,6 @@ const TABS: { id: TabId; labelKey: string; icon: React.ElementType }[] = [
     { id: "group",     labelKey: "bots.detail.tabs.group",     icon: Users2 },
 ];
 
-// ── Persona tab ───────────────────────────────────────────────────────────────
 
 function PersonaTab({
                         bot,
@@ -169,7 +167,6 @@ function PersonaTab({
     );
 }
 
-// ── Config tab ────────────────────────────────────────────────────────────────
 
 function ConfigTab({
                        bot,
@@ -250,7 +247,6 @@ function ConfigTab({
     );
 }
 
-// ── Knowledge tab ─────────────────────────────────────────────────────────────
 
 const CATEGORY_COLORS: Record<KnowledgeCategory, string> = {
     PRODUCT: "bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400",
@@ -533,7 +529,6 @@ function KnowledgeTab({
     );
 }
 
-// ── Group tab ─────────────────────────────────────────────────────────────────
 
 function GroupTab({
                       bot,
@@ -575,9 +570,7 @@ function GroupTab({
     );
 }
 
-// ── Insights tab ─────────────────────────────────────────────────────────────
 
-// ── Main page ─────────────────────────────────────────────────────────────────
 
 function BotDetailPage() {
     const { t} = useTranslation();
@@ -618,7 +611,7 @@ function BotDetailPage() {
 
     return (
         <div className="animate-in">
-            {/* ── Compact mobile header ── */}
+            {/* Compact mobile header */}
             <div className="lg:hidden mb-3">
                 {/* Row 1: back + title + action */}
                 <div className="flex items-center gap-2 mb-2">
@@ -646,7 +639,7 @@ function BotDetailPage() {
                 </div>
             </div>
 
-            {/* ── Desktop header ── */}
+            {/* Desktop header */}
             <div className="hidden lg:block mb-4">
                 <Link to="/bots">
                     <Button variant="ghost" size="sm"><ArrowLeft className="w-4 h-4" /> {t("bots.detail.backToBots")}</Button>
@@ -686,7 +679,7 @@ function BotDetailPage() {
 
             {/* Desktop: two-column layout; mobile: tab bar + single pane */}
 
-            {/* ── Mobile tab bar ── */}
+            {/* Mobile tab bar */}
             <div className="lg:hidden">
                 <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] mb-4 animate-in stagger-1">
                     {TABS.map((tabItem) => (
@@ -714,7 +707,7 @@ function BotDetailPage() {
                 </div>
             </div>
 
-            {/* ── Desktop two-column layout ── */}
+            {/* Desktop two-column layout */}
             <div className="hidden lg:grid lg:grid-cols-[1fr_360px] lg:gap-6">
                 {/* Left column: vertical tabs */}
                 <div>

@@ -92,7 +92,6 @@ function StepToken({
     );
 }
 
-// ── Persona intro panel ───────────────────────────────────────────────────────
 
 function PersonaPreviewDots() {
     const { t } = useTranslation();
@@ -132,7 +131,6 @@ function PersonaIntroPanel({ onChoose }: { onChoose: () => void }) {
     );
 }
 
-// ── Step 2: Persona selection with inline expand ───────────────────────────────
 
 function StepPersona({
                          control,
@@ -204,7 +202,6 @@ function StepPersona({
     );
 }
 
-// ── Root ──────────────────────────────────────────────────────────────────────
 
 export function RegisterBotForm({ onSubmit, loading, error }: RegisterBotFormProps) {
     const { t } = useTranslation();
@@ -219,7 +216,7 @@ export function RegisterBotForm({ onSubmit, loading, error }: RegisterBotFormPro
         formState: { errors },
     } = useForm<RegisterBot>({
         resolver: zodResolver(RegisterBotSchema),
-        defaultValues: { personaTemplate: "SHANTAJOR" },
+        defaultValues: { personaTemplate: "ZYRAK" },
     });
 
     const handleNext = async () => {

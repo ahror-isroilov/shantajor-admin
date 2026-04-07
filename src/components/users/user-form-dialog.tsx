@@ -16,7 +16,6 @@ import { CreateAdminUserSchema, UpdateAdminUserSchema } from "@/lib/schemas";
 import type { AdminUser, CreateAdminUser, UpdateAdminUser } from "@/lib/types";
 import { useTranslation } from "react-i18next";
 
-// ── Create User Dialog ──────────────────────────────────────────────────────
 
 interface CreateUserDialogProps {
     open: boolean;
@@ -105,7 +104,6 @@ export function CreateUserDialog({
     );
 }
 
-// ── Edit User Dialog ────────────────────────────────────────────────────────
 
 interface EditUserDialogProps {
     open: boolean;
@@ -202,7 +200,6 @@ export function EditUserDialog({
     );
 }
 
-// ── Change Password Dialog ──────────────────────────────────────────────────
 
 interface ChangePasswordDialogProps {
     open: boolean;
@@ -284,7 +281,6 @@ export function ChangePasswordDialog({
     );
 }
 
-// ── Delete Confirmation Dialog ──────────────────────────────────────────────
 
 interface DeleteUserDialogProps {
     open: boolean;

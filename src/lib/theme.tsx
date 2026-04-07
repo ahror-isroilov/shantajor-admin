@@ -14,7 +14,7 @@ interface ThemeContextValue {
     setTheme: (theme: Theme) => void;
 }
 
-const STORAGE_KEY = "shantajor_theme";
+const STORAGE_KEY = "zyrak_theme";
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 

@@ -57,7 +57,7 @@ if (tg) {
 
     // Read stored theme before React mounts so overscroll color is correct immediately
     const storedTheme = (() => {
-        try { return localStorage.getItem("shantajor_theme") ?? "system"; } catch { return "system"; }
+        try { return localStorage.getItem("zyrak_theme") ?? "system"; } catch { return "system"; }
     })();
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
     const isDark = storedTheme === "dark" || (storedTheme === "system" && prefersDark);
@@ -84,7 +84,7 @@ if (!root) throw new Error("Root element not found");
 
 // Apply stored locale before first render so UI is immediately in the correct language
 try {
-    const raw = localStorage.getItem("shantajor_auth");
+    const raw = localStorage.getItem("zyrak_auth");
     if (raw) {
         const stored = JSON.parse(raw) as { locale?: string };
         if (stored.locale === "ru" || stored.locale === "uz") {

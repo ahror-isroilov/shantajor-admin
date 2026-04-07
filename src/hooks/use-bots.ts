@@ -217,7 +217,7 @@ export function useBotStyles(personaTemplate: string) {
         queryKey: queryKeys.bots.styles(personaTemplate),
         queryFn: async (): Promise<CommunicationStyleOption[]> => {
             try {
-                if (personaTemplate === "SHANTAJOR" || personaTemplate === "CUSTOM") {
+                if (personaTemplate === "ZYRAK" || personaTemplate === "CUSTOM") {
                     return [];
                 }
                 return await api
@@ -330,7 +330,6 @@ export function useDeleteKnowledge(botId: number) {
     });
 }
 
-// ── Insights hooks ────────────────────────────────────────────────────────────
 
 export function useInsightsSummary(botId: number, days = 7) {
     return useQuery({
