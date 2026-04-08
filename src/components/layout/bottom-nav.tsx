@@ -134,7 +134,7 @@ export function BottomNav() {
                         {/* Scrollable section */}
                         <div className="relative flex-1 min-w-0">
                             <div className="overflow-x-auto scrollbar-none py-1.5 pl-1">
-                                <div className="flex items-center">
+                                <div className="flex items-center justify-center min-w-full w-max">
                                     {scrollableItems.map((item) => (
                                         <NavLink
                                             key={item.to}
@@ -145,11 +145,8 @@ export function BottomNav() {
                                             selection={selection}
                                         />
                                     ))}
-                                    {/* Right fade — signals more content to scroll */}
-                                    <div
-                                        className="w-8 shrink-0 pointer-events-none"
-                                        aria-hidden
-                                    />
+                                    {/* Spacer to keep fade area clear */}
+                                    <div className="w-4 shrink-0 pointer-events-none" aria-hidden />
                                 </div>
                             </div>
                             {/* Blur fade on the right edge of scroll area */}

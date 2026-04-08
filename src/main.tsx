@@ -49,6 +49,11 @@ function applyTgSafeArea() {
     document.documentElement.style.setProperty("--tg-safe-top", `${top}px`);
 }
 
+// Prevent Ctrl+wheel zoom in browser and Telegram desktop WebView
+document.addEventListener("wheel", (e) => {
+    if (e.ctrlKey) e.preventDefault();
+}, { passive: false });
+
 const tg = window.Telegram?.WebApp;
 if (tg) {
     tg.ready();
