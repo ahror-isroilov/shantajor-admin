@@ -289,6 +289,7 @@ export const RegisteredBotDetailSchema = z.object({
 export const RegisterBotSchema = z.object({
     plainToken: z.string().min(1, "Bot token is required"),
     personaTemplate: PersonaTemplate,
+    ownerId: z.number().nullable().optional(),
 });
 
 export const UpdateBotSchema = z.object({

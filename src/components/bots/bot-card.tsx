@@ -79,7 +79,7 @@ export function BotCard({ bot, onAddToGroup, onPermanentDeleteConfirm }: BotCard
     }
 
     return (
-        <Link to="/bots/$botId" params={{ botId: String(bot.id) }}>
+        <Link to="/bots/$botId" params={{ botId: String(bot.id) }} className="group">
             <Card hoverable padding="none">
                 <div className="p-5">
                     <div className="flex items-start justify-between gap-3">
@@ -96,7 +96,13 @@ export function BotCard({ bot, onAddToGroup, onPermanentDeleteConfirm }: BotCard
                                 </div>
                             </div>
                         </div>
-                        <ChevronRight className="w-4 h-4 text-text-tertiary shrink-0 mt-1" />
+                        {/* Mobile: chevron only */}
+                        <ChevronRight className="w-4 h-4 text-text-tertiary shrink-0 mt-1 lg:hidden" />
+                        {/* Desktop: labeled button */}
+                        <span className="hidden lg:inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary group-hover:bg-primary-50 group-hover:text-primary-600 dark:group-hover:bg-primary-500/15 dark:group-hover:text-primary-400 transition-colors shrink-0 whitespace-nowrap">
+                            {t("botCard.open")}
+                            <ChevronRight className="w-3.5 h-3.5" />
+                        </span>
                     </div>
 
                     <div className="flex items-center gap-2 mt-3 flex-wrap">

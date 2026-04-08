@@ -27,8 +27,8 @@ const uz = {
         add: "Qo'shish",
         deactivate: "O'chirish",
         activate: "Faollashtirish",
-        saveChanges: "O'zgarishlarni saqlash",
-        addItem: "Element qo'shish",
+        saveChanges: "Saqlash",
+        addItem: "Qo'shish",
         notFound: "Topilmadi",
     },
 
@@ -219,13 +219,13 @@ const uz = {
                 customInstructions: "Maxsus ko'rsatmalar",
                 customInstructionsNote: "Tizim promptiga qo'shiluvchi ixtiyoriy ko'rsatmalar",
                 customInstructionsPlaceholder: "Mavzu bo'yicha bo'lganda sodiqlik kartamizni aytib o'ting...",
-                saveChanges: "O'zgarishlarni saqlash",
+                saveChanges: "Saqlash",
             },
             knowledge: {
                 title: "Bilim bazasi",
                 loading: "Yuklanmoqda...",
                 totalItems: "{{count}} ta element",
-                addItem: "Element qo'shish",
+                addItem: "Qo'shish",
                 noItems: "{{category}} elementlari yo'q",
                 addFirst: "Birinchi elementni qo'shish",
                 ofTotal: "{{shown}} ta, jami {{total}}",
@@ -236,7 +236,7 @@ const uz = {
                 valuePlaceholder: "12,000 UZS — ikki shot, issiq yoki muzli",
                 editItem: "Elementni tahrirlash",
                 addKnowledge: "Bilim elementi qo'shish",
-                saveChanges: "O'zgarishlarni saqlash",
+                saveChanges: "Saqlash",
                 categories: {
                     PRODUCT: "Mahsulot",
                     FAQ: "FAQ",
@@ -257,6 +257,9 @@ const uz = {
                 deactivateBot: "Botni o'chirish",
             },
             currentPersona: "Joriy persona",
+            hintPanel: {
+                title: "Bu sahifa haqida",
+            },
         },
     },
 
@@ -474,7 +477,17 @@ const uz = {
 
     add_group: {
         "title": "Guruhga qo'shish",
-        "done": "Tayyor"
+        "done": "Tayyor",
+        "desc": "@{{username}} botini Telegram guruhingizga qo'shish uchun quyidagi qadamlarni bajaring",
+        "descGeneric": "Botni Telegram guruhingizga qo'shish uchun quyidagi qadamlarni bajaring",
+        "note": "Qo'shilgandan so'ng, bot guruhga avtomatik tayinlanadi. Hamma narsa to'g'ri ishlayotganini tasdiqlash uchun Qayta tekshirish tugmasini bosing.",
+        "steps": [
+            "Telegram-ni oching va guruhingizga o'ting",
+            "Guruh nomiga bosing → Tahrirlash → Ma'murlar",
+            "'Ma'mur qo'shish' tugmasini bosing va @{{username}} ni qidiring",
+            "Kamida 'Xabarlarni o'qish' va 'Xabarlar yuborish' ruxsatlarini yoqing",
+            "Saqlash — bot avtomatik faollashadi",
+        ],
     },
 
     manage_subscription: {
@@ -534,6 +547,11 @@ const uz = {
         "personasAvailable": "3 ta persona mavjud",
         "choosePersona": "Personani tanlash",
         "register": "Botni ro'yxatdan o'tkazish",
+        "superAdminLabel": "Super Admin",
+        "ownerStepTitle": "Egasini tanlang",
+        "ownerStepDesc": "Bot qaysi egaga ro'yxatdan o'tkazilishini tanlang. Bot o'sha eganing hisobiga ulanadi.",
+        "ownerLabel": "Egasi",
+        "noOwners": "Faol egalar topilmadi",
     },
 
     moodChart: {
@@ -570,6 +588,7 @@ const uz = {
         "registered": "Ro'yxatdan o'tgan {{date}}",
         "groupHealthy": "Guruh sog'lom",
         "noGroup": "Guruh tayinlanmagan",
+        "open": "Ochish",
         "personas": {
             "ZYRAK": "Zyrak",
             "BUSINESS_ASSISTANT": "Biznes Yordamchi",
@@ -607,6 +626,50 @@ const uz = {
             "friendly": "Do'stona",
             "enthusiastic": "Hayajonli"
         }
+    },
+
+    hints: {
+        "dashboardWelcomeTitle": "Zyrakka xush kelibsiz",
+        "dashboardWelcomeDesc": "Botingizni ro'yxatdan o'tkazing, Telegram guruhingizga qo'shing — tahlillar avtomatik paydo bo'ladi.",
+        "dashboardWelcomeCta": "Birinchi botni ro'yxatdan o'tkazish",
+        "insightsPanel": "Bu ko'rsatkichlar botingizning suhbatlaridan olinadi. 'Odam kerak' ko'p bo'lsa — bot hali javob bera olmayotgan savollar ko'p.",
+        "messagesPanel": "Javobsiz: bot o'tkazib yuborgan savollar. Uzatmalar: foydalanuvchi odam bilan gaplashishni so'ragan holatlar.",
+        "platformPanel": "Barcha guruhlar va botlar bo'yicha umumiy foydalanish. Limit tugasa — rejani yangilang.",
+        "sentimentChart": "Har bir ustun — bir kun. Rang bot suhbatlarida mijozlar kayfiyatini ko'rsatadi.",
+        "personaTab": "Botingizning shaxsiyati va muloqot uslubini boshqaradi.",
+        "configTab": "Biznes nomi, tavsif, eskalatsiya kontakti va botning tizim promptiga qo'shiladigan maxsus ko'rsatmalar.",
+        "knowledgeTab": "Bot aniq javob berishi uchun FAQ, mahsulot ma'lumotlari va qoidalar qo'shing.",
+        "groupTab": "Bot tayinlangan Telegram guruh va uning holati.",
+        "setupStep1": "Botni ro'yxatdan o'tkazish",
+        "setupStep2": "Telegram guruhiga qo'shish",
+        "setupStep3": "Holatni tekshirish",
+        "setupBannerTitle": "Botni sozlash",
+        "setupBannerDesc": "Botingiz ishlashi uchun quyidagi qadamlarni bajaring.",
+        "setupComplete": "Sozlash tugadi! Bot guruhda faol.",
+    },
+
+    knowledgeSources: {
+        "subNavEntries": "Qo'llanma",
+        "subNavSources": "Manbalar",
+        "newBadge": "YANGI",
+        "pageTitle": "Bilim bazasi",
+        "sidebarDesc": "Bilimlarni boshqarish va manbalarni ulash",
+        "manageBtn": "Bilim bazasini boshqarish",
+        "sourcesTitle": "Ma'lumot manbalari",
+        "sourcesDesc": "Botingiz bilimini real vaqt ma'lumotlari bilan avtomatik yangilang.",
+        "comingSoon": "Tez kunda",
+        "connectBtn": "Ulash",
+        "businessApiName": "Business API",
+        "businessApiDesc": "Webhook orqali o'z backendingizdan bilimlarni sinxronlash. Real vaqt rejimida yangilanadi.",
+        "scheduledImportName": "Rejalashtirilgan import",
+        "scheduledImportDesc": "CSV yoki JSON faylni jadval asosida yuklang va bot bilimlarini avtomatik yangilang.",
+        "manualSyncName": "API orqali yuklash",
+        "manualSyncDesc": "API kalit yordamida istalgan vaqtda bilimlarni dasturiy tarzda push qiling.",
+        "roadmapNote": "Ushbu integratsiyalar hozirda ishlab chiqilmoqda. Yangilanishlar uchun kuzatib boring.",
+        "emptyHint": "Bu kategoriyaga birinchi elementni qo'shing",
+        "totalLabel": "ta element",
+        "itemsLabel": "ta element",
+        "distributionLabel": "Kategoriyalar bo'yicha taqsimot",
     },} as const;
 
 export type UzTranslation = typeof uz;

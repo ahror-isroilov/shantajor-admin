@@ -172,7 +172,7 @@ export function DialogFooter({
     return (
         <div
             className={cn(
-                "flex items-center justify-end gap-2 px-6 pb-6 pt-2",
+                "flex items-center justify-end gap-2 px-6 pb-6 pt-2 min-w-0",
                 className,
             )}
             {...props}

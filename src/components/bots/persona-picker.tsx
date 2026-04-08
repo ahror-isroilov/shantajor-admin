@@ -290,7 +290,7 @@ export function PersonaCard({
                     </div>
                 </div>
 
-                <p className="text-xs text-text-secondary leading-relaxed">{p.description}</p>
+                <p className="text-xs text-text-secondary leading-relaxed line-clamp-4">{p.description}</p>
             </div>
         </button>
     );
@@ -385,7 +385,7 @@ function MobileCarousel({
                         <div
                             key={p.value}
                             className={cn(
-                                "w-[80%] shrink-0 transition-all duration-300 ease-out",
+                                "w-[72vw] max-w-[280px] shrink-0 transition-all duration-300 ease-out",
                                 isCentered ? "opacity-100 scale-100" : "opacity-40 scale-95"
                             )}
                             style={{
