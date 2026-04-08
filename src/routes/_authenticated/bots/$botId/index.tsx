@@ -483,7 +483,7 @@ function BotDetailPage() {
                     <Link
                         to="/bots/$botId/knowledge"
                         params={{ botId: String(bot.id) }}
-                        from="/bots/$botId"
+                        from="/bots/$botId/"
                         className="flex items-center gap-1.5 py-1.5 px-4 rounded-full text-sm font-medium transition-all duration-200 shrink-0 whitespace-nowrap text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-500/10 active:scale-95"
                     >
                         <BookOpen className="w-4 h-4 shrink-0" strokeWidth={1.8} />
@@ -577,7 +577,7 @@ function BotDetailPage() {
                         <p className="text-xs text-text-secondary mb-3">
                             {t("knowledgeSources.sidebarDesc")}
                         </p>
-                        <Link to="/bots/$botId/knowledge" params={{ botId: String(bot.id) }} from="/bots/$botId">
+                        <Link to="/bots/$botId/knowledge" params={{ botId: String(bot.id) }} from="/bots/$botId/">
                             <button className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-primary-50 dark:bg-primary-500/10 text-primary-700 dark:text-primary-400 hover:bg-primary-100 dark:hover:bg-primary-500/15 transition-colors">
                                 <div className="flex items-center gap-2 text-sm font-semibold">
                                     <BookOpen className="w-4 h-4" />
