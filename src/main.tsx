@@ -12,6 +12,17 @@ declare global {
                 expand: () => void;
                 ready: () => void;
                 isExpanded: boolean;
+                initData: string;
+                initDataUnsafe?: {
+                    user?: {
+                        id: number;
+                        first_name: string;
+                        last_name?: string;
+                        username?: string;
+                        language_code?: string;
+                        photo_url?: string;
+                    };
+                };
                 disableVerticalSwipes?: () => void;
                 setHeaderColor?: (color: string) => void;
                 setBackgroundColor?: (color: string) => void;

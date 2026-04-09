@@ -21,6 +21,7 @@ import {
     LoginRequestSchema,
     LoginResponseSchema,
     TelegramLoginRequestSchema,
+    MiniAppLoginRequestSchema,
     AnalyticsSummarySchema,
     PlanLimitsSchema,
     SubscriptionSchema,
@@ -71,6 +72,7 @@ export type KnowledgeCategory = z.infer<typeof KnowledgeCategory>;
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
 export type LoginResponse = z.infer<typeof LoginResponseSchema>;
 export type TelegramLoginRequest = z.infer<typeof TelegramLoginRequestSchema>;
+export type MiniAppLoginRequest = z.infer<typeof MiniAppLoginRequestSchema>;
 
 // Plan
 export type PlanLimits = z.infer<typeof PlanLimitsSchema>;

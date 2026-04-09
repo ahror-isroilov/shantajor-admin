@@ -80,6 +80,10 @@ export const TelegramLoginRequestSchema = z.object({
     hash: z.string(),
 });
 
+export const MiniAppLoginRequestSchema = z.object({
+    initData: z.string().min(1),
+});
+
 
 export const PlanLimitsSchema = z.object({
     maxGroups: z.number(),

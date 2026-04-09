@@ -3,19 +3,19 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
-import { Eye, EyeOff, ArrowRight } from "lucide-react";
+import { Eye, EyeOff, ArrowRight, Loader2 } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/lib/auth";
 import { LoginRequestSchema } from "@/lib/schemas";
-import type { LoginRequest, TelegramLoginRequest } from "@/lib/types";
+import type { LoginRequest } from "@/lib/types";
 import { ApiRequestError } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
+import i18n from "@/lib/i18n";
 
 export const Route = createFileRoute("/login")({
     component: LoginPage,
 });
 
-// Telegram widget injects onTelegramAuth into window
 declare global {
     interface Window {
         onTelegramAuth?: (user: TelegramWidgetUser) => void;
@@ -35,14 +35,93 @@ interface TelegramWidgetUser {
 
 const BOT_USERNAME = import.meta.env.VITE_TELEGRAM_BOT_USERNAME ?? "zyrakuzbot";
 
-function TelegramButton({ onAuth, loading }: {
+/** Returns true when running inside Telegram Mini App with valid initData */
+function isMiniApp(): boolean {
+    return !!window.Telegram?.WebApp?.initData;
+}
+
+/** Get the Telegram user from initDataUnsafe for display */
+function getMiniAppUser() {
+    return window.Telegram?.WebApp?.initDataUnsafe?.user ?? null;
+}
+
+const LANGS = [
+    { code: "uz", label: "O'z" },
+    { code: "ru", label: "Ru" },
+] as const;
+type LangCode = typeof LANGS[number]["code"];
+
+function LanguageToggle() {
+    const { i18n: i18nHook } = useTranslation();
+    const current = (i18nHook.language?.slice(0, 2) ?? "uz") as LangCode;
+    return (
+        <div className="flex gap-0.5 p-0.5 rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
+            {LANGS.map(({ code, label }) => (
+                <button
+                    key={code}
+                    type="button"
+                    onClick={() => i18n.changeLanguage(code)}
+                    className={[
+                        "px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all duration-200",
+                        current === code
+                            ? "bg-white dark:bg-white/[0.15] text-text-primary shadow-sm"
+                            : "text-text-tertiary hover:text-text-secondary",
+                    ].join(" ")}
+                >
+                    {label}
+                </button>
+            ))}
+        </div>
+    );
+}
+
+function TelegramIcon({ className }: { className?: string }) {
+    return (
+        <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+            <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.833.941z" />
+        </svg>
+    );
+}
+
+/** Mini App variant — single button using initData, no external browser */
+function MiniAppTelegramButton({ onAuth, loading }: {
+    onAuth: () => void;
+    loading: boolean;
+}) {
+    const { t } = useTranslation();
+    const tgUser = getMiniAppUser();
+    const displayName = tgUser
+        ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ")
+        : null;
+
+    return (
+        <button
+            type="button"
+            onClick={onAuth}
+            disabled={loading}
+            className="w-full h-14 flex items-center justify-center gap-2.5 rounded-2xl bg-[#2AABEE]/15 dark:bg-[#2AABEE]/20 text-[#1D8DC0] dark:text-[#54C6F7] text-[15px] font-semibold border border-[#2AABEE]/20 active:scale-[0.98] transition-all disabled:opacity-60"
+        >
+            {loading
+                ? <Loader2 className="w-5 h-5 animate-spin" />
+                : <TelegramIcon className="w-5 h-5 shrink-0" />
+            }
+            {loading
+                ? t("login.signingIn")
+                : displayName
+                    ? t("login.continueAs", { name: displayName })
+                    : t("login.telegramBtn")
+            }
+        </button>
+    );
+}
+
+/** Browser variant — Telegram Login Widget iframe */
+function TelegramWidgetButton({ onAuth, loading }: {
     onAuth: (user: TelegramWidgetUser) => void;
     loading: boolean;
 }) {
     useEffect(() => {
         window.onTelegramAuth = onAuth;
-
-        // Remove any existing widget script
         const existing = document.getElementById("tg-login-script");
         if (existing) existing.remove();
 
@@ -61,57 +140,39 @@ function TelegramButton({ onAuth, loading }: {
 
         return () => {
             window.onTelegramAuth = undefined;
-            const s = document.getElementById("tg-login-script");
-            if (s) s.remove();
+            document.getElementById("tg-login-script")?.remove();
         };
     }, [onAuth]);
 
     return (
         <div
             id="tg-widget-container"
-            className="relative w-full"
+            className="relative w-full flex justify-center"
             style={{ minHeight: 56 }}
         >
-            {/* Overlay button — shows while widget loads or is processing */}
-            <div
-                className={[
-                    "absolute inset-0 flex items-center justify-center gap-2.5 rounded-2xl border border-black/[0.08] dark:border-white/[0.10]",
-                    "bg-[#2AABEE]/10 dark:bg-[#2AABEE]/15 text-[#1D8DC0] dark:text-[#54C6F7]",
-                    "text-[15px] font-semibold transition-opacity pointer-events-none",
-                    loading ? "opacity-100" : "opacity-0",
-                ].join(" ")}
-            >
+            <div className={[
+                "absolute inset-0 flex items-center justify-center gap-2.5 rounded-2xl",
+                "bg-[#2AABEE]/10 dark:bg-[#2AABEE]/15 text-[#1D8DC0] dark:text-[#54C6F7]",
+                "text-[15px] font-semibold transition-opacity pointer-events-none",
+                loading ? "opacity-100" : "opacity-0",
+            ].join(" ")}>
                 <TelegramIcon className="w-5 h-5 shrink-0" />
                 Telegram…
             </div>
-            {/* Actual widget renders inside the container div via script */}
         </div>
-    );
-}
-
-function TelegramIcon({ className }: { className?: string }) {
-    return (
-        <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-            <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.833.941z" />
-        </svg>
     );
 }
 
 function LoginPage() {
     const { t } = useTranslation();
-    const { login, loginWithTelegram, isAuthenticated } = useAuth();
+    const { login, loginWithTelegram, loginWithMiniApp, isAuthenticated } = useAuth();
     const navigate = useNavigate();
     const [showPassword, setShowPassword] = useState(false);
     const [tgLoading, setTgLoading] = useState(false);
+    const miniApp = isMiniApp();
 
-    const {
-        register,
-        handleSubmit,
-        formState: { errors, isSubmitting },
-        setError,
-    } = useForm<LoginRequest>({
-        resolver: zodResolver(LoginRequestSchema),
-    });
+    const { register, handleSubmit, formState: { errors, isSubmitting }, setError } =
+        useForm<LoginRequest>({ resolver: zodResolver(LoginRequestSchema) });
 
     if (isAuthenticated) {
         navigate({ to: "/" });
@@ -126,7 +187,6 @@ function LoginPage() {
         } catch (err) {
             if (err instanceof ApiRequestError) {
                 if (err.status === 401 || err.status === 405) {
-                    // Could be a Telegram-only account trying classic login
                     const msg = err.message?.includes("Telegram")
                         ? t("login.telegramOnly")
                         : t("login.invalidCredentials");
@@ -138,48 +198,52 @@ function LoginPage() {
         }
     };
 
-    const handleTelegramAuth = useCallback(async (user: TelegramWidgetUser) => {
+    const handleTelegramResult = useCallback(async (
+        fn: () => Promise<{ isNewUser: boolean; telegramName: string | null }>
+    ) => {
         setTgLoading(true);
         try {
-            const payload: TelegramLoginRequest = {
-                id: user.id,
-                firstName: user.first_name,
-                lastName: user.last_name,
-                username: user.username,
-                photoUrl: user.photo_url,
-                authDate: user.auth_date,
-                hash: user.hash,
-            };
-            const { isNewUser, telegramName } = await loginWithTelegram(payload);
-            const displayName = telegramName ?? user.first_name;
-            if (isNewUser) {
-                toast.success(t("login.welcomeNew", { name: displayName }));
-            } else {
-                toast.success(t("login.welcomeBack"));
-            }
+            const { isNewUser, telegramName } = await fn();
+            const displayName = telegramName ?? getMiniAppUser()?.first_name ?? "";
+            toast.success(isNewUser
+                ? t("login.welcomeNew", { name: displayName })
+                : t("login.welcomeBack")
+            );
             navigate({ to: "/" });
         } catch (err) {
             if (err instanceof ApiRequestError) {
-                if (err.status === 400) {
-                    const msg = err.message?.includes("expired")
-                        ? t("login.telegramExpired")
+                const msg = err.status === 400
+                    ? (err.message?.includes("expired") ? t("login.telegramExpired") : t("login.telegramFailed"))
+                    : err.status === 401 ? t("login.invalidCredentials")
                         : t("login.telegramFailed");
-                    toast.error(msg);
-                } else if (err.status === 401) {
-                    toast.error(t("login.invalidCredentials"));
-                } else {
-                    toast.error(t("login.telegramFailed"));
-                }
+                toast.error(msg);
             } else {
                 toast.error(t("login.telegramFailed"));
             }
         } finally {
             setTgLoading(false);
         }
-    }, [loginWithTelegram, navigate, t]);
+    }, [loginWithMiniApp, navigate, t]);
+
+    const handleWidgetAuth = useCallback((user: TelegramWidgetUser) => {
+        handleTelegramResult(() => loginWithTelegram({
+            id: user.id,
+            firstName: user.first_name,
+            lastName: user.last_name,
+            username: user.username,
+            photoUrl: user.photo_url,
+            authDate: user.auth_date,
+            hash: user.hash,
+        }));
+    }, [handleTelegramResult, loginWithTelegram]);
 
     return (
         <div className="relative min-h-[100dvh] bg-surface flex flex-col items-center px-8 overflow-x-hidden">
+
+            {/* Language toggle */}
+            <div className="fixed top-4 right-4 z-20" style={{ animation: "login-fade-in 0.4s ease 0.1s both" }}>
+                <LanguageToggle />
+            </div>
 
             {/* Background */}
             <div className="fixed inset-0 pointer-events-none z-0">
@@ -194,41 +258,25 @@ function LoginPage() {
                     className="w-[80px] h-[80px] rounded-[24px] overflow-hidden shadow-lg shadow-black/15 mb-8 ring-2 ring-white/60 shrink-0"
                     style={{ animation: "login-fade-in 0.5s ease both" }}
                 >
-                    <img
-                        src="/login-avatar.jpg"
-                        alt="Zyrak"
-                        className="w-full h-full object-cover"
-                        draggable={false}
-                    />
+                    <img src="/login-avatar.jpg" alt="Zyrak" className="w-full h-full object-cover" draggable={false} />
                 </div>
 
-                {/* Title */}
-                <h1
-                    className="text-[22px] font-semibold tracking-tight font-display shrink-0"
-                    style={{ animation: "login-fade-in 0.5s ease 0.1s both" }}
-                >
+                <h1 className="text-[22px] font-semibold tracking-tight font-display shrink-0"
+                    style={{ animation: "login-fade-in 0.5s ease 0.1s both" }}>
                     Zyrak
                 </h1>
-                <p
-                    className="text-[13px] text-text-tertiary mt-1 mb-10 shrink-0"
-                    style={{ animation: "login-fade-in 0.5s ease 0.15s both" }}
-                >
+                <p className="text-[13px] text-text-tertiary mt-1 mb-10 shrink-0"
+                   style={{ animation: "login-fade-in 0.5s ease 0.15s both" }}>
                     {t("login.subtitle")}
                 </p>
 
                 {/* Classic login form */}
-                <form
-                    onSubmit={handleSubmit(onSubmit)}
-                    className="w-full shrink-0"
-                    style={{ animation: "login-slide-up 0.5s ease 0.2s both" }}
-                >
+                <form onSubmit={handleSubmit(onSubmit)} className="w-full shrink-0"
+                      style={{ animation: "login-slide-up 0.5s ease 0.2s both" }}>
                     <div className="rounded-3xl border border-black/[0.08] dark:border-white/[0.08] bg-white/60 dark:bg-white/[0.05] backdrop-blur-sm overflow-hidden mb-4">
                         <input
                             placeholder={t("login.usernamePlaceholder")}
-                            autoComplete="username"
-                            autoCapitalize="none"
-                            autoCorrect="off"
-                            spellCheck={false}
+                            autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false}
                             className="w-full bg-transparent px-4 h-14 text-base caret-primary-500 placeholder:text-text-tertiary focus:outline-none focus:bg-white/30 dark:focus:bg-white/8 transition-colors duration-200"
                             {...register("username")}
                         />
@@ -241,12 +289,9 @@ function LoginPage() {
                                 className="w-full bg-transparent px-4 h-14 pr-12 text-base caret-primary-500 placeholder:text-text-tertiary focus:outline-none focus:bg-white/30 dark:focus:bg-white/8 transition-colors duration-200"
                                 {...register("password")}
                             />
-                            <button
-                                type="button"
-                                onClick={() => setShowPassword((v) => !v)}
-                                className="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-full text-text-tertiary/60 active:bg-black/5 transition-colors duration-150"
-                                tabIndex={-1}
-                            >
+                            <button type="button" onClick={() => setShowPassword((v) => !v)}
+                                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-full text-text-tertiary/60 active:bg-black/5 transition-colors duration-150"
+                                    tabIndex={-1}>
                                 {showPassword ? <EyeOff className="w-[18px] h-[18px]" /> : <Eye className="w-[18px] h-[18px]" />}
                             </button>
                         </div>
@@ -260,65 +305,46 @@ function LoginPage() {
                         </div>
                     )}
 
-                    <Button
-                        type="submit"
-                        className="w-full h-14 text-[16px] font-semibold rounded-2xl"
-                        size="lg"
-                        loading={isSubmitting}
-                    >
-                        {!isSubmitting && (
-                            <>
-                                {t("login.signIn")}
-                                <ArrowRight className="w-5 h-5 ml-1" />
-                            </>
-                        )}
+                    <Button type="submit" className="w-full h-14 text-[16px] font-semibold rounded-2xl" size="lg" loading={isSubmitting}>
+                        {!isSubmitting && <>{t("login.signIn")}<ArrowRight className="w-5 h-5 ml-1" /></>}
                         {isSubmitting && t("login.signingIn")}
                     </Button>
                 </form>
 
                 {/* Divider */}
-                <div
-                    className="w-full flex items-center gap-3 my-5 shrink-0"
-                    style={{ animation: "login-fade-in 0.5s ease 0.3s both" }}
-                >
+                <div className="w-full flex items-center gap-3 my-5 shrink-0"
+                     style={{ animation: "login-fade-in 0.5s ease 0.3s both" }}>
                     <div className="flex-1 h-px bg-black/[0.08] dark:bg-white/[0.08]" />
-                    <span className="text-[12px] text-text-tertiary font-medium">{t("login.orDivider")}</span>
+                    <span className="text-[11px] text-text-tertiary font-medium text-center leading-snug max-w-[160px]">
+                        {t("login.orDivider")}
+                    </span>
                     <div className="flex-1 h-px bg-black/[0.08] dark:bg-white/[0.08]" />
                 </div>
 
-                {/* Telegram Login */}
-                <div
-                    className="w-full shrink-0"
-                    style={{ animation: "login-slide-up 0.5s ease 0.35s both" }}
-                >
-                    <TelegramButton onAuth={handleTelegramAuth} loading={tgLoading} />
+                {/* Telegram section — Mini App button or Widget */}
+                <div className="w-full shrink-0" style={{ animation: "login-slide-up 0.5s ease 0.35s both" }}>
+                    {miniApp
+                        ? <MiniAppTelegramButton
+                            onAuth={() => handleTelegramResult(loginWithMiniApp)}
+                            loading={tgLoading}
+                        />
+                        : <TelegramWidgetButton onAuth={handleWidgetAuth} loading={tgLoading} />
+                    }
                 </div>
             </div>
 
             {/* Footer */}
             <div className="shrink-0 pb-8">
-                <p
-                    className="text-[11px] text-text-tertiary/40 tracking-wider uppercase"
-                    style={{ animation: "login-fade-in 0.5s ease 0.4s both" }}
-                >
+                <p className="text-[11px] text-text-tertiary/40 tracking-wider uppercase"
+                   style={{ animation: "login-fade-in 0.5s ease 0.4s both" }}>
                     Zyrak
                 </p>
             </div>
 
             <style>{`
-                @keyframes login-fade-in {
-                    from { opacity: 0; }
-                    to { opacity: 1; }
-                }
-                @keyframes login-slide-up {
-                    from { opacity: 0; transform: translate3d(0, 16px, 0); }
-                    to { opacity: 1; transform: translate3d(0, 0, 0); }
-                }
-                /* Hide Telegram widget iframe border/background */
-                #tg-widget-container iframe {
-                    border-radius: 16px !important;
-                    width: 100% !important;
-                }
+                @keyframes login-fade-in { from { opacity: 0; } to { opacity: 1; } }
+                @keyframes login-slide-up { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+                #tg-widget-container iframe { border-radius: 16px !important; width: 100% !important; }
             `}</style>
         </div>
     );

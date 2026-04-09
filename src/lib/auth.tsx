@@ -17,6 +17,7 @@ interface AuthContextValue {
     isSuper: boolean;
     login: (credentials: LoginRequest) => Promise<void>;
     loginWithTelegram: (data: TelegramLoginRequest) => Promise<{ isNewUser: boolean; telegramName: string | null }>;
+    loginWithMiniApp: () => Promise<{ isNewUser: boolean; telegramName: string | null }>;
     logout: () => void;
     updateLocale: (locale: Locale) => Promise<void>;
 }
@@ -113,6 +114,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         };
     }, []);
 
+    const loginWithMiniApp = useCallback(async (): Promise<{ isNewUser: boolean; telegramName: string | null }> => {
+        const initData = window.Telegram?.WebApp?.initData;
+        if (!initData) throw new Error("Not running inside a Telegram Mini App");
+
+        const response = await api
+            .post("admin/auth/telegram/miniapp", { json: { initData } })
+            .json<LoginResponse>();
+
+        const authUser: AuthUser = {
+            username: response.username,
+            role: response.role,
+            ownerId: response.ownerId,
+            token: response.token,
+            plan: response.plan ?? "FREE",
+            locale: response.locale ?? "uz",
+            telegramName: response.telegramName ?? null,
+        };
+
+        persistUser(authUser);
+        setUser(authUser);
+        i18n.changeLanguage(authUser.locale);
+
+        return {
+            isNewUser: response.isNewUser ?? false,
+            telegramName: response.telegramName ?? null,
+        };
+    }, []);
+
     const logout = useCallback(() => {
         localStorage.removeItem(AUTH_STORAGE_KEY);
         setUser(null);
@@ -140,6 +169,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isSuper: user?.role === "SUPER_ADMIN",
         login,
         loginWithTelegram,
+        loginWithMiniApp,
         logout,
         updateLocale,
     };
