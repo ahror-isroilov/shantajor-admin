@@ -692,7 +692,10 @@ const uz = {
         "formatCsvDesc": "UTF-8, vergul yoki nuqtali vergul bilan ajratilgan",
         "formatJsonDesc": "Obyektlar massivi",
         "formatJsonNote": "expires_at: \"yyyy-MM-dd\" yoki ISO 8601 formatida, null bo'lishi mumkin",
-        "categoriesNote": "category ustuni uchun ruxsat etilgan qiymatlar:",
+        "apiFeature1": "Webhook orqali real vaqtda sinxronlash",
+        "apiFeature2": "REST API va oddiy autentifikatsiya",
+        "apiFeature3": "Avtomatik bilim yangilash",
+        "apiPlanNote": "ENTERPRISE rejasi",
     },} as const;
 
 export type UzTranslation = typeof uz;

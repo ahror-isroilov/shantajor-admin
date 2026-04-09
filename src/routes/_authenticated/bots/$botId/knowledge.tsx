@@ -2,8 +2,9 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeft, BookOpen, Plus, X, Save, Pencil,
-  Loader2, ChevronDown, Zap, Database, Clock,
+  Loader2, ChevronDown, Zap, Database,
   Upload, AlertCircle, CheckCircle2, Timer,
+  Globe, Code2,
 } from "lucide-react";
 import { CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -49,23 +50,6 @@ const CATEGORY_BG: Record<KnowledgeCategory, string> = {
 };
 
 const CATEGORY_ORDER: KnowledgeCategory[] = ["PRODUCT", "FAQ", "POLICY", "HOURS", "CONTACT"];
-
-const SOURCE_CARDS = [
-  {
-    nameKey: "knowledgeSources.businessApiName",
-    descKey: "knowledgeSources.businessApiDesc",
-    icon:    Database,
-    accent:  "bg-violet-50 dark:bg-violet-500/10 border-violet-100 dark:border-violet-500/20",
-    iconBg:  "bg-violet-100 dark:bg-violet-500/20 text-violet-600 dark:text-violet-400",
-  },
-  {
-    nameKey: "knowledgeSources.scheduledImportName",
-    descKey: "knowledgeSources.scheduledImportDesc",
-    icon:    Clock,
-    accent:  "bg-emerald-50 dark:bg-emerald-500/10 border-emerald-100 dark:border-emerald-500/20",
-    iconBg:  "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400",
-  },
-] as const;
 
 function KnowledgeFormDialog({
                                botId, open, onClose, initial, defaultCategory,
@@ -360,118 +344,126 @@ function DataSourcesSection({ botId }: { botId: number }) {
             <p className="text-[11px] text-text-tertiary text-center">{t("knowledgeSources.importPlanNote")}</p>
           </div>
 
-          {/* File format reference */}
-          <div className="border-t border-black/[0.06] dark:border-white/[0.08]">
-            <div className="px-5 py-3 bg-black/[0.02] dark:bg-white/[0.02]">
-              <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-wider">{t("knowledgeSources.importFormatsTitle")}</p>
-            </div>
+          {/* File format reference — compact tabbed */}
+          <FormatReference t={t} />
+        </div>
 
-            {/* Excel */}
-            <div className="px-5 py-4 border-b border-black/[0.04] dark:border-white/[0.06]">
-              <div className="flex items-center gap-2 mb-2.5">
-                <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-500/15">.xlsx</span>
-                <span className="text-xs text-text-secondary">{t("knowledgeSources.formatExcelDesc")}</span>
-              </div>
-              <div className="overflow-x-auto rounded-xl border border-black/[0.06] dark:border-white/[0.08]">
+        {/* Business API card */}
+        <BusinessApiCard t={t} />
+      </div>
+  );
+}
+
+function FormatReference({ t }: { t: (k: string) => string }) {
+  const [fmt, setFmt] = useState<"xlsx" | "csv" | "json">("xlsx");
+  return (
+      <div className="border-t border-black/[0.06] dark:border-white/[0.08]">
+        <div className="px-4 pt-3 pb-2 flex items-center justify-between">
+          <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-wider">{t("knowledgeSources.importFormatsTitle")}</p>
+          <div className="flex gap-1">
+            {(["xlsx", "csv", "json"] as const).map((f) => (
+                <button
+                    key={f}
+                    onClick={() => setFmt(f)}
+                    className={cn(
+                        "px-2.5 py-0.5 rounded-md text-[11px] font-bold transition-all",
+                        fmt === f
+                            ? f === "xlsx" ? "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400"
+                                : f === "csv" ? "bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-400"
+                                    : "bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400"
+                            : "text-text-tertiary hover:bg-black/[0.05] dark:hover:bg-white/[0.06]",
+                    )}
+                >.{f}</button>
+            ))}
+          </div>
+        </div>
+
+        <div className="px-4 pb-3">
+          {fmt === "xlsx" && (
+              <div className="overflow-x-auto rounded-lg border border-black/[0.06] dark:border-white/[0.08]">
                 <table className="w-full text-[11px]">
                   <thead>
                   <tr className="bg-black/[0.03] dark:bg-white/[0.04]">
                     {["key *", "value *", "category", "expires_at"].map((h) => (
-                        <th key={h} className="text-left px-3 py-2 font-semibold text-text-secondary border-b border-black/[0.05] dark:border-white/[0.06] whitespace-nowrap">
-                          {h}
-                        </th>
+                        <th key={h} className="text-left px-2.5 py-1.5 font-semibold text-text-secondary border-b border-black/[0.05] dark:border-white/[0.06] whitespace-nowrap">{h}</th>
                     ))}
                   </tr>
                   </thead>
                   <tbody>
                   <tr className="border-b border-black/[0.03] dark:border-white/[0.04]">
-                    <td className="px-3 py-2 font-mono text-text-primary">wifi_password</td>
-                    <td className="px-3 py-2 text-text-secondary">guest123</td>
-                    <td className="px-3 py-2 text-text-tertiary">PRODUCT</td>
-                    <td className="px-3 py-2 text-text-tertiary">2025-06-30</td>
+                    <td className="px-2.5 py-1.5 font-mono text-text-primary">wifi_password</td>
+                    <td className="px-2.5 py-1.5 text-text-secondary">guest123</td>
+                    <td className="px-2.5 py-1.5 text-text-tertiary">PRODUCT</td>
+                    <td className="px-2.5 py-1.5 text-text-tertiary">2025-06-30</td>
                   </tr>
                   <tr>
-                    <td className="px-3 py-2 font-mono text-text-primary">opening_hours</td>
-                    <td className="px-3 py-2 text-text-secondary">Mon–Sat 9–21</td>
-                    <td className="px-3 py-2 text-text-tertiary">HOURS</td>
-                    <td className="px-3 py-2 text-text-tertiary/50 italic">—</td>
+                    <td className="px-2.5 py-1.5 font-mono text-text-primary">opening_hours</td>
+                    <td className="px-2.5 py-1.5 text-text-secondary">Mon–Sat 9–21</td>
+                    <td className="px-2.5 py-1.5 text-text-tertiary">HOURS</td>
+                    <td className="px-2.5 py-1.5 text-text-tertiary/50 italic">—</td>
                   </tr>
                   </tbody>
                 </table>
               </div>
-            </div>
-
-            {/* CSV */}
-            <div className="px-5 py-4 border-b border-black/[0.04] dark:border-white/[0.06]">
-              <div className="flex items-center gap-2 mb-2.5">
-                <span className="text-xs font-bold text-blue-700 dark:text-blue-400 px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-500/15">.csv</span>
-                <span className="text-xs text-text-secondary">{t("knowledgeSources.formatCsvDesc")}</span>
-              </div>
-              <pre className="text-[11px] font-mono text-text-secondary bg-black/[0.03] dark:bg-white/[0.04] rounded-xl px-4 py-3 overflow-x-auto border border-black/[0.05] dark:border-white/[0.06] leading-relaxed">{`key,value,category,expires_at
+          )}
+          {fmt === "csv" && (
+              <pre className="text-[11px] font-mono text-text-secondary bg-black/[0.03] dark:bg-white/[0.04] rounded-lg px-3 py-2.5 overflow-x-auto border border-black/[0.05] dark:border-white/[0.06] leading-relaxed">{`key,value,category,expires_at
 wifi_password,guest123,PRODUCT,2025-06-30
-opening_hours,"Mon-Sat 9-21",HOURS,
-return_policy,30 days no questions,POLICY,`}</pre>
-            </div>
+opening_hours,"Mon-Sat 9-21",HOURS,`}</pre>
+          )}
+          {fmt === "json" && (
+              <pre className="text-[11px] font-mono text-text-secondary bg-black/[0.03] dark:bg-white/[0.04] rounded-lg px-3 py-2.5 overflow-x-auto border border-black/[0.05] dark:border-white/[0.06] leading-relaxed">{`[{"key":"wifi_password","value":"guest123",
+  "category":"PRODUCT","expires_at":"2025-06-30"},
+ {"key":"opening_hours","value":"Mon-Sat 9-21",
+  "category":"HOURS","expires_at":null}]`}</pre>
+          )}
+          <div className="flex flex-wrap gap-1 mt-2">
+            {["PRODUCT","FAQ","POLICY","CONTACT","HOURS"].map((c) => (
+                <span key={c} className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-black/[0.04] dark:bg-white/[0.06] text-text-tertiary">{c}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+  );
+}
 
-            {/* JSON */}
-            <div className="px-5 py-4 border-b border-black/[0.04] dark:border-white/[0.06]">
-              <div className="flex items-center gap-2 mb-2.5">
-                <span className="text-xs font-bold text-amber-700 dark:text-amber-400 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-500/15">.json</span>
-                <span className="text-xs text-text-secondary">{t("knowledgeSources.formatJsonDesc")}</span>
-              </div>
-              <pre className="text-[11px] font-mono text-text-secondary bg-black/[0.03] dark:bg-white/[0.04] rounded-xl px-4 py-3 overflow-x-auto border border-black/[0.05] dark:border-white/[0.06] leading-relaxed">{`[
-  {
-    "key": "wifi_password",
-    "value": "guest123",
-    "category": "PRODUCT",
-    "expires_at": "2025-06-30"
-  },
-  {
-    "key": "opening_hours",
-    "value": "Mon-Sat 9-21",
-    "category": "HOURS",
-    "expires_at": null
-  }
-]`}</pre>
-              <p className="text-[11px] text-text-tertiary mt-2">{t("knowledgeSources.formatJsonNote")}</p>
+function BusinessApiCard({ t }: { t: (k: string) => string }) {
+  const features = [
+    { icon: Globe, text: t("knowledgeSources.apiFeature1") },
+    { icon: Code2, text: t("knowledgeSources.apiFeature2") },
+    { icon: Zap, text: t("knowledgeSources.apiFeature3") },
+  ];
+  return (
+      <div className="rounded-2xl overflow-hidden border border-violet-200 dark:border-violet-500/20 bg-gradient-to-br from-violet-50 via-white to-indigo-50 dark:from-violet-950/30 dark:via-[#111] dark:to-indigo-950/20">
+        <div className="flex items-center justify-between px-5 pt-5 pb-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-violet-500 flex items-center justify-center shrink-0 shadow-md shadow-violet-500/30">
+              <Database className="w-5 h-5 text-white" />
             </div>
-
-            {/* Category reference */}
-            <div className="px-5 py-3 flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] text-text-tertiary mr-1">{t("knowledgeSources.categoriesNote")}</span>
-              {["PRODUCT", "FAQ", "POLICY", "CONTACT", "HOURS"].map((cat) => (
-                  <span key={cat} className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary">
-                                {cat}
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-bold text-text-primary">{t("knowledgeSources.businessApiName")}</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-500/20 text-violet-600 dark:text-violet-400 uppercase tracking-wide whitespace-nowrap">
+                                {t("knowledgeSources.comingSoon")}
                             </span>
-              ))}
+              </div>
+              <p className="text-xs text-text-secondary mt-0.5">{t("knowledgeSources.businessApiDesc")}</p>
             </div>
           </div>
         </div>
-
-        {/* Coming-soon integrations */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          {SOURCE_CARDS.map((src) => {
-            const Icon = src.icon;
-            return (
-                <div key={src.nameKey} className={cn("flex items-start gap-4 p-5 rounded-2xl border", src.accent)}>
-                  <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0", src.iconBg)}>
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                      <span className="text-sm font-semibold text-text-primary">{t(src.nameKey)}</span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/[0.07] dark:bg-white/[0.10] text-text-tertiary uppercase tracking-wide whitespace-nowrap shrink-0">
-                                        {t("knowledgeSources.comingSoon")}
-                                    </span>
-                    </div>
-                    <p className="text-xs text-text-secondary leading-relaxed mb-3">{t(src.descKey)}</p>
-                    <button disabled className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-black/[0.06] dark:bg-white/[0.08] text-text-tertiary cursor-not-allowed opacity-60">
-                      {t("knowledgeSources.connectBtn")}
-                    </button>
-                  </div>
-                </div>
-            );
-          })}
+        <div className="px-5 pb-3 space-y-1.5">
+          {features.map(({ icon: Icon, text }, i) => (
+              <div key={i} className="flex items-center gap-2">
+                <Icon className="w-3.5 h-3.5 text-violet-400 shrink-0" />
+                <span className="text-xs text-text-secondary">{text}</span>
+              </div>
+          ))}
+        </div>
+        <div className="px-5 py-3 border-t border-violet-100 dark:border-violet-500/10 flex items-center justify-between">
+          <button disabled className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-violet-100 dark:bg-violet-500/20 text-violet-400 cursor-not-allowed opacity-60">
+            {t("knowledgeSources.connectBtn")}
+          </button>
+          <span className="text-[11px] text-text-tertiary">{t("knowledgeSources.apiPlanNote")}</span>
         </div>
       </div>
   );

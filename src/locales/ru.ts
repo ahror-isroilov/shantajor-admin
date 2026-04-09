@@ -692,7 +692,10 @@ const ru = {
         "formatCsvDesc": "UTF-8, разделитель — запятая или точка с запятой",
         "formatJsonDesc": "Массив объектов",
         "formatJsonNote": "expires_at: формат «yyyy-MM-dd» или ISO 8601, допускается null",
-        "categoriesNote": "Допустимые значения для столбца category:",
+        "apiFeature1": "Синхронизация в реальном времени через webhook",
+        "apiFeature2": "REST API с простой аутентификацией",
+        "apiFeature3": "Автоматическое обновление знаний",
+        "apiPlanNote": "Тариф ENTERPRISE",
     },
 } as const;
 
