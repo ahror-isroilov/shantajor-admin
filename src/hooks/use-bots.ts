@@ -15,6 +15,7 @@ import type {
     KnowledgeItem,
     KnowledgeSummary,
     UpsertKnowledge,
+    ImportJob,
     PageDto,
     InsightsSummary,
     UnansweredMessage,
@@ -112,7 +113,11 @@ export function useUpdateBot(botId: number) {
             qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
             toast.success(i18n.t("toast.botUpdated"));
         },
-        onError: () => toast.error(i18n.t("toast.error")),
+        onError: (error) => {
+            if (!(error instanceof PlanLimitError)) {
+                toast.error(i18n.t("toast.error"));
+            }
+        },
     });
 }
 
@@ -247,7 +252,11 @@ export function useUpdateBotConfig(botId: number) {
             qc.invalidateQueries({ queryKey: queryKeys.bots.detail(botId) });
             toast.success(i18n.t("toast.configSaved"));
         },
-        onError: () => toast.error(i18n.t("toast.error")),
+        onError: (error) => {
+            if (!(error instanceof PlanLimitError)) {
+                toast.error(i18n.t("toast.error"));
+            }
+        },
     });
 }
 
@@ -326,7 +335,66 @@ export function useDeleteKnowledge(botId: number) {
             qc.invalidateQueries({ queryKey: queryKeys.bots.knowledge(botId) });
             qc.invalidateQueries({ queryKey: queryKeys.bots.knowledgeSummary(botId) });
         },
-        onError: () => toast.error(i18n.t("toast.error")),
+        onError: (error) => {
+            if (!(error instanceof PlanLimitError)) {
+                toast.error(i18n.t("toast.error"));
+            }
+        },
+    });
+}
+
+export function useStartImport(botId: number) {
+    return useMutation({
+        mutationFn: async ({
+                               file,
+                               defaultCategory,
+                           }: {
+            file: File;
+            defaultCategory?: string;
+        }): Promise<{ jobId: string }> => {
+            try {
+                const form = new FormData();
+                form.append("file", file);
+                if (defaultCategory) form.append("defaultCategory", defaultCategory);
+                return await api
+                    .post(`admin/bots/${botId}/knowledge/import`, { body: form })
+                    .json<{ jobId: string }>();
+            } catch (error) {
+                return handleApiError(error);
+            }
+        },
+        onError: (error) => {
+            if (!(error instanceof PlanLimitError)) {
+                toast.error(i18n.t("toast.error"));
+            }
+        },
+    });
+}
+
+export function useImportJobStatus(botId: number, jobId: string | null) {
+    const qc = useQueryClient();
+    return useQuery({
+        queryKey: ["importJob", botId, jobId],
+        enabled: jobId !== null,
+        refetchInterval: (query) => {
+            const status = (query.state.data as ImportJob | undefined)?.status;
+            if (status === "COMPLETED" || status === "FAILED") return false;
+            return 1500;
+        },
+        queryFn: async (): Promise<ImportJob> => {
+            try {
+                const data = await api
+                    .get(`admin/bots/${botId}/knowledge/import/${jobId}`)
+                    .json<ImportJob>();
+                if (data.status === "COMPLETED") {
+                    qc.invalidateQueries({ queryKey: queryKeys.bots.knowledge(botId) });
+                    qc.invalidateQueries({ queryKey: queryKeys.bots.knowledgeSummary(botId) });
+                }
+                return data;
+            } catch (error) {
+                return handleApiError(error);
+            }
+        },
     });
 }
 

@@ -40,6 +40,8 @@ export {
     useInfiniteKnowledge,
     useUpsertKnowledge,
     useDeleteKnowledge,
+    useStartImport,
+    useImportJobStatus,
     useInsightsSummary,
     useInsightsUnanswered,
     useInsightsTopQuestions,

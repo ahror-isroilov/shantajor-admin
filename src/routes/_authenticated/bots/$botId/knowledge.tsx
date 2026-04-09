@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeft, BookOpen, Plus, X, Save, Pencil,
   Loader2, ChevronDown, Zap, Database, Clock,
+  Upload, AlertCircle, CheckCircle2, Timer,
 } from "lucide-react";
 import { CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -16,10 +17,13 @@ import { UpsertKnowledgeSchema } from "@/lib/schemas";
 import {
   useBotDetail, useBotKnowledgeSummary,
   useInfiniteKnowledge, useUpsertKnowledge, useDeleteKnowledge,
+  useStartImport, useImportJobStatus,
 } from "@/hooks";
 import { cn } from "@/lib/utils";
 import { useHaptics } from "@/hooks/use-haptics";
 import { useTranslation } from "react-i18next";
+import { addDays, addMonths, formatDistanceToNow } from "date-fns";
+import { ru } from "date-fns/locale";
 import type { UpsertKnowledge, KnowledgeItem, KnowledgeCategory } from "@/lib/types";
 
 export const Route = createFileRoute("/_authenticated/bots/$botId/knowledge")({
@@ -74,22 +78,38 @@ function KnowledgeFormDialog({
 }) {
   const { t } = useTranslation();
   const upsert = useUpsertKnowledge(botId);
+
+  const EXPIRY_OPTIONS = [
+    { label: t("bots.detail.knowledge.expiry.never"), value: null },
+    { label: "7 " + t("bots.detail.knowledge.expiry.days"), value: () => addDays(new Date(), 7).toISOString() },
+    { label: "30 " + t("bots.detail.knowledge.expiry.days"), value: () => addDays(new Date(), 30).toISOString() },
+    { label: "6 " + t("bots.detail.knowledge.expiry.months"), value: () => addMonths(new Date(), 6).toISOString() },
+    { label: "12 " + t("bots.detail.knowledge.expiry.months"), value: () => addMonths(new Date(), 12).toISOString() },
+  ];
+
+  const [expiryIdx, setExpiryIdx] = useState(0);
+
   const { register, handleSubmit, reset, formState: { errors } } = useForm<UpsertKnowledge>({
     resolver: zodResolver(UpsertKnowledgeSchema),
     defaultValues: initial
-        ? { category: initial.category, itemKey: initial.itemKey, itemValue: initial.itemValue }
-        : { category: defaultCategory ?? "PRODUCT", itemKey: "", itemValue: "" },
+        ? { category: initial.category, itemKey: initial.itemKey, itemValue: initial.itemValue, expiresAt: initial.expiresAt ?? null }
+        : { category: defaultCategory ?? "PRODUCT", itemKey: "", itemValue: "", expiresAt: null },
   });
 
   useEffect(() => {
     if (open) {
       reset(initial
-          ? { category: initial.category, itemKey: initial.itemKey, itemValue: initial.itemValue }
-          : { category: defaultCategory ?? "PRODUCT", itemKey: "", itemValue: "" });
+          ? { category: initial.category, itemKey: initial.itemKey, itemValue: initial.itemValue, expiresAt: initial.expiresAt ?? null }
+          : { category: defaultCategory ?? "PRODUCT", itemKey: "", itemValue: "", expiresAt: null });
+      setExpiryIdx(0);
     }
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const onSubmit = (data: UpsertKnowledge) => upsert.mutate(data, { onSuccess: onClose });
+  const onSubmit = (data: UpsertKnowledge) => {
+    const opt = EXPIRY_OPTIONS[expiryIdx];
+    const expiresAt = !opt || opt.value === null ? null : typeof opt.value === "function" ? opt.value() : null;
+    upsert.mutate({ ...data, expiresAt }, { onSuccess: onClose });
+  };
 
   return (
       <Dialog open={open} onClose={onClose} panelClassName="animate-pop">
@@ -132,6 +152,30 @@ function KnowledgeFormDialog({
               className="min-h-[80px]"
               {...register("itemValue")}
           />
+          {/* Expiry picker */}
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-text-secondary">
+              <Timer className="w-3.5 h-3.5 inline mr-1 mb-0.5" />
+              {t("bots.detail.knowledge.expiry.label")}
+            </label>
+            <div className="flex gap-1.5 flex-wrap">
+              {EXPIRY_OPTIONS.map((opt, i) => (
+                  <button
+                      key={i}
+                      type="button"
+                      onClick={() => setExpiryIdx(i)}
+                      className={cn(
+                          "px-3 py-1 rounded-full text-xs font-semibold transition-all",
+                          i === expiryIdx
+                              ? "bg-primary-500 text-white"
+                              : "bg-black/[0.05] dark:bg-white/[0.07] text-text-secondary hover:bg-black/[0.08] dark:hover:bg-white/[0.10]",
+                      )}
+                  >
+                    {opt.label}
+                  </button>
+              ))}
+            </div>
+          </div>
         </DialogBody>
         <DialogFooter>
           <Button type="button" variant="ghost" onClick={onClose} className="whitespace-nowrap">
@@ -146,27 +190,270 @@ function KnowledgeFormDialog({
   );
 }
 
-function DataSourcesSection() {
+function DataSourcesSection({ botId }: { botId: number }) {
   const { t } = useTranslation();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [jobId, setJobId] = useState<string | null>(null);
+  const [defaultCategory, setDefaultCategory] = useState<string>("PRODUCT");
+  const [dragOver, setDragOver] = useState(false);
+
+  const startImport = useStartImport(botId);
+  const jobQuery = useImportJobStatus(botId, jobId);
+  const job = jobQuery.data;
+
+  const handleFile = (file: File) => {
+    if (!file) return;
+    const allowed = ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "text/csv", "application/json", "text/plain"];
+    if (!allowed.includes(file.type) && !file.name.match(/\.(xlsx|csv|json)$/i)) return;
+    if (file.size > 5 * 1024 * 1024) return;
+    startImport.mutate({ file, defaultCategory }, {
+      onSuccess: (data) => setJobId(data.jobId),
+    });
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragOver(false);
+    const file = e.dataTransfer.files[0];
+    if (file) handleFile(file);
+  };
+
+  const resetJob = () => { setJobId(null); };
+
+  const isRunning = job && (job.status === "QUEUED" || job.status === "PROCESSING");
+
   return (
-      <div className="space-y-4 animate-in">
-        <div className="mb-2">
-          <h2 className="text-base font-bold text-text-primary mb-1">
-            {t("knowledgeSources.sourcesTitle")}
-          </h2>
-          <p className="text-sm text-text-secondary leading-relaxed">
-            {t("knowledgeSources.sourcesDesc")}
-          </p>
+      <div className="space-y-5 animate-in">
+
+        {/* File Import card */}
+        <div className="rounded-2xl border border-black/[0.08] dark:border-white/[0.10] overflow-hidden">
+          <div className="flex items-center gap-3 px-5 py-4 border-b border-black/[0.06] dark:border-white/[0.08]">
+            <div className="w-9 h-9 rounded-xl bg-primary-100 dark:bg-primary-500/20 flex items-center justify-center shrink-0">
+              <Zap className="w-4 h-4 text-primary-600 dark:text-primary-400" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-bold text-text-primary">{t("knowledgeSources.importTitle")}</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-100 dark:bg-primary-500/20 text-primary-600 dark:text-primary-400 uppercase tracking-wide whitespace-nowrap">
+                                {t("knowledgeSources.newBadge")}
+                            </span>
+              </div>
+              <p className="text-xs text-text-secondary mt-0.5">{t("knowledgeSources.importDesc")}</p>
+            </div>
+          </div>
+
+          {/* Upload zone */}
+          <div className="px-5 py-5 space-y-3">
+            {/* Job result */}
+            {job && !isRunning && (
+                <div className={cn(
+                    "flex items-start gap-3 p-4 rounded-xl border",
+                    job.status === "COMPLETED"
+                        ? "bg-emerald-50 dark:bg-emerald-500/10 border-emerald-100 dark:border-emerald-500/20"
+                        : "bg-red-50 dark:bg-red-500/10 border-red-100 dark:border-red-500/20",
+                )}>
+                  {job.status === "COMPLETED"
+                      ? <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      : <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                  }
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-text-primary">
+                      {job.status === "COMPLETED"
+                          ? t("knowledgeSources.importDone", { count: job.imported ?? 0 })
+                          : t("knowledgeSources.importFailed")}
+                    </p>
+                    {job.status === "COMPLETED" && (
+                        <p className="text-xs text-text-secondary mt-0.5">
+                          {t("knowledgeSources.importStats", {
+                            imported: job.imported ?? 0,
+                            skipped: job.skipped ?? 0,
+                            failed: job.failed ?? 0,
+                          })}
+                        </p>
+                    )}
+                    {job.errorMessage && (
+                        <p className="text-xs text-red-600 mt-0.5">{job.errorMessage}</p>
+                    )}
+                    {job.errors && job.errors.length > 0 && (
+                        <div className="mt-2 space-y-1">
+                          {job.errors.slice(0, 5).map((e, i) => (
+                              <p key={i} className="text-[11px] text-red-600 font-mono">
+                                Row {e.row}{e.key ? ` (${e.key})` : ""}: {e.reason}
+                              </p>
+                          ))}
+                          {job.errors.length > 5 && (
+                              <p className="text-[11px] text-text-tertiary">+{job.errors.length - 5} more</p>
+                          )}
+                        </div>
+                    )}
+                  </div>
+                  <button onClick={resetJob} className="shrink-0 p-1 text-text-tertiary hover:text-text-secondary">
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+            )}
+
+            {/* Drop zone */}
+            {!job && (
+                <>
+                  <div
+                      onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+                      onDragLeave={() => setDragOver(false)}
+                      onDrop={handleDrop}
+                      onClick={() => fileInputRef.current?.click()}
+                      className={cn(
+                          "flex flex-col items-center justify-center gap-2 px-6 py-8 rounded-xl border-2 border-dashed cursor-pointer transition-all text-center",
+                          dragOver
+                              ? "border-primary-400 bg-primary-50 dark:bg-primary-500/10"
+                              : "border-black/[0.10] dark:border-white/[0.12] bg-black/[0.02] dark:bg-white/[0.02] hover:border-primary-300 hover:bg-primary-50/50 dark:hover:bg-primary-500/5",
+                          startImport.isPending && "pointer-events-none opacity-60",
+                      )}
+                  >
+                    <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept=".xlsx,.csv,.json"
+                        className="sr-only"
+                        onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); }}
+                    />
+                    {startImport.isPending
+                        ? <Loader2 className="w-8 h-8 text-primary-400 animate-spin" />
+                        : <Upload className="w-8 h-8 text-text-tertiary" />
+                    }
+                    <div>
+                      <p className="text-sm font-semibold text-text-primary">{t("knowledgeSources.importDropTitle")}</p>
+                      <p className="text-xs text-text-tertiary mt-0.5">{t("knowledgeSources.importDropHint")}</p>
+                    </div>
+                  </div>
+
+                  {/* Default category */}
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-text-secondary shrink-0">{t("knowledgeSources.importDefaultCat")}</span>
+                    <div className="relative">
+                      <select
+                          value={defaultCategory}
+                          onChange={(e) => setDefaultCategory(e.target.value)}
+                          className="appearance-none rounded-lg border border-border-subtle bg-white/50 dark:bg-white/[0.06] pl-3 pr-8 py-1.5 text-xs text-text-primary"
+                      >
+                        {["PRODUCT","FAQ","POLICY","CONTACT","HOURS"].map((c) => (
+                            <option key={c} value={c}>{c}</option>
+                        ))}
+                      </select>
+                      <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-text-tertiary pointer-events-none" />
+                    </div>
+                  </div>
+                </>
+            )}
+
+            {/* Progress */}
+            {isRunning && (
+                <div className="flex items-center gap-3 p-4 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.06]">
+                  <Loader2 className="w-4 h-4 text-primary-400 animate-spin shrink-0" />
+                  <div>
+                    <p className="text-sm font-medium text-text-primary">{t("knowledgeSources.importProcessing")}</p>
+                    <p className="text-xs text-text-tertiary">{job.status}</p>
+                  </div>
+                </div>
+            )}
+
+            <p className="text-[11px] text-text-tertiary text-center">{t("knowledgeSources.importPlanNote")}</p>
+          </div>
+
+          {/* File format reference */}
+          <div className="border-t border-black/[0.06] dark:border-white/[0.08]">
+            <div className="px-5 py-3 bg-black/[0.02] dark:bg-white/[0.02]">
+              <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-wider">{t("knowledgeSources.importFormatsTitle")}</p>
+            </div>
+
+            {/* Excel */}
+            <div className="px-5 py-4 border-b border-black/[0.04] dark:border-white/[0.06]">
+              <div className="flex items-center gap-2 mb-2.5">
+                <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-500/15">.xlsx</span>
+                <span className="text-xs text-text-secondary">{t("knowledgeSources.formatExcelDesc")}</span>
+              </div>
+              <div className="overflow-x-auto rounded-xl border border-black/[0.06] dark:border-white/[0.08]">
+                <table className="w-full text-[11px]">
+                  <thead>
+                  <tr className="bg-black/[0.03] dark:bg-white/[0.04]">
+                    {["key *", "value *", "category", "expires_at"].map((h) => (
+                        <th key={h} className="text-left px-3 py-2 font-semibold text-text-secondary border-b border-black/[0.05] dark:border-white/[0.06] whitespace-nowrap">
+                          {h}
+                        </th>
+                    ))}
+                  </tr>
+                  </thead>
+                  <tbody>
+                  <tr className="border-b border-black/[0.03] dark:border-white/[0.04]">
+                    <td className="px-3 py-2 font-mono text-text-primary">wifi_password</td>
+                    <td className="px-3 py-2 text-text-secondary">guest123</td>
+                    <td className="px-3 py-2 text-text-tertiary">PRODUCT</td>
+                    <td className="px-3 py-2 text-text-tertiary">2025-06-30</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3 py-2 font-mono text-text-primary">opening_hours</td>
+                    <td className="px-3 py-2 text-text-secondary">Mon–Sat 9–21</td>
+                    <td className="px-3 py-2 text-text-tertiary">HOURS</td>
+                    <td className="px-3 py-2 text-text-tertiary/50 italic">—</td>
+                  </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* CSV */}
+            <div className="px-5 py-4 border-b border-black/[0.04] dark:border-white/[0.06]">
+              <div className="flex items-center gap-2 mb-2.5">
+                <span className="text-xs font-bold text-blue-700 dark:text-blue-400 px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-500/15">.csv</span>
+                <span className="text-xs text-text-secondary">{t("knowledgeSources.formatCsvDesc")}</span>
+              </div>
+              <pre className="text-[11px] font-mono text-text-secondary bg-black/[0.03] dark:bg-white/[0.04] rounded-xl px-4 py-3 overflow-x-auto border border-black/[0.05] dark:border-white/[0.06] leading-relaxed">{`key,value,category,expires_at
+wifi_password,guest123,PRODUCT,2025-06-30
+opening_hours,"Mon-Sat 9-21",HOURS,
+return_policy,30 days no questions,POLICY,`}</pre>
+            </div>
+
+            {/* JSON */}
+            <div className="px-5 py-4 border-b border-black/[0.04] dark:border-white/[0.06]">
+              <div className="flex items-center gap-2 mb-2.5">
+                <span className="text-xs font-bold text-amber-700 dark:text-amber-400 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-500/15">.json</span>
+                <span className="text-xs text-text-secondary">{t("knowledgeSources.formatJsonDesc")}</span>
+              </div>
+              <pre className="text-[11px] font-mono text-text-secondary bg-black/[0.03] dark:bg-white/[0.04] rounded-xl px-4 py-3 overflow-x-auto border border-black/[0.05] dark:border-white/[0.06] leading-relaxed">{`[
+  {
+    "key": "wifi_password",
+    "value": "guest123",
+    "category": "PRODUCT",
+    "expires_at": "2025-06-30"
+  },
+  {
+    "key": "opening_hours",
+    "value": "Mon-Sat 9-21",
+    "category": "HOURS",
+    "expires_at": null
+  }
+]`}</pre>
+              <p className="text-[11px] text-text-tertiary mt-2">{t("knowledgeSources.formatJsonNote")}</p>
+            </div>
+
+            {/* Category reference */}
+            <div className="px-5 py-3 flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] text-text-tertiary mr-1">{t("knowledgeSources.categoriesNote")}</span>
+              {["PRODUCT", "FAQ", "POLICY", "CONTACT", "HOURS"].map((cat) => (
+                  <span key={cat} className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary">
+                                {cat}
+                            </span>
+              ))}
+            </div>
+          </div>
         </div>
 
+        {/* Coming-soon integrations */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
           {SOURCE_CARDS.map((src) => {
             const Icon = src.icon;
             return (
-                <div
-                    key={src.nameKey}
-                    className={cn("flex items-start gap-4 p-5 rounded-2xl border", src.accent)}
-                >
+                <div key={src.nameKey} className={cn("flex items-start gap-4 p-5 rounded-2xl border", src.accent)}>
                   <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0", src.iconBg)}>
                     <Icon className="w-5 h-5" />
                   </div>
@@ -178,21 +465,13 @@ function DataSourcesSection() {
                                     </span>
                     </div>
                     <p className="text-xs text-text-secondary leading-relaxed mb-3">{t(src.descKey)}</p>
-                    <button
-                        disabled
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-black/[0.06] dark:bg-white/[0.08] text-text-tertiary cursor-not-allowed opacity-60"
-                    >
+                    <button disabled className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-black/[0.06] dark:bg-white/[0.08] text-text-tertiary cursor-not-allowed opacity-60">
                       {t("knowledgeSources.connectBtn")}
                     </button>
                   </div>
                 </div>
             );
           })}
-        </div>
-
-        <div className="flex items-start gap-3 px-4 py-3 rounded-2xl bg-black/[0.025] dark:bg-white/[0.04] border border-black/[0.04] dark:border-white/[0.06]">
-          <Zap className="w-4 h-4 text-primary-400 shrink-0 mt-0.5" />
-          <p className="text-xs text-text-secondary leading-relaxed">{t("knowledgeSources.roadmapNote")}</p>
         </div>
       </div>
   );
@@ -243,59 +522,85 @@ function ManualEntriesSection({ botId }: { botId: number }) {
   const closeDialog = () => { setDialogOpen(false); setEditingItem(null); };
 
   // Compact item row — used in both mobile and desktop
-  const renderItem = (item: KnowledgeItem, idx: number, total: number) => (
-      <div
-          key={item.id}
-          className={cn(
-              "flex items-center gap-3 px-3 py-2.5 group transition-colors hover:bg-black/[0.03] dark:hover:bg-white/[0.04]",
-              idx === 0 && "rounded-t-xl",
-              idx === total - 1 && "rounded-b-xl",
-          )}
-      >
-        <div className={cn("w-1.5 h-1.5 rounded-full shrink-0", CATEGORY_BG[item.category])} />
-        <div className="flex-1 min-w-0">
-          <div className="flex items-baseline gap-2">
-            <span className="text-sm font-semibold text-text-primary truncate">{item.itemKey}</span>
-            <span className="text-xs text-text-tertiary truncate flex-1 hidden sm:block">{item.itemValue}</span>
+  const renderItem = (item: KnowledgeItem, idx: number, total: number) => {
+    const hasExpiry = !!item.expiresAt;
+    const isExpired = hasExpiry && new Date(item.expiresAt!) < new Date();
+    const expiryLabel = hasExpiry
+        ? formatDistanceToNow(new Date(item.expiresAt!), { addSuffix: true, locale: ru })
+        : null;
+
+    return (
+        <div
+            key={item.id}
+            className={cn(
+                "flex items-center gap-3 px-3 py-2.5 group transition-colors hover:bg-black/[0.03] dark:hover:bg-white/[0.04]",
+                idx === 0 && "rounded-t-xl",
+                idx === total - 1 && "rounded-b-xl",
+            )}
+        >
+          <div className={cn("w-1.5 h-1.5 rounded-full shrink-0", CATEGORY_BG[item.category])} />
+          <div className="flex-1 min-w-0">
+            <div className="flex items-baseline gap-2 min-w-0">
+              <span className="text-sm font-semibold text-text-primary truncate">{item.itemKey}</span>
+              <span className="text-xs text-text-tertiary truncate flex-1 hidden sm:block">{item.itemValue}</span>
+            </div>
+            <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+              <p className="text-xs text-text-tertiary truncate sm:hidden">{item.itemValue}</p>
+              {expiryLabel && (
+                  <span className={cn(
+                      "text-[10px] font-semibold px-1.5 py-0.5 rounded-md inline-flex items-center gap-0.5",
+                      isExpired
+                          ? "bg-red-50 dark:bg-red-500/15 text-red-500"
+                          : "bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400",
+                  )}>
+                            <Timer className="w-2.5 h-2.5 shrink-0" />
+                    {expiryLabel}
+                        </span>
+              )}
+              {item.source && item.source !== "MANUAL" && (
+                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400">
+                            {item.source}
+                        </span>
+              )}
+            </div>
           </div>
-          <p className="text-xs text-text-tertiary truncate sm:hidden mt-0.5">{item.itemValue}</p>
+          {/* Desktop: hover-reveal */}
+          <div className="hidden sm:flex gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+            <button
+                onClick={() => { impact("light"); openEdit(item); }}
+                className="p-1.5 rounded-lg text-text-tertiary hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-500/15 transition-all active:scale-95"
+                title={t("common.edit")}
+            >
+              <Pencil className="w-3.5 h-3.5" />
+            </button>
+            <button
+                onClick={() => { impact("light"); deleteItem.mutate(item.id); }}
+                disabled={deleteItem.isPending}
+                className="p-1.5 rounded-lg text-text-tertiary hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15 transition-all active:scale-95 disabled:opacity-40"
+                title={t("common.delete")}
+            >
+              {deleteItem.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <X className="w-3.5 h-3.5" />}
+            </button>
+          </div>
+          {/* Mobile: always visible */}
+          <div className="flex sm:hidden gap-1 shrink-0">
+            <button
+                onClick={() => openEdit(item)}
+                className="p-1.5 rounded-lg text-text-tertiary active:scale-95 transition-all"
+            >
+              <Pencil className="w-3.5 h-3.5" />
+            </button>
+            <button
+                onClick={() => deleteItem.mutate(item.id)}
+                disabled={deleteItem.isPending}
+                className="p-1.5 rounded-lg text-text-tertiary hover:text-red-500 active:scale-95 transition-all disabled:opacity-40"
+            >
+              {deleteItem.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <X className="w-3.5 h-3.5" />}
+            </button>
+          </div>
         </div>
-        {/* Desktop: hover-reveal */}
-        <div className="hidden sm:flex gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-          <button
-              onClick={() => { impact("light"); openEdit(item); }}
-              className="p-1.5 rounded-lg text-text-tertiary hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-500/15 transition-all active:scale-95"
-              title={t("common.edit")}
-          >
-            <Pencil className="w-3.5 h-3.5" />
-          </button>
-          <button
-              onClick={() => { impact("light"); deleteItem.mutate(item.id); }}
-              disabled={deleteItem.isPending}
-              className="p-1.5 rounded-lg text-text-tertiary hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15 transition-all active:scale-95 disabled:opacity-40"
-              title={t("common.delete")}
-          >
-            {deleteItem.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <X className="w-3.5 h-3.5" />}
-          </button>
-        </div>
-        {/* Mobile: always visible */}
-        <div className="flex sm:hidden gap-1 shrink-0">
-          <button
-              onClick={() => openEdit(item)}
-              className="p-1.5 rounded-lg text-text-tertiary active:scale-95 transition-all"
-          >
-            <Pencil className="w-3.5 h-3.5" />
-          </button>
-          <button
-              onClick={() => deleteItem.mutate(item.id)}
-              disabled={deleteItem.isPending}
-              className="p-1.5 rounded-lg text-text-tertiary hover:text-red-500 active:scale-95 transition-all disabled:opacity-40"
-          >
-            {deleteItem.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <X className="w-3.5 h-3.5" />}
-          </button>
-        </div>
-      </div>
-  );
+    );
+  };
 
   const renderList = () => {
     if (isLoading) return (
@@ -570,7 +875,7 @@ function KnowledgePage() {
         {/* Content */}
         {subNav === "entries"
             ? <ManualEntriesSection botId={botId} />
-            : <DataSourcesSection />
+            : <DataSourcesSection botId={botId} />
         }
       </div>
   );

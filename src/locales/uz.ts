@@ -237,6 +237,12 @@ const uz = {
                 editItem: "Elementni tahrirlash",
                 addKnowledge: "Bilim elementi qo'shish",
                 saveChanges: "Saqlash",
+                expiry: {
+                    label: "Muddati",
+                    never: "Cheksiz",
+                    days: "kun",
+                    months: "oy",
+                },
                 categories: {
                     PRODUCT: "Mahsulot",
                     FAQ: "FAQ",
@@ -670,6 +676,23 @@ const uz = {
         "totalLabel": "ta element",
         "itemsLabel": "ta element",
         "distributionLabel": "Kategoriyalar bo'yicha taqsimot",
+        "importTitle": "Fayldan import",
+        "importDesc": "Excel, CSV yoki JSON faylni yuklang — bilimlar avtomatik qo'shiladi",
+        "importDropTitle": "Faylni shu yerga tashlang",
+        "importDropHint": ".xlsx, .csv yoki .json • Maksimal 5 MB",
+        "importChooseFile": "Fayl tanlash",
+        "importPlanNote": "Fayldan import BUSINESS va ENTERPRISE rejalarda mavjud",
+        "importDefaultCat": "Standart kategoriya:",
+        "importProcessing": "Faylingiz qayta ishlanmoqda...",
+        "importDone": "{{count}} ta element muvaffaqiyatli qo'shildi",
+        "importFailed": "Import amalga oshmadi",
+        "importStats": "{{imported}} qo'shildi · {{skipped}} o'tkazib yuborildi · {{failed}} xatolik",
+        "importFormatsTitle": "Fayl formatlari",
+        "formatExcelDesc": "Birinchi satr sarlavha bo'lishi kerak",
+        "formatCsvDesc": "UTF-8, vergul yoki nuqtali vergul bilan ajratilgan",
+        "formatJsonDesc": "Obyektlar massivi",
+        "formatJsonNote": "expires_at: \"yyyy-MM-dd\" yoki ISO 8601 formatida, null bo'lishi mumkin",
+        "categoriesNote": "category ustuni uchun ruxsat etilgan qiymatlar:",
     },} as const;
 
 export type UzTranslation = typeof uz;

@@ -221,11 +221,15 @@ export const CommunicationStyleOptionSchema = z.object({
     displayName: z.string(),
 });
 
+export const KnowledgeSource = z.enum(["MANUAL", "IMPORT", "API"]);
+
 export const KnowledgeItemSchema = z.object({
     id: z.number(),
     category: KnowledgeCategory,
     itemKey: z.string(),
     itemValue: z.string(),
+    expiresAt: z.string().nullable().optional(),
+    source: KnowledgeSource.optional(),
 });
 
 export const KnowledgeCategorySummarySchema = z.object({
@@ -242,6 +246,26 @@ export const UpsertKnowledgeSchema = z.object({
     category: KnowledgeCategory,
     itemKey: z.string().min(1, "Key is required"),
     itemValue: z.string().min(1, "Value is required"),
+    expiresAt: z.string().nullable().optional(),
+});
+
+export const ImportJobErrorSchema = z.object({
+    row: z.number(),
+    key: z.string().nullable().optional(),
+    reason: z.string(),
+});
+
+export const ImportJobSchema = z.object({
+    jobId: z.string(),
+    status: z.enum(["QUEUED", "PROCESSING", "COMPLETED", "FAILED"]),
+    imported: z.number().nullable().optional(),
+    skipped: z.number().nullable().optional(),
+    failed: z.number().nullable().optional(),
+    total: z.number().nullable().optional(),
+    errors: z.array(ImportJobErrorSchema).optional(),
+    errorMessage: z.string().nullable().optional(),
+    startedAt: z.string(),
+    completedAt: z.string().nullable().optional(),
 });
 
 export const BotConfigSchema = z.object({

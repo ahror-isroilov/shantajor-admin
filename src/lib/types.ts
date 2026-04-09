@@ -10,10 +10,13 @@ import {
     PersonaTemplate,
     CommunicationStyle,
     KnowledgeCategory,
+    KnowledgeSource,
     CommunicationStyleOptionSchema,
     KnowledgeItemSchema,
     KnowledgeSummarySchema,
     UpsertKnowledgeSchema,
+    ImportJobSchema,
+    ImportJobErrorSchema,
     BotConfigSchema,
     LoginRequestSchema,
     LoginResponseSchema,
@@ -109,6 +112,9 @@ export type CommunicationStyleOption = z.infer<typeof CommunicationStyleOptionSc
 export type KnowledgeItem = z.infer<typeof KnowledgeItemSchema>;
 export type KnowledgeSummary = z.infer<typeof KnowledgeSummarySchema>;
 export type UpsertKnowledge = z.infer<typeof UpsertKnowledgeSchema>;
+export type KnowledgeSourceType = z.infer<typeof KnowledgeSource>;
+export type ImportJob = z.infer<typeof ImportJobSchema>;
+export type ImportJobError = z.infer<typeof ImportJobErrorSchema>;
 export type BotConfig = z.infer<typeof BotConfigSchema>;
 
 // Users
