@@ -77,8 +77,11 @@ function LanguageToggle() {
 
 function TelegramIcon({ className }: { className?: string }) {
     return (
-        <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-            <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.833.941z" />
+        <svg viewBox="0 0 24 24" fill="none" className={className}>
+            <path
+                d="M21.944 3.273a1.05 1.05 0 0 0-1.077-.158L2.384 10.56a1.05 1.05 0 0 0 .054 1.964l4.284 1.392 1.651 5.205a1.05 1.05 0 0 0 1.72.434l2.406-2.302 4.558 3.332a1.05 1.05 0 0 0 1.634-.666l3.15-15.748a1.05 1.05 0 0 0-.897-1.008ZM10.12 14.902l-.87 2.753-.947-2.984 7.844-6.44-6.027 6.67Z"
+                fill="currentColor"
+            />
         </svg>
     );
 }
@@ -99,7 +102,7 @@ function MiniAppTelegramButton({ onAuth, loading }: {
             type="button"
             onClick={onAuth}
             disabled={loading}
-            className="w-full h-14 flex items-center justify-center gap-2.5 rounded-2xl bg-[#2AABEE]/15 dark:bg-[#2AABEE]/20 text-[#1D8DC0] dark:text-[#54C6F7] text-[15px] font-semibold border border-[#2AABEE]/20 active:scale-[0.98] transition-all disabled:opacity-60"
+            className="w-full h-14 flex items-center justify-center gap-2.5 rounded-2xl bg-[#2AABEE] hover:bg-[#229ED9] active:bg-[#1A8DC0] active:scale-[0.98] transition-all text-white text-[16px] font-semibold shadow-sm shadow-[#2AABEE]/30 disabled:opacity-60"
         >
             {loading
                 ? <Loader2 className="w-5 h-5 animate-spin" />
