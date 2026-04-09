@@ -20,6 +20,7 @@ import {
     BotConfigSchema,
     LoginRequestSchema,
     LoginResponseSchema,
+    TelegramLoginRequestSchema,
     AnalyticsSummarySchema,
     PlanLimitsSchema,
     SubscriptionSchema,
@@ -69,6 +70,7 @@ export type KnowledgeCategory = z.infer<typeof KnowledgeCategory>;
 // Auth
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
 export type LoginResponse = z.infer<typeof LoginResponseSchema>;
+export type TelegramLoginRequest = z.infer<typeof TelegramLoginRequestSchema>;
 
 // Plan
 export type PlanLimits = z.infer<typeof PlanLimitsSchema>;
@@ -152,4 +154,5 @@ export interface AuthUser {
     token: string;
     plan: Plan;
     locale: Locale;
+    telegramName: string | null;
 }

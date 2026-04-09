@@ -7,7 +7,7 @@ import {
 } from "react";
 import { api, handleApiError } from "./api-client";
 import i18n from "./i18n";
-import type { AuthUser, LoginRequest, LoginResponse, JwtPayload, Locale } from "./types";
+import type { AuthUser, LoginRequest, LoginResponse, JwtPayload, Locale, TelegramLoginRequest } from "./types";
 
 const AUTH_STORAGE_KEY = "zyrak_auth";
 
@@ -16,6 +16,7 @@ interface AuthContextValue {
     isAuthenticated: boolean;
     isSuper: boolean;
     login: (credentials: LoginRequest) => Promise<void>;
+    loginWithTelegram: (data: TelegramLoginRequest) => Promise<{ isNewUser: boolean; telegramName: string | null }>;
     logout: () => void;
     updateLocale: (locale: Locale) => Promise<void>;
 }
@@ -76,6 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 token: response.token,
                 plan: response.plan ?? "FREE",
                 locale: response.locale ?? "uz",
+                telegramName: response.telegramName ?? null,
             };
 
             persistUser(authUser);
@@ -84,6 +86,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } catch (error) {
             await handleApiError(error);
         }
+    }, []);
+
+    const loginWithTelegram = useCallback(async (data: TelegramLoginRequest): Promise<{ isNewUser: boolean; telegramName: string | null }> => {
+        const response = await api
+            .post("admin/auth/telegram", { json: data })
+            .json<LoginResponse>();
+
+        const authUser: AuthUser = {
+            username: response.username,
+            role: response.role,
+            ownerId: response.ownerId,
+            token: response.token,
+            plan: response.plan ?? "FREE",
+            locale: response.locale ?? "uz",
+            telegramName: response.telegramName ?? null,
+        };
+
+        persistUser(authUser);
+        setUser(authUser);
+        i18n.changeLanguage(authUser.locale);
+
+        return {
+            isNewUser: response.isNewUser ?? false,
+            telegramName: response.telegramName ?? null,
+        };
     }, []);
 
     const logout = useCallback(() => {
@@ -112,6 +139,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated: user !== null,
         isSuper: user?.role === "SUPER_ADMIN",
         login,
+        loginWithTelegram,
         logout,
         updateLocale,
     };

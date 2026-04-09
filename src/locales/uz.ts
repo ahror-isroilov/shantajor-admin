@@ -511,8 +511,15 @@ const uz = {
         "signIn": "Kirish",
         "signingIn": "Kirilmoqda...",
         "welcome": "Xush kelibsiz!",
+        "welcomeNew": "Xush kelibsiz, {{name}}!",
+        "welcomeBack": "Xush kelibsiz!",
         "invalidCredentials": "Foydalanuvchi nomi yoki parol noto'g'ri",
         "failed": "Kirishda xatolik. Qayta urinib ko'ring.",
+        "orDivider": "yoki",
+        "telegramBtn": "Telegram orqali kirish",
+        "telegramFailed": "Telegram orqali kirish amalga oshmadi",
+        "telegramExpired": "Telegram ma'lumotlari eskirgan. Qayta urinib ko'ring.",
+        "telegramOnly": "Bu hisob faqat Telegram orqali kirishni qo'llab-quvvatlaydi",
     },
 
     users: {

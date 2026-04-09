@@ -66,6 +66,18 @@ export const LoginResponseSchema = z.object({
     ownerId: z.number().nullable(),
     plan: Plan.default("FREE"),
     locale: Locale.default("uz"),
+    isNewUser: z.boolean().default(false),
+    telegramName: z.string().nullable().default(null),
+});
+
+export const TelegramLoginRequestSchema = z.object({
+    id: z.number(),
+    firstName: z.string(),
+    lastName: z.string().optional(),
+    username: z.string().optional(),
+    photoUrl: z.string().optional(),
+    authDate: z.number(),
+    hash: z.string(),
 });
 
 

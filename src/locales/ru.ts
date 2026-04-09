@@ -511,8 +511,15 @@ const ru = {
         "signIn": "Войти",
         "signingIn": "Вход...",
         "welcome": "Добро пожаловать!",
+        "welcomeNew": "Добро пожаловать, {{name}}!",
+        "welcomeBack": "С возвращением!",
         "invalidCredentials": "Неверное имя пользователя или пароль",
         "failed": "Ошибка входа. Попробуйте ещё раз.",
+        "orDivider": "или",
+        "telegramBtn": "Войти через Telegram",
+        "telegramFailed": "Не удалось войти через Telegram",
+        "telegramExpired": "Данные Telegram устарели. Попробуйте ещё раз.",
+        "telegramOnly": "Этот аккаунт поддерживает только вход через Telegram",
     },
 
     users: {
