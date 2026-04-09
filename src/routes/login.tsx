@@ -79,7 +79,7 @@ function TelegramIcon({ className }: { className?: string }) {
     return (
         <svg viewBox="0 0 24 24" fill="none" className={className}>
             <path
-                d="M21.944 3.273a1.05 1.05 0 0 0-1.077-.158L2.384 10.56a1.05 1.05 0 0 0 .054 1.964l4.284 1.392 1.651 5.205a1.05 1.05 0 0 0 1.72.434l2.406-2.302 4.558 3.332a1.05 1.05 0 0 0 1.634-.666l3.15-15.748a1.05 1.05 0 0 0-.897-1.008ZM10.12 14.902l-.87 2.753-.947-2.984 7.844-6.44-6.027 6.67Z"
+                d="M20.665 3.717L2.93 10.362c-1.22.489-1.213 1.168-.222 1.469l4.538 1.418 10.526-6.635c.495-.301.947-.14.575.192L9.373 15.28l-.318 4.702c.466 0 .673-.214.934-.466l2.241-2.178 4.657 3.44c.858.474 1.476.229 1.69-.796l3.057-14.4c.315-1.262-.48-1.834-1.969-1.865z"
                 fill="currentColor"
             />
         </svg>
@@ -102,7 +102,7 @@ function MiniAppTelegramButton({ onAuth, loading }: {
             type="button"
             onClick={onAuth}
             disabled={loading}
-            className="w-full h-14 flex items-center justify-center gap-2.5 rounded-2xl bg-[#2AABEE] hover:bg-[#229ED9] active:bg-[#1A8DC0] active:scale-[0.98] transition-all text-white text-[16px] font-semibold shadow-sm shadow-[#2AABEE]/30 disabled:opacity-60"
+            className="w-full h-14 flex items-center justify-center gap-2.5 rounded-full bg-[#2AABEE] hover:bg-[#229ED9] active:bg-[#1A8DC0] active:scale-[0.98] transition-all text-white text-[16px] font-semibold shadow-sm shadow-[#2AABEE]/30 disabled:opacity-60"
         >
             {loading
                 ? <Loader2 className="w-5 h-5 animate-spin" />
