@@ -5,9 +5,9 @@ import {
     useCallback,
     type ReactNode,
 } from "react";
-import { api, handleApiError } from "./api-client";
+import {api, handleApiError} from "./api-client";
 import i18n from "./i18n";
-import type { AuthUser, LoginRequest, LoginResponse, JwtPayload, Locale, TelegramLoginRequest } from "./types";
+import type {AuthUser, LoginRequest, LoginResponse, JwtPayload, Locale, TelegramLoginRequest} from "./types";
 
 const AUTH_STORAGE_KEY = "zyrak_auth";
 
@@ -62,13 +62,13 @@ function persistUser(user: AuthUser) {
     localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
 }
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({children}: { children: ReactNode }) {
     const [user, setUser] = useState<AuthUser | null>(loadStoredUser);
 
     const login = useCallback(async (credentials: LoginRequest) => {
         try {
             const response = await api
-                .post("admin/auth/login", { json: credentials })
+                .post("admin/auth/login", {json: credentials})
                 .json<LoginResponse>();
 
             const authUser: AuthUser = {
@@ -89,9 +89,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
     }, []);
 
-    const loginWithTelegram = useCallback(async (data: TelegramLoginRequest): Promise<{ isNewUser: boolean; telegramName: string | null }> => {
+    const loginWithTelegram = useCallback(async (data: TelegramLoginRequest): Promise<{
+        isNewUser: boolean;
+        telegramName: string | null
+    }> => {
         const response = await api
-            .post("admin/auth/telegram", { json: data })
+            .post("admin/auth/telegram", {json: data})
             .json<LoginResponse>();
 
         const authUser: AuthUser = {
@@ -115,11 +118,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, []);
 
     const loginWithMiniApp = useCallback(async (): Promise<{ isNewUser: boolean; telegramName: string | null }> => {
-        const initData = window.Telegram?.WebApp?.initData;
-        if (!initData) throw new Error("Not running inside a Telegram Mini App");
+        const tg = window.Telegram?.WebApp;
+        if (!tg) throw new Error("Not running inside a Telegram Mini App");
+
+        // Tell Telegram we're ready - this finalizes initData
+        tg.ready();
+        tg.expand();
+
+        // Wait briefly for initData to populate on slow clients
+        let initData = tg.initData;
+        if (!initData) {
+            await new Promise(resolve => setTimeout(resolve, 150));
+            initData = tg.initData;
+        }
+
+        if (!initData) {
+            console.error('[TG] initData empty after wait', {
+                initDataUnsafe: tg.initDataUnsafe
+            });
+            throw new Error("Telegram initData not available");
+        }
+
+        // Debug logs - compare hash with backend
+        const params = new URLSearchParams(initData);
+        console.log('[TG] MiniApp login attempt', {
+            length: initData.length,
+            hash: params.get('hash'),
+            auth_date: params.get('auth_date'),
+            query_id: params.get('query_id'),
+            user: params.get('user')?.substring(0, 80) + '...',
+        });
 
         const response = await api
-            .post("admin/auth/telegram/miniapp", { json: { initData } })
+            .post("admin/auth/telegram/miniapp", {json: {initData}})
             .json<LoginResponse>();
 
         const authUser: AuthUser = {
@@ -150,10 +181,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const updateLocale = useCallback(async (locale: Locale) => {
         try {
-            await api.put("admin/auth/locale", { json: { locale } });
+            await api.put("admin/auth/locale", {json: {locale}});
             setUser((prev) => {
                 if (!prev) return prev;
-                const updated = { ...prev, locale };
+                const updated = {...prev, locale};
                 persistUser(updated);
                 return updated;
             });
