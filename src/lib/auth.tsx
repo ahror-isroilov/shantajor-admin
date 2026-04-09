@@ -139,16 +139,6 @@ export function AuthProvider({children}: { children: ReactNode }) {
             throw new Error("Telegram initData not available");
         }
 
-        // Debug logs - compare hash with backend
-        const params = new URLSearchParams(initData);
-        console.log('[TG] MiniApp login attempt', {
-            length: initData.length,
-            hash: params.get('hash'),
-            auth_date: params.get('auth_date'),
-            query_id: params.get('query_id'),
-            user: params.get('user')?.substring(0, 80) + '...',
-        });
-
         const response = await api
             .post("admin/auth/telegram/miniapp", {json: {initData}})
             .json<LoginResponse>();
