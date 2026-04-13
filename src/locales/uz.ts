@@ -272,6 +272,7 @@ const uz = {
     profile: {
         superAdmin: "Super Admin",
         owner: "Biznes Egasi",
+        title: "Profil",
         appearance: "Ko'rinish",
         language: "Til",
         subscription: "Obuna",
@@ -413,10 +414,6 @@ const uz = {
         "deactivateBtn": "O'chirish"
     },
 
-    users_page: {
-        "accounts": "{{count}} ta hisob"
-    },
-
     media_page: {
         "items": "Jami {{count}} ta element",
         "description": "Stikerlar, GIFlar va ovozli kliplar",
@@ -521,6 +518,54 @@ const uz = {
         "telegramFailed": "Telegram orqali kirish amalga oshmadi",
         "telegramExpired": "Telegram ma'lumotlari eskirgan. Qayta urinib ko'ring.",
         "telegramOnly": "Bu hisob faqat Telegram orqali kirishni qo'llab-quvvatlaydi",
+    },
+
+    account: {
+        "title": "Hisob sozlamalari",
+        "profileDesc": "Profil, parol, hisob o'chirish",
+        "profileSection": "Profil ma'lumotlari",
+        "displayName": "Ko'rinadigan ism",
+        "displayNamePlaceholder": "Ahror Yusupov",
+        "username": "Foydalanuvchi nomi",
+        "usernamePlaceholder": "ahror",
+        "usernameReadOnly": "Telegram hisoblarida foydalanuvchi nomini o'zgartirib bo'lmaydi",
+        "classicAuth": "Klassik",
+        "addPassword": "Parol qo'shish",
+        "changePassword": "Parolni o'zgartirish",
+        "addPasswordDesc": "Parol qo'shib, klassik kirish usulini ham yoqishingiz mumkin.",
+        "currentPassword": "Joriy parol",
+        "newPassword": "Yangi parol",
+        "setPassword": "Parolni o'rnatish",
+        "updatePassword": "Parolni yangilash",
+        "passwordSet": "Parol o'rnatilgan",
+        "noPassword": "Parol yo'q",
+        "dangerZone": "Xavfli zona",
+        "deleteDesc": "Hisobni o'chirish so'rovi 7 kun ichida bajariladi. Bu vaqt ichida bekor qilish mumkin.",
+        "deleteAccount": "Hisobni o'chirish",
+        "deleteConfirmTitle": "Hisobni o'chirishni tasdiqlang",
+        "deleteWarning": "Hisob darhol deaktivatsiya qilinadi. 7 kun o'tgach barcha ma'lumotlar o'chib ketadi.",
+        "deleteConfirmDesc": "Ishonchingiz komilmi? Bu amalni keyinchalik bekor qilish mumkin, lekin 7 kun o'tgach imkonsiz.",
+        "confirmDelete": "Ha, o'chirish",
+        "deleteFailed": "Hisobni o'chirishda xatolik",
+    },
+
+    users_page: {
+        "accounts": "{{count}} ta hisob",
+        "searchPlaceholder": "Ism, foydalanuvchi nomi yoki Telegram bo'yicha qidirish",
+        "filterActive": "Faol",
+        "filterInactive": "Nofaol",
+        "filterAll": "Barchasi",
+        "noResults": "Hech narsa topilmadi",
+        "noResultsDesc": "Boshqa kalit so'z bilan qidiring",
+        "inactive": "Nofaol",
+        "pendingDelete": "O'chirilmoqda",
+        "deleteIn": "{{time}} o'chiriladi",
+        "password": "Parol",
+        "subscription": "Obuna",
+        "deactivate": "Deaktivatsiya",
+        "reactivate": "Tiklash",
+        "cancelDeletion": "O'chirishni bekor qilish",
+        "permanentDelete": "Butunlay o'chirish",
     },
 
     users: {
@@ -704,7 +749,33 @@ const uz = {
         "apiFeature2": "REST API va oddiy autentifikatsiya",
         "apiFeature3": "Avtomatik bilim yangilash",
         "apiPlanNote": "ENTERPRISE rejasi",
-    },} as const;
+    },
 
-export type UzTranslation = typeof uz;
+    toast: {
+        "error": "Xatolik yuz berdi. Qayta urinib ko'ring.",
+        "botRegistered": "Bot muvaffaqiyatli qo'shildi",
+        "botUpdated": "Bot yangilandi",
+        "botDeactivated": "Bot deaktivatsiya qilindi",
+        "botDeleted": "Bot o'chirildi",
+        "botReactivated": "Bot tiklandi",
+        "configSaved": "Sozlamalar saqlandi",
+        "userCreated": "Foydalanuvchi yaratildi",
+        "userUpdated": "Foydalanuvchi yangilandi",
+        "userDeactivated": "Foydalanuvchi deaktivatsiya qilindi",
+        "passwordChanged": "Parol o'zgartirildi",
+        "profileSaved": "Profil saqlandi",
+        "mediaCreated": "Mediya qo'shildi",
+        "mediaUpdated": "Mediya yangilandi",
+        "mediaDeactivated": "Mediya deaktivatsiya qilindi",
+        "groupConfigUpdated": "Guruh sozlamalari saqlandi",
+        "groupConfigFailed": "Sozlamalarni saqlashda xatolik",
+        "groupStatusUpdated": "Guruh holati yangilandi",
+        "healthCheckFailed": "Holat tekshiruvida xatolik",
+        "subscriptionAssigned": "Obuna tayinlandi",
+        "subscriptionAssignFailed": "Obuna tayinlashda xatolik",
+        "subscriptionCancelled": "Obuna bekor qilindi",
+        "subscriptionCancelFailed": "Obunani bekor qilishda xatolik",
+    },
+} as const;
+
 export default uz;

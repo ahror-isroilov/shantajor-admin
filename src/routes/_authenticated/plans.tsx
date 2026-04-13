@@ -1,5 +1,6 @@
-import {createFileRoute} from "@tanstack/react-router";
-import {Check, Crown, Zap, Building2, Sparkles} from "lucide-react";
+import {createFileRoute, useNavigate} from "@tanstack/react-router";
+import {useState} from "react";
+import {Check, Crown, Zap, Building2, Sparkles, ArrowLeft} from "lucide-react";
 import {useMySubscription} from "@/hooks";
 import {useTranslation} from "react-i18next";
 import {useHaptics} from "@/hooks/use-haptics";
@@ -188,13 +189,30 @@ function PlansPage() {
     const {t} = useTranslation();
     const {data: sub, isLoading} = useMySubscription();
     const currentPlan = (sub?.plan ?? "FREE") as PlanKey;
+    const { impact } = useHaptics();
+    const navigate = useNavigate();
+
+    const [exiting, setExiting] = useState(false);
+
+    const handleBack = () => {
+        impact("light");
+        setExiting(true);
+        setTimeout(() => navigate({ to: "/profile" as any }), 180);
+    };
 
     return (
-        <div className="animate-in">
+        <div className={exiting ? "animate-slide-out-right" : "animate-slide-in-right"}>
             {/* Header */}
-            <div className="mb-6">
-                <h1 className="text-xl font-bold text-text-primary font-display">{t("plans.title")}</h1>
-                <p className="text-sm text-text-secondary mt-0.5">{t("plans.subtitle")}</p>
+            <div className="flex items-center gap-3 mb-6">
+                <button onClick={handleBack}
+                        className="w-8 h-8 rounded-full flex items-center justify-center bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary hover:text-text-primary active:scale-90 transition-all shrink-0"
+                >
+                    <ArrowLeft className="w-4 h-4" />
+                </button>
+                <div>
+                    <h1 className="text-xl font-bold text-text-primary font-display">{t("plans.title")}</h1>
+                    <p className="text-sm text-text-secondary mt-0.5">{t("plans.subtitle")}</p>
+                </div>
             </div>
 
             {isLoading ? (

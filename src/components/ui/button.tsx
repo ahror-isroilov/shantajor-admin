@@ -73,7 +73,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
                 disabled={disabled || loading}
                 onClick={handleClick}
                 className={cn(
-                    "inline-flex items-center justify-center rounded-full font-medium whitespace-nowrap",
+                    "inline-flex items-center justify-center rounded-2xl font-medium whitespace-nowrap",
                     "transition-all duration-200",
                     "focus-ring",
                     "disabled:opacity-50 disabled:pointer-events-none",

@@ -14,6 +14,9 @@ import type {
 export interface UserListParams {
     page?: number;
     size?: number;
+    q?: string;
+    role?: string;
+    active?: boolean;
 }
 
 export function useAdminUsers(params: UserListParams = {}) {
@@ -21,12 +24,15 @@ export function useAdminUsers(params: UserListParams = {}) {
     const size = params.size ?? 10;
 
     return useQuery({
-        queryKey: queryKeys.users.list({ page, size }),
+        queryKey: queryKeys.users.list(params as Record<string, unknown>),
         queryFn: async (): Promise<PageDto<AdminUser>> => {
             try {
                 const searchParams = new URLSearchParams();
                 searchParams.set("page", String(page));
                 searchParams.set("size", String(size));
+                if (params.q) searchParams.set("q", params.q);
+                if (params.role) searchParams.set("role", params.role);
+                if (params.active !== undefined) searchParams.set("active", String(params.active));
                 const raw = await api
                     .get("admin/users", { searchParams })
                     .json<unknown>();
@@ -123,6 +129,119 @@ export function useDeleteAdminUser() {
         onSuccess: () => {
             qc.invalidateQueries({ queryKey: queryKeys.users.all() });
             toast.success(i18n.t("toast.userDeactivated"));
+        },
+        onError: () => toast.error(i18n.t("toast.error")),
+    });
+}
+export function useReactivateUser() {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: async (id: number) => {
+            try {
+                return await api.post(`admin/users/${id}/reactivate`).json<import("@/lib/types").AdminUser>();
+            } catch (error) { return handleApiError(error); }
+        },
+        onSuccess: () => {
+            qc.invalidateQueries({ queryKey: queryKeys.users.all() });
+            toast.success(i18n.t("toast.userUpdated"));
+        },
+        onError: () => toast.error(i18n.t("toast.error")),
+    });
+}
+
+export function usePermanentDeleteUser() {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: async (id: number) => {
+            try {
+                await api.delete(`admin/users/${id}/permanent`);
+            } catch (error) { return handleApiError(error); }
+        },
+        onSuccess: () => {
+            qc.invalidateQueries({ queryKey: queryKeys.users.all() });
+            toast.success(i18n.t("toast.userDeactivated"));
+        },
+        onError: () => toast.error(i18n.t("toast.error")),
+    });
+}
+
+export function useCancelUserDeletion() {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: async (id: number) => {
+            try {
+                return await api.post(`admin/users/${id}/cancel-deletion`).json<import("@/lib/types").AdminUser>();
+            } catch (error) { return handleApiError(error); }
+        },
+        onSuccess: () => {
+            qc.invalidateQueries({ queryKey: queryKeys.users.all() });
+            toast.success(i18n.t("toast.userUpdated"));
+        },
+        onError: () => toast.error(i18n.t("toast.error")),
+    });
+}
+
+// Account self-service hooks
+export function useAccountProfile() {
+    return useQuery({
+        queryKey: ["account", "me"],
+        queryFn: async (): Promise<import("@/lib/types").AccountProfile> => {
+            try {
+                return await api.get("admin/account/me").json<import("@/lib/types").AccountProfile>();
+            } catch (error) { return handleApiError(error); }
+        },
+    });
+}
+
+export function useUpdateProfile() {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: async (data: import("@/lib/types").UpdateProfile) => {
+            try {
+                return await api.patch("admin/account/profile", { json: data }).json<import("@/lib/types").AccountProfile>();
+            } catch (error) { return handleApiError(error); }
+        },
+        onSuccess: () => {
+            qc.invalidateQueries({ queryKey: ["account", "me"] });
+            toast.success(i18n.t("toast.profileSaved"));
+        },
+        onError: () => toast.error(i18n.t("toast.error")),
+    });
+}
+
+export function useSetPassword() {
+    return useMutation({
+        mutationFn: async (data: import("@/lib/types").SetPassword) => {
+            try {
+                await api.patch("admin/account/password", { json: data });
+            } catch (error) { return handleApiError(error); }
+        },
+        onSuccess: () => toast.success(i18n.t("toast.passwordChanged")),
+        onError: () => toast.error(i18n.t("toast.error")),
+    });
+}
+
+export function useDeleteAccount() {
+    return useMutation({
+        mutationFn: async () => {
+            try {
+                return await api.delete("admin/account").json<{ scheduledDeleteAt: string }>();
+            } catch (error) { return handleApiError(error); }
+        },
+    });
+}
+
+export function useCancelAccountDeletion() {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: async () => {
+            try {
+                return await api.post("admin/account/cancel-deletion").json<import("@/lib/types").AccountProfile>();
+            } catch (error) { return handleApiError(error); }
+        },
+        onSuccess: () => {
+            qc.invalidateQueries({ queryKey: ["account", "me"] });
+            toast.success(i18n.t("toast.userUpdated"));
         },
         onError: () => toast.error(i18n.t("toast.error")),
     });

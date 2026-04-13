@@ -370,10 +370,41 @@ export const VerifyGroupResponseSchema = VerifyBotResponseSchema;
 export const AdminUserSchema = z.object({
     id: z.number(),
     username: z.string(),
+    displayName: z.string().optional().nullable(),
     role: AdminRole,
     ownerId: z.number().nullable(),
     active: z.boolean(),
+    telegramId: z.number().nullable().optional(),
+    telegramName: z.string().nullable().optional(),
+    hasPassword: z.boolean().optional(),
+    scheduledDeleteAt: z.string().nullable().optional(),
     createdAt: z.string(),
+});
+
+export const AccountProfileSchema = z.object({
+    id: z.number(),
+    username: z.string(),
+    displayName: z.string().nullable().optional(),
+    role: AdminRole,
+    ownerId: z.number().nullable(),
+    plan: Plan.default("FREE"),
+    locale: Locale.default("uz"),
+    authType: z.enum(["TELEGRAM", "CLASSIC"]),
+    telegramId: z.number().nullable().optional(),
+    telegramName: z.string().nullable().optional(),
+    hasPassword: z.boolean(),
+    scheduledDeleteAt: z.string().nullable().optional(),
+    createdAt: z.string(),
+});
+
+export const UpdateProfileSchema = z.object({
+    displayName: z.string().max(200).optional(),
+    username: z.string().min(3).max(100).optional(),
+});
+
+export const SetPasswordSchema = z.object({
+    currentPassword: z.string().optional(),
+    newPassword: z.string().min(8, "Min 8 characters"),
 });
 
 export const CreateAdminUserSchema = z.object({
@@ -387,6 +418,8 @@ export const UpdateAdminUserSchema = z.object({
     role: AdminRole.optional(),
     ownerId: z.number().nullable().optional(),
     active: z.boolean().optional(),
+    displayName: z.string().nullable().optional(),
+    username: z.string().min(3).max(100).optional(),
 });
 
 export const ChangePasswordSchema = z.object({

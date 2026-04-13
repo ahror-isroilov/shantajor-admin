@@ -7,10 +7,11 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
     hint?: string;
     iconLeft?: ReactNode;
     iconRight?: ReactNode;
+    onIconRightClick?: () => void;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-    ({ className, label, error, hint, iconLeft, iconRight, id, ...props }, ref) => {
+    ({ className, label, error, hint, iconLeft, iconRight, onIconRightClick, id, ...props }, ref) => {
         const inputId = id ?? label?.toLowerCase().replace(/\s+/g, "-");
 
         return (
@@ -33,7 +34,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
                         ref={ref}
                         id={inputId}
                         className={cn(
-                            "w-full rounded-xl border bg-white/50 dark:bg-white/5 text-sm text-text-primary transition-colors",
+                            "w-full rounded-2xl border bg-white/50 dark:bg-white/5 text-sm text-text-primary transition-colors",
                             "placeholder:text-text-tertiary",
                             "focus-ring focus:border-primary-300",
                             iconLeft ? "pl-10" : "pl-4",
@@ -46,7 +47,16 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
                         )}
                         {...props}
                     />
-                    {iconRight && (
+                    {iconRight && onIconRightClick && (
+                        <button
+                            type="button"
+                            onClick={onIconRightClick}
+                            className="absolute right-0 top-0 bottom-0 w-10 flex items-center justify-center text-text-tertiary hover:text-text-secondary transition-colors"
+                        >
+                            {iconRight}
+                        </button>
+                    )}
+                    {iconRight && !onIconRightClick && (
                         <div className="absolute right-3 top-1/2 -translate-y-1/2 text-text-tertiary">
                             {iconRight}
                         </div>
@@ -88,7 +98,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
                     ref={ref}
                     id={inputId}
                     className={cn(
-                        "w-full rounded-xl border bg-white/50 dark:bg-white/5 px-4 py-2.5 text-sm text-text-primary transition-colors",
+                        "w-full rounded-2xl border bg-white/50 dark:bg-white/5 px-4 py-2.5 text-sm text-text-primary transition-colors",
                         "placeholder:text-text-tertiary",
                         "focus-ring focus:border-primary-300",
                         "resize-y min-h-[80px]",

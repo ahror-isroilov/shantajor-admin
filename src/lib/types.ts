@@ -50,6 +50,9 @@ import {
     SentimentDaySchema,
     GroupVerifyResponseSchema,
     AdminUserSchema,
+    AccountProfileSchema,
+    UpdateProfileSchema,
+    SetPasswordSchema,
     CreateAdminUserSchema,
     UpdateAdminUserSchema,
     ChangePasswordSchema,
@@ -123,6 +126,9 @@ export type BotConfig = z.infer<typeof BotConfigSchema>;
 
 // Users
 export type AdminUser = z.infer<typeof AdminUserSchema>;
+export type AccountProfile = z.infer<typeof AccountProfileSchema>;
+export type UpdateProfile = z.infer<typeof UpdateProfileSchema>;
+export type SetPassword = z.infer<typeof SetPasswordSchema>;
 export type CreateAdminUser = z.infer<typeof CreateAdminUserSchema>;
 export type UpdateAdminUser = z.infer<typeof UpdateAdminUserSchema>;
 export type ChangePassword = z.infer<typeof ChangePasswordSchema>;

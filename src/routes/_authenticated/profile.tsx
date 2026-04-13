@@ -268,6 +268,10 @@ function ProfilePage() {
                 {/* Right: settings */}
                 <div className="flex-1 min-w-0 space-y-8 pb-8">
                     <div>
+                        <SectionLabel label={t("profile.account")} />
+                        <AccountNavCard />
+                    </div>
+                    <div>
                         <SectionLabel label={t("profile.appearance")} />
                         <ThemeSection theme={theme} onSelect={handleTheme} />
                     </div>
@@ -289,6 +293,22 @@ function ProfilePage() {
                     <BillingNavCard planName={planName} subLoading={subLoading} />
                 </div>
                 <div>
+                    <SectionLabel label={t("profile.account")} />
+                    <Card padding="none">
+                        <div className="px-2 py-1.5 space-y-0.5">
+                            <Link to={"/account" as any}
+                                  className="flex items-center gap-3 w-full px-4 py-3 rounded-2xl hover:bg-black/[0.025] dark:hover:bg-white/[0.04] active:scale-[0.98] transition-all"
+                            >
+                                <div className="w-8 h-8 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] flex items-center justify-center shrink-0">
+                                    <CreditCard className="w-4 h-4 text-text-secondary" />
+                                </div>
+                                <p className="text-sm font-medium text-text-primary flex-1 text-left">{t("account.title")}</p>
+                                <ChevronRight className="w-4 h-4 text-text-tertiary shrink-0" />
+                            </Link>
+                        </div>
+                    </Card>
+                </div>
+                <div>
                     <SectionLabel label={t("profile.appearance")} />
                     <ThemeSection theme={theme} onSelect={handleTheme} />
                 </div>
@@ -296,22 +316,13 @@ function ProfilePage() {
                     <SectionLabel label={t("profile.language")} />
                     <LocaleSection locale={locale} loading={localeLoading} onSelect={handleLocale} />
                 </div>
-                <div>
-                    <SectionLabel label={t("profile.account")} />
-                    <Card padding="none">
-                        <div className="px-2 py-1.5">
-                            <button
-                                onClick={() => setLogoutOpen(true)}
-                                className="flex items-center gap-3 w-full px-4 py-3 rounded-2xl hover:bg-danger-light dark:hover:bg-danger/10 active:scale-[0.98] transition-all text-left"
-                            >
-                                <div className="w-8 h-8 rounded-xl bg-danger-light dark:bg-danger/15 flex items-center justify-center shrink-0">
-                                    <LogOut className="w-4 h-4 text-danger" />
-                                </div>
-                                <p className="text-sm font-medium text-danger">{t("profile.signOut")}</p>
-                            </button>
-                        </div>
-                    </Card>
-                </div>
+                <button
+                    onClick={() => setLogoutOpen(true)}
+                    className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-danger/10 dark:bg-danger/15 text-danger text-sm font-semibold active:scale-[0.98] transition-all hover:bg-danger/15 dark:hover:bg-danger/20"
+                >
+                    <LogOut className="w-4 h-4" />
+                    {t("profile.signOut")}
+                </button>
                 <p className="text-center text-[11px] text-text-tertiary pt-2 pb-2">{t("profile.version")}</p>
             </div>
 
@@ -328,6 +339,28 @@ function ProfilePage() {
                 </DialogFooter>
             </Dialog>
         </div>
+    );
+}
+
+function AccountNavCard() {
+    const { t } = useTranslation();
+    return (
+        <Card padding="none">
+            <div className="px-2 py-1.5">
+                <Link to={"/account" as any}
+                      className="flex items-center gap-3 w-full px-4 py-3 rounded-2xl hover:bg-black/[0.025] dark:hover:bg-white/[0.04] active:scale-[0.98] transition-all"
+                >
+                    <div className="w-8 h-8 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] flex items-center justify-center shrink-0">
+                        <CreditCard className="w-4 h-4 text-text-secondary" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-text-primary leading-tight">{t("account.title")}</p>
+                        <p className="text-[11px] text-text-tertiary">{t("account.profileDesc")}</p>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-text-tertiary shrink-0" />
+                </Link>
+            </div>
+        </Card>
     );
 }
 

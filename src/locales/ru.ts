@@ -272,6 +272,7 @@ const ru = {
     profile: {
         superAdmin: "Супер Администратор",
         owner: "Владелец бизнеса",
+        title: "Профиль",
         appearance: "Внешний вид",
         language: "Язык",
         subscription: "Подписка",
@@ -413,10 +414,6 @@ const ru = {
         "deactivateBtn": "Деактивировать"
     },
 
-    users_page: {
-        "accounts": "{{count}} аккаунтов"
-    },
-
     media_page: {
         "items": "Всего {{count}} элементов",
         "description": "Стикеры, GIF и голосовые клипы",
@@ -521,6 +518,54 @@ const ru = {
         "telegramFailed": "Не удалось войти через Telegram",
         "telegramExpired": "Данные Telegram устарели. Попробуйте ещё раз.",
         "telegramOnly": "Этот аккаунт поддерживает только вход через Telegram",
+    },
+
+    account: {
+        "title": "Настройки аккаунта",
+        "profileDesc": "Профиль, пароль, удаление аккаунта",
+        "profileSection": "Данные профиля",
+        "displayName": "Отображаемое имя",
+        "displayNamePlaceholder": "Ahror Yusupov",
+        "username": "Имя пользователя",
+        "usernamePlaceholder": "ahror",
+        "usernameReadOnly": "Имя пользователя нельзя изменить для Telegram-аккаунтов",
+        "classicAuth": "Классический",
+        "addPassword": "Добавить пароль",
+        "changePassword": "Изменить пароль",
+        "addPasswordDesc": "Добавьте пароль, чтобы включить классический вход.",
+        "currentPassword": "Текущий пароль",
+        "newPassword": "Новый пароль",
+        "setPassword": "Установить пароль",
+        "updatePassword": "Обновить пароль",
+        "passwordSet": "Пароль установлен",
+        "noPassword": "Пароль не задан",
+        "dangerZone": "Опасная зона",
+        "deleteDesc": "Запрос на удаление аккаунта выполняется в течение 7 дней. Можно отменить в любое время.",
+        "deleteAccount": "Удалить аккаунт",
+        "deleteConfirmTitle": "Подтвердите удаление аккаунта",
+        "deleteWarning": "Аккаунт будет немедленно деактивирован. Через 7 дней все данные будут удалены навсегда.",
+        "deleteConfirmDesc": "Вы уверены? Это действие можно отменить в течение 7 дней.",
+        "confirmDelete": "Да, удалить",
+        "deleteFailed": "Ошибка при удалении аккаунта",
+    },
+
+    users_page: {
+        "accounts": "{{count}} аккаунтов",
+        "searchPlaceholder": "Поиск по имени, логину или Telegram",
+        "filterActive": "Активные",
+        "filterInactive": "Неактивные",
+        "filterAll": "Все",
+        "noResults": "Ничего не найдено",
+        "noResultsDesc": "Попробуйте другой запрос",
+        "inactive": "Неактивен",
+        "pendingDelete": "Удаляется",
+        "deleteIn": "Удалится {{time}}",
+        "password": "Пароль",
+        "subscription": "Подписка",
+        "deactivate": "Деактивировать",
+        "reactivate": "Восстановить",
+        "cancelDeletion": "Отменить удаление",
+        "permanentDelete": "Удалить навсегда",
     },
 
     users: {
@@ -704,6 +749,32 @@ const ru = {
         "apiFeature2": "REST API с простой аутентификацией",
         "apiFeature3": "Автоматическое обновление знаний",
         "apiPlanNote": "Тариф ENTERPRISE",
+    },
+
+    toast: {
+        "error": "Произошла ошибка. Попробуйте ещё раз.",
+        "botRegistered": "Бот успешно добавлен",
+        "botUpdated": "Бот обновлён",
+        "botDeactivated": "Бот деактивирован",
+        "botDeleted": "Бот удалён",
+        "botReactivated": "Бот восстановлен",
+        "configSaved": "Настройки сохранены",
+        "userCreated": "Пользователь создан",
+        "userUpdated": "Пользователь обновлён",
+        "userDeactivated": "Пользователь деактивирован",
+        "passwordChanged": "Пароль изменён",
+        "profileSaved": "Профиль сохранён",
+        "mediaCreated": "Медиа добавлено",
+        "mediaUpdated": "Медиа обновлено",
+        "mediaDeactivated": "Медиа деактивировано",
+        "groupConfigUpdated": "Настройки группы сохранены",
+        "groupConfigFailed": "Ошибка при сохранении настроек",
+        "groupStatusUpdated": "Статус группы обновлён",
+        "healthCheckFailed": "Ошибка проверки статуса",
+        "subscriptionAssigned": "Подписка назначена",
+        "subscriptionAssignFailed": "Ошибка назначения подписки",
+        "subscriptionCancelled": "Подписка отменена",
+        "subscriptionCancelFailed": "Ошибка отмены подписки",
     },
 } as const;
 
