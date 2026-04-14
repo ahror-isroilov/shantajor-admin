@@ -89,6 +89,8 @@ function UserDetailPage() {
     const isTelegram = !!user?.telegramId;
     const isPendingDelete = !!user?.scheduledDeleteAt;
     const displayName = user?.displayName || user?.username || "";
+    // Super admins cannot be deactivated or deleted
+    const canDelete = user?.role !== "SUPER_ADMIN";
 
     if (isLoading) return (
         <div className="max-w-md space-y-4 animate-in">
@@ -259,33 +261,35 @@ function UserDetailPage() {
                 </GroupCard>
             </div>
 
-            {/* Danger actions — side by side */}
-            {user.active && !isPendingDelete ? (
-                <div className="grid grid-cols-2 gap-3">
-                    <button
-                        onClick={() => updateUser.mutate({ active: false })}
-                        disabled={updateUser.isPending}
-                        className="flex items-center justify-center gap-2 px-4 py-3.5 rounded-3xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/60 dark:border-amber-500/20 hover:bg-amber-100/60 active:scale-[0.97] transition-all disabled:opacity-60"
-                    >
-                        <ShieldOff className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-                        <span className="text-sm font-semibold text-amber-700 dark:text-amber-400 truncate">{t("users_page.deactivate")}</span>
-                    </button>
+            {/* Danger actions — hidden for SUPER_ADMIN targets */}
+            {canDelete && (
+                user.active && !isPendingDelete ? (
+                    <div className="grid grid-cols-2 gap-3">
+                        <button
+                            onClick={() => updateUser.mutate({ active: false })}
+                            disabled={updateUser.isPending}
+                            className="flex items-center justify-center gap-2 px-4 py-3.5 rounded-3xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/60 dark:border-amber-500/20 hover:bg-amber-100/60 active:scale-[0.97] transition-all disabled:opacity-60"
+                        >
+                            <ShieldOff className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                            <span className="text-sm font-semibold text-amber-700 dark:text-amber-400 truncate">{t("users_page.deactivate")}</span>
+                        </button>
+                        <button
+                            onClick={() => setConfirmDelete(true)}
+                            className="flex items-center justify-center gap-2 px-4 py-3.5 rounded-3xl bg-red-50 dark:bg-red-500/10 border border-red-200/60 dark:border-red-500/20 hover:bg-red-100/60 active:scale-[0.97] transition-all"
+                        >
+                            <Trash2 className="w-4 h-4 text-danger shrink-0" />
+                            <span className="text-sm font-semibold text-danger truncate">{t("users_page.permanentDelete")}</span>
+                        </button>
+                    </div>
+                ) : (
                     <button
                         onClick={() => setConfirmDelete(true)}
-                        className="flex items-center justify-center gap-2 px-4 py-3.5 rounded-3xl bg-red-50 dark:bg-red-500/10 border border-red-200/60 dark:border-red-500/20 hover:bg-red-100/60 active:scale-[0.97] transition-all"
+                        className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-3xl bg-red-50 dark:bg-red-500/10 border border-red-200/60 dark:border-red-500/20 hover:bg-red-100/60 active:scale-[0.97] transition-all"
                     >
                         <Trash2 className="w-4 h-4 text-danger shrink-0" />
-                        <span className="text-sm font-semibold text-danger truncate">{t("users_page.permanentDelete")}</span>
+                        <span className="text-sm font-semibold text-danger">{t("users_page.permanentDelete")}</span>
                     </button>
-                </div>
-            ) : (
-                <button
-                    onClick={() => setConfirmDelete(true)}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-3xl bg-red-50 dark:bg-red-500/10 border border-red-200/60 dark:border-red-500/20 hover:bg-red-100/60 active:scale-[0.97] transition-all"
-                >
-                    <Trash2 className="w-4 h-4 text-danger shrink-0" />
-                    <span className="text-sm font-semibold text-danger">{t("users_page.permanentDelete")}</span>
-                </button>
+                )
             )}
 
             {subOpen && <ManageSubscriptionDialog open onClose={() => setSubOpen(false)} user={user} />}

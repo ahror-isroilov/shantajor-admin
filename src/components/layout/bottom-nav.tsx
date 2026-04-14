@@ -68,7 +68,7 @@ function NavLink({ item, isActive, user, t, selection }: {
             onClick={() => selection()}
             className={cn(
                 "flex flex-col items-center gap-0.5 py-1.5 rounded-xl transition-all duration-200 shrink-0",
-                item.isProfile ? "px-4" : "px-3",
+                item.isProfile ? "px-5" : "px-3",
                 "min-w-[52px]",
                 isActive ? "text-primary-600" : "text-text-tertiary hover:text-text-secondary",
             )}
@@ -133,10 +133,10 @@ export function BottomNav() {
                 <div className="mx-auto max-w-md mb-2 px-2">
                     <div className="flex items-center rounded-3xl bg-white/70 dark:bg-[#1A1A1E]/90 backdrop-blur-xl border border-white/50 dark:border-white/[0.08] shadow-[0_-2px_20px_rgba(0,0,0,0.06)] dark:shadow-[0_-2px_20px_rgba(0,0,0,0.4)] overflow-hidden">
 
-                        {/* Scrollable section — justify-between when items fit, scroll when they don't */}
+                        {/* Scrollable section */}
                         <div className="relative flex-1 min-w-0">
-                            <div className="overflow-x-auto scrollbar-none py-1.5 pl-1">
-                                <div className="flex items-center justify-between min-w-full">
+                            <div className="overflow-x-auto scrollbar-none py-1.5 px-2">
+                                <div className="flex items-center gap-1 min-w-full justify-around">
                                     {scrollableItems.map((item) => (
                                         <NavLink
                                             key={item.to}
@@ -149,8 +149,6 @@ export function BottomNav() {
                                     ))}
                                 </div>
                             </div>
-                            {/* Blur fade on the right edge of scroll area */}
-                            <div className="absolute inset-y-0 right-0 w-6 pointer-events-none bg-gradient-to-r from-transparent via-white/60 to-white/70 dark:via-[#1A1A1E]/60 dark:to-[#1A1A1E]/90" />
                         </div>
 
                         {/* Divider */}
@@ -158,7 +156,7 @@ export function BottomNav() {
 
                         {/* Fixed profile tab */}
                         {profileItem && (
-                            <div className="shrink-0 py-1.5 pr-1">
+                            <div className="shrink-0 py-1.5 px-2">
                                 <NavLink
                                     item={profileItem}
                                     isActive={!!getIsActive(profileItem)}
