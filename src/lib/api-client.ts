@@ -17,6 +17,9 @@ function getToken(): string | null {
 export class ApiRequestError extends Error {
     status: number;
     errorType: string;
+    errorCode?: string;
+    username?: string;
+    scheduledDeleteAt?: string;
     fields?: Record<string, string>;
 
     constructor(apiError: ApiError) {
@@ -24,6 +27,9 @@ export class ApiRequestError extends Error {
         this.name = "ApiRequestError";
         this.status = apiError.status;
         this.errorType = apiError.error;
+        this.errorCode = apiError.errorCode;
+        this.username = apiError.username;
+        this.scheduledDeleteAt = apiError.scheduledDeleteAt;
         this.fields = apiError.fields;
     }
 }
@@ -83,8 +89,10 @@ export const api: KyInstance = ky.create({
                                 requiredPlan: (body.requiredPlan as string) ?? "PRO",
                             });
                         }
+                        // Non-plan 403 (AccessDeniedException etc) — let ky throw HTTPError normally
                     } catch (e) {
                         if (e instanceof PlanLimitError) throw e;
+                        // JSON parse failed or other — let ky handle it
                     }
                 }
             },

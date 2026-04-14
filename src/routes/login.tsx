@@ -189,6 +189,7 @@ function LoginPage() {
             navigate({ to: "/" });
         } catch (err) {
             if (err instanceof ApiRequestError) {
+                if (err.status === 423) return; // redirecting to /account-restoration
                 if (err.status === 401 || err.status === 405) {
                     const msg = err.message?.includes("Telegram")
                         ? t("login.telegramOnly")
@@ -215,6 +216,7 @@ function LoginPage() {
             navigate({ to: "/" });
         } catch (err) {
             if (err instanceof ApiRequestError) {
+                if (err.status === 423) return; // redirecting to /account-restoration
                 const msg = err.status === 400
                     ? (err.message?.includes("expired") ? t("login.telegramExpired") : t("login.telegramFailed"))
                     : err.status === 401 ? t("login.invalidCredentials")

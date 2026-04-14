@@ -566,6 +566,14 @@ const uz = {
         "reactivate": "Tiklash",
         "cancelDeletion": "O'chirishni bekor qilish",
         "permanentDelete": "Butunlay o'chirish",
+        "userDetail": "Foydalanuvchi ma'lumotlari",
+        "role": "Rol",
+        "actions": "Amallar",
+        "manageSubDesc": "Reja va obunani boshqarish",
+        "permanentDeleteDesc": "Qaytarib bo'lmaydi",
+        "permanentDeleteWarning": "Bu amal qaytarib bo'lmaydi. Barcha ma'lumotlar o'chib ketadi.",
+        "permanentDeleteConfirm": "{{name}} hisobini butunlay o'chirishni tasdiqlaysizmi?",
+        "deactivateConfirm": "{{name}} hisobini deaktivatsiya qilishni tasdiqlaysizmi?",
     },
 
     users: {
@@ -751,6 +759,17 @@ const uz = {
         "apiPlanNote": "ENTERPRISE rejasi",
     },
 
+    restoration: {
+        "title": "Hisob o'chirilmoqda",
+        "description": "Hisobingiz o'chirish so'rovi mavjud. {{date}} kuni barcha ma'lumotlar butunlay o'chiriladi.",
+        "deletesOn": "O'chirilish sanasi: {{date}}",
+        "cancelDeletion": "O'chirishni bekor qilish",
+        "goBack": "Ortga qaytish",
+        "restored": "Hisob tiklandi. Iltimos, qayta kiring.",
+        "restoring": "Tiklanmoqda...",
+        "cancelFailed": "Bekor qilishda xatolik yuz berdi. Qayta urinib ko'ring.",
+    },
+
     toast: {
         "error": "Xatolik yuz berdi. Qayta urinib ko'ring.",
         "botRegistered": "Bot muvaffaqiyatli qo'shildi",
@@ -778,4 +797,5 @@ const uz = {
     },
 } as const;
 
+export type UzTranslation = typeof uz;
 export default uz;

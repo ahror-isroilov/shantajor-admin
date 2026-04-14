@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as AccountRestorationRouteImport } from './routes/account-restoration'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedUsersRouteImport } from './routes/_authenticated/users'
@@ -29,6 +30,11 @@ import { Route as AuthenticatedBotsBotIdKnowledgeRouteImport } from './routes/_a
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRestorationRoute = AccountRestorationRouteImport.update({
+  id: '/account-restoration',
+  path: '/account-restoration',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
@@ -113,6 +119,7 @@ const AuthenticatedBotsBotIdKnowledgeRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
+  '/account-restoration': typeof AccountRestorationRoute
   '/login': typeof LoginRoute
   '/account': typeof AuthenticatedAccountRoute
   '/media': typeof AuthenticatedMediaRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/bots/$botId/': typeof AuthenticatedBotsBotIdIndexRoute
 }
 export interface FileRoutesByTo {
+  '/account-restoration': typeof AccountRestorationRoute
   '/login': typeof LoginRoute
   '/account': typeof AuthenticatedAccountRoute
   '/media': typeof AuthenticatedMediaRoute
@@ -148,6 +156,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/account-restoration': typeof AccountRestorationRoute
   '/login': typeof LoginRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/media': typeof AuthenticatedMediaRoute
@@ -168,6 +177,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/account-restoration'
     | '/login'
     | '/account'
     | '/media'
@@ -184,6 +194,7 @@ export interface FileRouteTypes {
     | '/bots/$botId/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/account-restoration'
     | '/login'
     | '/account'
     | '/media'
@@ -202,6 +213,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_authenticated'
+    | '/account-restoration'
     | '/login'
     | '/_authenticated/account'
     | '/_authenticated/media'
@@ -221,6 +233,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+  AccountRestorationRoute: typeof AccountRestorationRoute
   LoginRoute: typeof LoginRoute
 }
 
@@ -231,6 +244,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account-restoration': {
+      id: '/account-restoration'
+      path: '/account-restoration'
+      fullPath: '/account-restoration'
+      preLoaderRoute: typeof AccountRestorationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -381,6 +401,7 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
+  AccountRestorationRoute: AccountRestorationRoute,
   LoginRoute: LoginRoute,
 }
 export const routeTree = rootRouteImport

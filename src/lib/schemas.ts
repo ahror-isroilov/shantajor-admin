@@ -443,7 +443,10 @@ export const MediaPageSchema = pageSchema(MediaItemSchema);
 export const ApiErrorSchema = z.object({
     status: z.number(),
     error: z.string(),
+    errorCode: z.string().optional(),
     message: z.string().optional(),
+    username: z.string().optional(),
+    scheduledDeleteAt: z.string().optional(),
     fields: z.record(z.string(), z.string()).optional(),
     timestamp: z.string().optional(),
 });

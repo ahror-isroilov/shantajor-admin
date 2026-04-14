@@ -566,6 +566,14 @@ const ru = {
         "reactivate": "Восстановить",
         "cancelDeletion": "Отменить удаление",
         "permanentDelete": "Удалить навсегда",
+        "userDetail": "Данные пользователя",
+        "role": "Роль",
+        "actions": "Действия",
+        "manageSubDesc": "Управление тарифом и подпиской",
+        "permanentDeleteDesc": "Необратимое действие",
+        "permanentDeleteWarning": "Это действие нельзя отменить. Все данные будут удалены.",
+        "permanentDeleteConfirm": "Вы уверены, что хотите навсегда удалить аккаунт {{name}}?",
+        "deactivateConfirm": "Вы уверены, что хотите деактивировать аккаунт {{name}}?",
     },
 
     users: {
@@ -749,6 +757,17 @@ const ru = {
         "apiFeature2": "REST API с простой аутентификацией",
         "apiFeature3": "Автоматическое обновление знаний",
         "apiPlanNote": "Тариф ENTERPRISE",
+    },
+
+    restoration: {
+        "title": "Аккаунт удаляется",
+        "description": "На ваш аккаунт подан запрос об удалении. {{date}} все данные будут удалены безвозвратно.",
+        "deletesOn": "Дата удаления: {{date}}",
+        "cancelDeletion": "Отменить удаление",
+        "goBack": "Вернуться назад",
+        "restored": "Аккаунт восстановлен. Пожалуйста, войдите снова.",
+        "restoring": "Восстановление...",
+        "cancelFailed": "Ошибка при отмене. Попробуйте ещё раз.",
     },
 
     toast: {
