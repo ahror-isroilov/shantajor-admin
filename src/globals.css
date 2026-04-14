@@ -240,6 +240,12 @@ input[type="password"]::placeholder {
     background: var(--color-text-secondary);
 }
 
+/* Native <select> dark mode — color-scheme only, background set per element */
+.dark select,
+.dark select option {
+    color-scheme: dark;
+}
+
 @utility scrollbar-none {
     scrollbar-width: none;
     &::-webkit-scrollbar {

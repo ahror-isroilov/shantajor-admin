@@ -172,7 +172,13 @@ function LoginPage() {
     const navigate = useNavigate();
     const [showPassword, setShowPassword] = useState(false);
     const [tgLoading, setTgLoading] = useState(false);
+    const [exiting, setExiting] = useState(false);
     const miniApp = isMiniApp();
+
+    const navigateToRestoration = () => {
+        setExiting(true);
+        setTimeout(() => navigate({ to: "/account-restoration" as any }), 220);
+    };
 
     const { register, handleSubmit, formState: { errors, isSubmitting }, setError } =
         useForm<LoginRequest>({ resolver: zodResolver(LoginRequestSchema) });
@@ -189,7 +195,14 @@ function LoginPage() {
             navigate({ to: "/" });
         } catch (err) {
             if (err instanceof ApiRequestError) {
-                if (err.status === 423) return; // redirecting to /account-restoration
+                if (err.status === 423 && err.errorCode === "ACCOUNT_PENDING_DELETION") {
+                    sessionStorage.setItem("zyrak_pending_deletion", JSON.stringify({
+                        username: err.username ?? "",
+                        scheduledDeleteAt: err.scheduledDeleteAt ?? "",
+                    }));
+                    navigateToRestoration();
+                    return;
+                }
                 if (err.status === 401 || err.status === 405) {
                     const msg = err.message?.includes("Telegram")
                         ? t("login.telegramOnly")
@@ -216,7 +229,14 @@ function LoginPage() {
             navigate({ to: "/" });
         } catch (err) {
             if (err instanceof ApiRequestError) {
-                if (err.status === 423) return; // redirecting to /account-restoration
+                if (err.status === 423 && err.errorCode === "ACCOUNT_PENDING_DELETION") {
+                    sessionStorage.setItem("zyrak_pending_deletion", JSON.stringify({
+                        username: err.username ?? "",
+                        scheduledDeleteAt: err.scheduledDeleteAt ?? "",
+                    }));
+                    navigateToRestoration();
+                    return;
+                }
                 const msg = err.status === 400
                     ? (err.message?.includes("expired") ? t("login.telegramExpired") : t("login.telegramFailed"))
                     : err.status === 401 ? t("login.invalidCredentials")
@@ -243,12 +263,14 @@ function LoginPage() {
     }, [handleTelegramResult, loginWithTelegram]);
 
     return (
-        <div className="relative min-h-[100dvh] bg-surface flex flex-col items-center px-8 overflow-x-hidden">
+        <div className={`relative min-h-[100dvh] bg-surface flex flex-col items-center px-8 overflow-x-hidden ${exiting ? "animate-slide-out-right" : ""}`}>
 
             {/* Language toggle */}
-            <div className="fixed top-4 right-4 z-20" style={{ animation: "login-fade-in 0.4s ease 0.1s both" }}>
-                <LanguageToggle />
-            </div>
+            {!miniApp && (
+                <div className="fixed top-4 right-4 z-20" style={{ animation: "login-fade-in 0.4s ease 0.1s both" }}>
+                    <LanguageToggle />
+                </div>
+            )}
 
             {/* Background */}
             <div className="fixed inset-0 pointer-events-none z-0">
@@ -310,7 +332,7 @@ function LoginPage() {
                         </div>
                     )}
 
-                    <Button type="submit" className="w-full h-14 text-[16px] font-semibold rounded-2xl" size="lg" loading={isSubmitting}>
+                    <Button type="submit" className="w-full h-14 text-[16px] font-semibold rounded-full" size="lg" loading={isSubmitting}>
                         {!isSubmitting && <>{t("login.signIn")}<ArrowRight className="w-5 h-5 ml-1" /></>}
                         {isSubmitting && t("login.signingIn")}
                     </Button>

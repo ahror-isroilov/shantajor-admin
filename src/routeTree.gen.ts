@@ -13,15 +13,16 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AccountRestorationRouteImport } from './routes/account-restoration'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
-import { Route as AuthenticatedUsersRouteImport } from './routes/_authenticated/users'
 import { Route as AuthenticatedThemeRouteImport } from './routes/_authenticated/theme'
 import { Route as AuthenticatedSubscriptionHistoryRouteImport } from './routes/_authenticated/subscription-history'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedPlansRouteImport } from './routes/_authenticated/plans'
 import { Route as AuthenticatedMediaRouteImport } from './routes/_authenticated/media'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
+import { Route as AuthenticatedUsersIndexRouteImport } from './routes/_authenticated/users/index'
 import { Route as AuthenticatedGroupsIndexRouteImport } from './routes/_authenticated/groups/index'
 import { Route as AuthenticatedBotsIndexRouteImport } from './routes/_authenticated/bots/index'
+import { Route as AuthenticatedUsersUserIdRouteImport } from './routes/_authenticated/users/$userId'
 import { Route as AuthenticatedGroupsGroupIdRouteImport } from './routes/_authenticated/groups/$groupId'
 import { Route as AuthenticatedBotsNewRouteImport } from './routes/_authenticated/bots/new'
 import { Route as AuthenticatedBotsBotIdIndexRouteImport } from './routes/_authenticated/bots/$botId/index'
@@ -44,11 +45,6 @@ const AuthenticatedRoute = AuthenticatedRouteImport.update({
 const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedUsersRoute = AuthenticatedUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedThemeRoute = AuthenticatedThemeRouteImport.update({
@@ -82,6 +78,11 @@ const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedUsersIndexRoute = AuthenticatedUsersIndexRouteImport.update({
+  id: '/users/',
+  path: '/users/',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedGroupsIndexRoute =
   AuthenticatedGroupsIndexRouteImport.update({
     id: '/groups/',
@@ -93,6 +94,12 @@ const AuthenticatedBotsIndexRoute = AuthenticatedBotsIndexRouteImport.update({
   path: '/bots/',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedUsersUserIdRoute =
+  AuthenticatedUsersUserIdRouteImport.update({
+    id: '/users/$userId',
+    path: '/users/$userId',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedGroupsGroupIdRoute =
   AuthenticatedGroupsGroupIdRouteImport.update({
     id: '/groups/$groupId',
@@ -127,11 +134,12 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedProfileRoute
   '/subscription-history': typeof AuthenticatedSubscriptionHistoryRoute
   '/theme': typeof AuthenticatedThemeRoute
-  '/users': typeof AuthenticatedUsersRoute
   '/bots/new': typeof AuthenticatedBotsNewRoute
   '/groups/$groupId': typeof AuthenticatedGroupsGroupIdRoute
+  '/users/$userId': typeof AuthenticatedUsersUserIdRoute
   '/bots/': typeof AuthenticatedBotsIndexRoute
   '/groups/': typeof AuthenticatedGroupsIndexRoute
+  '/users/': typeof AuthenticatedUsersIndexRoute
   '/bots/$botId/knowledge': typeof AuthenticatedBotsBotIdKnowledgeRoute
   '/bots/$botId/': typeof AuthenticatedBotsBotIdIndexRoute
 }
@@ -144,12 +152,13 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/subscription-history': typeof AuthenticatedSubscriptionHistoryRoute
   '/theme': typeof AuthenticatedThemeRoute
-  '/users': typeof AuthenticatedUsersRoute
   '/': typeof AuthenticatedIndexRoute
   '/bots/new': typeof AuthenticatedBotsNewRoute
   '/groups/$groupId': typeof AuthenticatedGroupsGroupIdRoute
+  '/users/$userId': typeof AuthenticatedUsersUserIdRoute
   '/bots': typeof AuthenticatedBotsIndexRoute
   '/groups': typeof AuthenticatedGroupsIndexRoute
+  '/users': typeof AuthenticatedUsersIndexRoute
   '/bots/$botId/knowledge': typeof AuthenticatedBotsBotIdKnowledgeRoute
   '/bots/$botId': typeof AuthenticatedBotsBotIdIndexRoute
 }
@@ -164,12 +173,13 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/subscription-history': typeof AuthenticatedSubscriptionHistoryRoute
   '/_authenticated/theme': typeof AuthenticatedThemeRoute
-  '/_authenticated/users': typeof AuthenticatedUsersRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/bots/new': typeof AuthenticatedBotsNewRoute
   '/_authenticated/groups/$groupId': typeof AuthenticatedGroupsGroupIdRoute
+  '/_authenticated/users/$userId': typeof AuthenticatedUsersUserIdRoute
   '/_authenticated/bots/': typeof AuthenticatedBotsIndexRoute
   '/_authenticated/groups/': typeof AuthenticatedGroupsIndexRoute
+  '/_authenticated/users/': typeof AuthenticatedUsersIndexRoute
   '/_authenticated/bots/$botId/knowledge': typeof AuthenticatedBotsBotIdKnowledgeRoute
   '/_authenticated/bots/$botId/': typeof AuthenticatedBotsBotIdIndexRoute
 }
@@ -185,11 +195,12 @@ export interface FileRouteTypes {
     | '/profile'
     | '/subscription-history'
     | '/theme'
-    | '/users'
     | '/bots/new'
     | '/groups/$groupId'
+    | '/users/$userId'
     | '/bots/'
     | '/groups/'
+    | '/users/'
     | '/bots/$botId/knowledge'
     | '/bots/$botId/'
   fileRoutesByTo: FileRoutesByTo
@@ -202,12 +213,13 @@ export interface FileRouteTypes {
     | '/profile'
     | '/subscription-history'
     | '/theme'
-    | '/users'
     | '/'
     | '/bots/new'
     | '/groups/$groupId'
+    | '/users/$userId'
     | '/bots'
     | '/groups'
+    | '/users'
     | '/bots/$botId/knowledge'
     | '/bots/$botId'
   id:
@@ -221,12 +233,13 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/_authenticated/subscription-history'
     | '/_authenticated/theme'
-    | '/_authenticated/users'
     | '/_authenticated/'
     | '/_authenticated/bots/new'
     | '/_authenticated/groups/$groupId'
+    | '/_authenticated/users/$userId'
     | '/_authenticated/bots/'
     | '/_authenticated/groups/'
+    | '/_authenticated/users/'
     | '/_authenticated/bots/$botId/knowledge'
     | '/_authenticated/bots/$botId/'
   fileRoutesById: FileRoutesById
@@ -265,13 +278,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/users': {
-      id: '/_authenticated/users'
-      path: '/users'
-      fullPath: '/users'
-      preLoaderRoute: typeof AuthenticatedUsersRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/theme': {
@@ -316,6 +322,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAccountRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/users/': {
+      id: '/_authenticated/users/'
+      path: '/users'
+      fullPath: '/users/'
+      preLoaderRoute: typeof AuthenticatedUsersIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/groups/': {
       id: '/_authenticated/groups/'
       path: '/groups'
@@ -328,6 +341,13 @@ declare module '@tanstack/react-router' {
       path: '/bots'
       fullPath: '/bots/'
       preLoaderRoute: typeof AuthenticatedBotsIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/users/$userId': {
+      id: '/_authenticated/users/$userId'
+      path: '/users/$userId'
+      fullPath: '/users/$userId'
+      preLoaderRoute: typeof AuthenticatedUsersUserIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/groups/$groupId': {
@@ -368,12 +388,13 @@ interface AuthenticatedRouteChildren {
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedSubscriptionHistoryRoute: typeof AuthenticatedSubscriptionHistoryRoute
   AuthenticatedThemeRoute: typeof AuthenticatedThemeRoute
-  AuthenticatedUsersRoute: typeof AuthenticatedUsersRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedBotsNewRoute: typeof AuthenticatedBotsNewRoute
   AuthenticatedGroupsGroupIdRoute: typeof AuthenticatedGroupsGroupIdRoute
+  AuthenticatedUsersUserIdRoute: typeof AuthenticatedUsersUserIdRoute
   AuthenticatedBotsIndexRoute: typeof AuthenticatedBotsIndexRoute
   AuthenticatedGroupsIndexRoute: typeof AuthenticatedGroupsIndexRoute
+  AuthenticatedUsersIndexRoute: typeof AuthenticatedUsersIndexRoute
   AuthenticatedBotsBotIdKnowledgeRoute: typeof AuthenticatedBotsBotIdKnowledgeRoute
   AuthenticatedBotsBotIdIndexRoute: typeof AuthenticatedBotsBotIdIndexRoute
 }
@@ -385,12 +406,13 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedSubscriptionHistoryRoute: AuthenticatedSubscriptionHistoryRoute,
   AuthenticatedThemeRoute: AuthenticatedThemeRoute,
-  AuthenticatedUsersRoute: AuthenticatedUsersRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedBotsNewRoute: AuthenticatedBotsNewRoute,
   AuthenticatedGroupsGroupIdRoute: AuthenticatedGroupsGroupIdRoute,
+  AuthenticatedUsersUserIdRoute: AuthenticatedUsersUserIdRoute,
   AuthenticatedBotsIndexRoute: AuthenticatedBotsIndexRoute,
   AuthenticatedGroupsIndexRoute: AuthenticatedGroupsIndexRoute,
+  AuthenticatedUsersIndexRoute: AuthenticatedUsersIndexRoute,
   AuthenticatedBotsBotIdKnowledgeRoute: AuthenticatedBotsBotIdKnowledgeRoute,
   AuthenticatedBotsBotIdIndexRoute: AuthenticatedBotsBotIdIndexRoute,
 }

@@ -5,7 +5,7 @@ import {
     useCallback,
     type ReactNode,
 } from "react";
-import { api, handleApiError, ApiRequestError } from "./api-client";
+import { api, handleApiError } from "./api-client";
 import i18n from "./i18n";
 import type { AuthUser, LoginRequest, LoginResponse, JwtPayload, Locale, TelegramLoginRequest } from "./types";
 
@@ -65,28 +65,6 @@ function persistUser(user: AuthUser) {
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<AuthUser | null>(loadStoredUser);
 
-    const handlePendingDeletion = useCallback((err: unknown): never | false => {
-        if (
-            err instanceof ApiRequestError &&
-            err.status === 423 &&
-            err.errorCode === "ACCOUNT_PENDING_DELETION"
-        ) {
-            sessionStorage.setItem("zyrak_pending_deletion", JSON.stringify({
-                username: err.username ?? "",
-                scheduledDeleteAt: err.scheduledDeleteAt ?? "",
-            }));
-            window.location.href = "/account-restoration";
-            // Throw so the caller's try/catch does not continue executing
-            throw new ApiRequestError({
-                status: 423,
-                error: "ACCOUNT_PENDING_DELETION",
-                errorCode: "ACCOUNT_PENDING_DELETION",
-                message: "Redirecting to account restoration",
-            });
-        }
-        return false;
-    }, []);
-
     const login = useCallback(async (credentials: LoginRequest) => {
         try {
             const response = await api
@@ -107,13 +85,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setUser(authUser);
             i18n.changeLanguage(authUser.locale);
         } catch (error) {
-            let parsed: unknown = error;
-            try { await handleApiError(error); } catch (e) { parsed = e; }
-            handlePendingDeletion(parsed);
-            if (parsed instanceof ApiRequestError) throw parsed;
-            throw error;
+            await handleApiError(error);
         }
-    }, [handlePendingDeletion]);
+    }, []);
 
     const loginWithTelegram = useCallback(async (data: TelegramLoginRequest): Promise<{ isNewUser: boolean; telegramName: string | null }> => {
         try {
@@ -140,13 +114,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 telegramName: response.telegramName ?? null,
             };
         } catch (error) {
-            let parsed: unknown = error;
-            try { await handleApiError(error); } catch (e) { parsed = e; }
-            handlePendingDeletion(parsed);
-            if (parsed instanceof ApiRequestError) throw parsed;
-            throw error;
+            await handleApiError(error);
+            throw new Error("unreachable");
         }
-    }, [handlePendingDeletion]);
+    }, []);
 
     const loginWithMiniApp = useCallback(async (): Promise<{ isNewUser: boolean; telegramName: string | null }> => {
         const initData = window.Telegram?.WebApp?.initData;
@@ -176,13 +147,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 telegramName: response.telegramName ?? null,
             };
         } catch (error) {
-            let parsed: unknown = error;
-            try { await handleApiError(error); } catch (e) { parsed = e; }
-            handlePendingDeletion(parsed);
-            if (parsed instanceof ApiRequestError) throw parsed;
-            throw error;
+            await handleApiError(error);
+            throw new Error("unreachable");
         }
-    }, [handlePendingDeletion]);
+    }, []);
 
     const logout = useCallback(() => {
         localStorage.removeItem(AUTH_STORAGE_KEY);
