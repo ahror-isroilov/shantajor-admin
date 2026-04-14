@@ -7,6 +7,10 @@ import {
     CheckCircle2, Circle, ArrowRight,
 } from "lucide-react";
 import { Card, CardTitle } from "@/components/ui/card";
+import {
+    AreaChart, Area, XAxis, YAxis, CartesianGrid,
+    Tooltip, ResponsiveContainer,
+} from "recharts";
 import { HintChip } from "@/components/ui/hint-chip";
 import { MoodChart } from "@/components/dashboard";
 import {
@@ -28,7 +32,6 @@ export const Route = createFileRoute("/_authenticated/")({
 const WELCOME_KEY = "zyrak_seen_dashboard";
 
 type SentKey = "positive" | "neutral" | "negative" | "frustrated";
-const SENT_LEGEND:  SentKey[] = ["positive", "neutral", "negative", "frustrated"];
 const SENT_LABEL_KEYS: Record<SentKey, string> = {
     positive:   "dashboard.sentiment.positive",
     neutral:    "dashboard.sentiment.neutral",
@@ -206,145 +209,106 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
         { label: t("dashboard.insights.happyCustomers"), value: summary ? `${summary.positiveRatePct.toFixed(0)}%` : "-", icon: <BarChart2 className="w-4 h-4" />, color: "text-success", bg: "bg-success-light dark:bg-success/15" },
     ];
 
-    const SERIES: { key: SentKey; stroke: string; fill: string; fillDark: string }[] = [
-        { key: "positive",   stroke: "#22c55e", fill: "rgba(34,197,94,0.15)",   fillDark: "rgba(34,197,94,0.12)" },
-        { key: "neutral",    stroke: "#3b82f6", fill: "rgba(59,130,246,0.15)",  fillDark: "rgba(59,130,246,0.12)" },
-        { key: "negative",   stroke: "#f97316", fill: "rgba(249,115,22,0.15)",  fillDark: "rgba(249,115,22,0.12)" },
-        { key: "frustrated", stroke: "#ef4444", fill: "rgba(239,68,68,0.15)",   fillDark: "rgba(239,68,68,0.12)" },
-    ];
+    const COLORS = {
+        positive:   "#22c55e",
+        neutral:    "#3b82f6",
+        negative:   "#f97316",
+        frustrated: "#ef4444",
+    };
 
     const SentimentChart = ({ tall }: { tall?: boolean }) => {
-        const W = 320;
-        const h = tall ? 200 : 120;
-        const padT = 16, padB = tall ? 52 : 28, padL = 40, padR = 8;
         const data = sentiment?.slice(-21) ?? [];
-        const n = data.length;
 
-        if (lsen) return <div className={cn("rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] animate-pulse", tall ? "h-52" : "h-32")} />;
-        if (!data.length) return <p className="text-sm text-text-tertiary text-center py-8">{t("dashboard.noData")}</p>;
+        if (lsen) return (
+            <div className={cn("rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] animate-pulse", tall ? "h-56" : "h-36")} />
+        );
+        if (!data.length) return (
+            <p className="text-sm text-text-tertiary text-center py-8">{t("dashboard.noData")}</p>
+        );
 
-        const maxVal = Math.max(...data.flatMap(d => [d.positive, d.neutral, d.negative, d.frustrated]), 1);
-        const px = (i: number) => padL + (n === 1 ? (W - padL - padR) / 2 : (i / (n - 1)) * (W - padL - padR));
-        const py = (v: number) => padT + (1 - v / maxVal) * (h - padT - padB);
+        const chartData = data.map(d => ({
+            date: new Date(d.date).toLocaleDateString(undefined, { month: "short", day: "numeric" }).toUpperCase(),
+            [t(SENT_LABEL_KEYS.positive)]:   d.positive,
+            [t(SENT_LABEL_KEYS.neutral)]:    d.neutral,
+            [t(SENT_LABEL_KEYS.negative)]:   d.negative,
+            [t(SENT_LABEL_KEYS.frustrated)]: d.frustrated,
+        }));
 
-        const smooth = (pts: [number, number][]) => pts.reduce((p, [x, y], i) => {
-            if (i === 0) return `M${x},${y}`;
-            const prev2 = pts[i - 1]!;
-            const [px2, py2] = prev2;
-            const cp = (x - px2) * 0.45;
-            return `${p} C${px2 + cp},${py2} ${x - cp},${y} ${x},${y}`;
-        }, "");
-
-        const yTicks = [0, 0.25, 0.5, 0.75, 1].map(f => Math.round(maxVal * f));
-        const formatK = (v: number) => v >= 1000000 ? `${(v / 1000000).toFixed(0)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}K` : String(v);
-        const labelStep = Math.max(1, Math.floor(n / 4));
-        const labeledIdx = data.map((_, i) => i).filter(i => i % labelStep === 0 || i === n - 1);
-
-        // Compute per-label trend % vs previous labeled point
-        const trends: Record<number, number | null> = {};
-        labeledIdx.forEach((idx, li) => {
-            if (li === 0) { trends[idx] = null; return; }
-            const prev = labeledIdx[li - 1] ?? 0;
-            const sumCur = SERIES.reduce((s, { key }) => s + (data[idx]?.[key] ?? 0), 0);
-            const sumPrev = SERIES.reduce((s, { key }) => s + (data[prev]?.[key] ?? 0), 0);
-            trends[idx] = sumPrev > 0 ? Math.round(((sumCur - sumPrev) / sumPrev) * 100) : null;
-        });
+        const series = [
+            { key: t(SENT_LABEL_KEYS.positive),   color: COLORS.positive },
+            { key: t(SENT_LABEL_KEYS.neutral),     color: COLORS.neutral },
+            { key: t(SENT_LABEL_KEYS.negative),    color: COLORS.negative },
+            { key: t(SENT_LABEL_KEYS.frustrated),  color: COLORS.frustrated },
+        ];
 
         return (
-            <div className={cn("transition-opacity duration-200", chartFetch && "opacity-50")}>
-                <svg width="100%" viewBox={`0 0 ${W} ${h}`} preserveAspectRatio="none" className="overflow-visible">
-                    <defs>
-                        {SERIES.map(({ key, stroke }) => (
-                            <linearGradient key={key} id={`sg2-${key}`} x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stopColor={stroke} stopOpacity="0.25" />
-                                <stop offset="100%" stopColor={stroke} stopOpacity="0.02" />
-                            </linearGradient>
+            <div className={cn("transition-opacity duration-200 w-full", chartFetch && "opacity-50")}>
+                <ResponsiveContainer width="100%" height={tall ? 220 : 140}>
+                    <AreaChart data={chartData} margin={{ top: 8, right: 4, left: -8, bottom: 0 }}>
+                        <defs>
+                            {series.map(({ key, color }) => (
+                                <linearGradient key={key} id={`grad-${key}`} x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="5%"  stopColor={color} stopOpacity={0.25} />
+                                    <stop offset="95%" stopColor={color} stopOpacity={0.02} />
+                                </linearGradient>
+                            ))}
+                        </defs>
+                        <CartesianGrid
+                            strokeDasharray="4 5"
+                            stroke="currentColor"
+                            className="text-black/[0.07] dark:text-white/[0.09]"
+                            vertical={false}
+                        />
+                        <XAxis
+                            dataKey="date"
+                            tick={{ fontSize: 10, fill: "currentColor", opacity: 0.45 }}
+                            tickLine={false}
+                            axisLine={false}
+                            interval="preserveStartEnd"
+                            className="fill-text-tertiary"
+                            hide={!tall}
+                        />
+                        <YAxis
+                            tick={{ fontSize: 10, fill: "currentColor", opacity: 0.45 }}
+                            tickLine={false}
+                            axisLine={false}
+                            className="fill-text-tertiary"
+                            tickFormatter={(v: number) => v >= 1000 ? `${(v/1000).toFixed(0)}K` : String(v)}
+                            width={32}
+                        />
+                        <Tooltip
+                            contentStyle={{
+                                borderRadius: "12px",
+                                border: "1px solid rgba(0,0,0,0.08)",
+                                background: "rgba(255,255,255,0.95)",
+                                backdropFilter: "blur(8px)",
+                                fontSize: "12px",
+                                boxShadow: "0 4px 20px rgba(0,0,0,0.08)",
+                            }}
+                            labelStyle={{ fontWeight: 600, marginBottom: 4 }}
+                            itemStyle={{ padding: "1px 0" }}
+                        />
+                        {series.map(({ key, color }) => (
+                            <Area
+                                key={key}
+                                type="monotone"
+                                dataKey={key}
+                                stroke={color}
+                                strokeWidth={2.5}
+                                fill={`url(#grad-${key})`}
+                                dot={false}
+                                activeDot={{ r: 4, strokeWidth: 0 }}
+                            />
                         ))}
-                    </defs>
-
-                    {/* Dashed horizontal grid lines */}
-                    {yTicks.map((tick, i) => {
-                        const y = py(tick);
-                        return (
-                            <g key={i}>
-                                <line x1={padL} x2={W - padR} y1={y} y2={y}
-                                      stroke="currentColor" strokeWidth="0.75"
-                                      strokeDasharray="4 5"
-                                      className="text-black/[0.08] dark:text-white/[0.10]" />
-                                <text x={padL - 6} y={y + 4} textAnchor="end"
-                                      fontSize="9" fill="currentColor"
-                                      className="fill-text-tertiary" opacity="0.55">
-                                    {formatK(tick)}
-                                </text>
-                            </g>
-                        );
-                    })}
-
-                    {/* Area fills */}
-                    {SERIES.map(({ key }) => {
-                        const pts = data.map((d, i) => [px(i), py(d[key])] as [number, number]);
-                        const linePath = smooth(pts);
-                        const areaPath = `${linePath} L${px(n - 1)},${py(0)} L${px(0)},${py(0)} Z`;
-                        return <path key={key} d={areaPath} fill={`url(#sg2-${key})`} />;
-                    })}
-
-                    {/* Smooth lines — thicker */}
-                    {SERIES.map(({ key, stroke }) => {
-                        const pts = data.map((d, i) => [px(i), py(d[key])] as [number, number]);
-                        return (
-                            <path key={key} d={smooth(pts)}
-                                  fill="none" stroke={stroke} strokeWidth="2.5"
-                                  strokeLinecap="round" strokeLinejoin="round" />
-                        );
-                    })}
-
-                    {/* X date labels */}
-                    {tall && labeledIdx.map(i => (
-                        <text key={i} x={px(i)} y={h - (trends[i] !== null ? 30 : 10)}
-                              textAnchor="middle" fontSize="9"
-                              fill="currentColor" opacity="0.45"
-                              className="fill-text-tertiary uppercase tracking-wide">
-                            {new Date(data[i]?.date ?? "").toLocaleDateString(undefined, { month: "short", day: "numeric" }).toUpperCase()}
-                        </text>
-                    ))}
-                </svg>
-
-                {/* Trend badges below date labels */}
-                {tall && (
-                    <div className="flex mt-1" style={{ paddingLeft: padL, paddingRight: padR }}>
-                        {labeledIdx.map((idx) => {
-                            const trend = trends[idx] ?? null;
-                            if (trend === null || trend === undefined) return <div key={idx} className="flex-1" />;
-                            const pos = trend >= 0;
-                            return (
-                                <div key={idx} className="flex-1 flex justify-center">
-                                    <div className={cn(
-                                        "inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full border text-[9px] font-bold",
-                                        pos
-                                            ? "border-emerald-400/40 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                                            : "border-red-400/40 bg-red-50 dark:bg-red-500/10 text-danger",
-                                    )}>
-                                        <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
-                                            {pos
-                                                ? <path d="M1 6L4 2L7 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                                : <path d="M1 2L4 6L7 2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                                            }
-                                        </svg>
-                                        {pos ? "+" : ""}{trend}%
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-                )}
+                    </AreaChart>
+                </ResponsiveContainer>
 
                 {/* Legend */}
-                <div className="flex gap-3 flex-wrap mt-3">
-                    {SENT_LEGEND.map((k) => (
-                        <div key={k} className="flex items-center gap-1.5">
-                            <div className="w-2.5 h-2.5 rounded-full shrink-0"
-                                 style={{ backgroundColor: SERIES.find(s => s.key === k)?.stroke ?? "#888" }} />
-                            <span className="text-[11px] text-text-tertiary">{t(SENT_LABEL_KEYS[k])}</span>
+                <div className="flex gap-3 flex-wrap mt-2">
+                    {series.map(({ key, color }) => (
+                        <div key={key} className="flex items-center gap-1.5">
+                            <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: color }} />
+                            <span className="text-[11px] text-text-tertiary">{key}</span>
                         </div>
                     ))}
                 </div>
