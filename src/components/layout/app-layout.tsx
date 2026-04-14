@@ -21,7 +21,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
             <Sidebar />
 
-            <main className="lg:pl-60 relative z-10">
+            <main className="lg:pl-[272px] relative z-10">
                 <div
                     className={cn(
                         "mx-auto max-w-[640px] lg:max-w-4xl px-4 lg:px-8 lg:py-8 lg:pt-8",

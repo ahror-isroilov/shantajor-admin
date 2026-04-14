@@ -38,6 +38,7 @@ const ru = {
         bots: "Боты",
         profile: "Профиль",
         profileLabel: "Профиль",
+        settings: "Настройки",
         users: "Пользователи",
         media: "Медиа",
         platform: "Платформа",

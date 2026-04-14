@@ -38,6 +38,7 @@ const uz = {
         bots: "Botlar",
         profile: "Profil",
         profileLabel: "Profil",
+        settings: "Sozlamalar",
         users: "Foydalanuvchilar",
         media: "Mediya",
         platform: "Platforma",
