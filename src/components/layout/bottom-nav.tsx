@@ -129,7 +129,7 @@ export function BottomNav() {
                 style={{ background: "linear-gradient(to bottom, transparent, var(--color-surface))" }}
             />
 
-            <div className="pb-[env(safe-area-inset-bottom,8px)] bg-surface">
+            <div className="pb-[max(env(safe-area-inset-bottom,0px),8px)] bg-surface">
                 <div className="mx-auto max-w-md mb-2 px-2">
                     <div className="flex items-center rounded-3xl bg-white/70 dark:bg-[#1A1A1E]/90 backdrop-blur-xl border border-white/50 dark:border-white/[0.08] shadow-[0_-2px_20px_rgba(0,0,0,0.06)] dark:shadow-[0_-2px_20px_rgba(0,0,0,0.4)] overflow-hidden">
 
