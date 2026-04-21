@@ -795,7 +795,7 @@ function KnowledgePage() {
         {/* Mobile header */}
         <div className="lg:hidden mb-4">
           <div className="flex items-center gap-2 mb-3">
-            <Link to="/bots/$botId" params={{ botId: botIdStr }} from="/bots/$botId/knowledge">
+            <Link to="/bots/$botId/" params={{ botId: botIdStr }} from="/bots/$botId/knowledge">
               <button className="p-1.5 -ml-1.5 rounded-xl text-text-tertiary hover:text-text-primary hover:bg-black/5 dark:hover:bg-white/6 transition-colors">
                 <ArrowLeft className="w-4 h-4" />
               </button>
@@ -811,7 +811,7 @@ function KnowledgePage() {
 
         {/* Desktop header */}
         <div className="hidden lg:block mb-6">
-          <Link to="/bots/$botId" params={{ botId: botIdStr }} from="/bots/$botId/knowledge">
+          <Link to="/bots/$botId/" params={{ botId: botIdStr }} from="/bots/$botId/knowledge">
             <Button variant="ghost" size="sm">
               <ArrowLeft className="w-4 h-4" />
               @{bot.botUsername}

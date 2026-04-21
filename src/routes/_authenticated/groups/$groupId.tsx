@@ -21,7 +21,6 @@ import {
     Shield,
     Info,
 } from "lucide-react";
-import {Card, CardTitle} from "@/components/ui/card";
 import {Badge} from "@/components/ui/badge";
 import {Button} from "@/components/ui/button";
 import {PageHeader} from "@/components/ui/page-header";
@@ -237,56 +236,58 @@ function HealthTab({
     };
 
     return (
-        <div className="space-y-4 animate-in">
-            {/* Status card */}
-            <Card>
-                <div className="flex items-center justify-between mb-4">
-                    <CardTitle>{t("groups.detail.health.title")}</CardTitle>
-                    <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={handleVerify}
-                        loading={verify.isPending}
-                        disabled={verify.isPending || onboardingStatus === "pending"}
-                    >
-                        <RefreshCw className="w-3.5 h-3.5" />
-                        {t("groupDetail.recheckBtn")}
-                    </Button>
-                </div>
+        <div className="space-y-5 animate-in">
+            {/* Title row */}
+            <div className="flex items-center justify-between px-1">
+                <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest">
+                    {t("groups.detail.health.title")}
+                </p>
+                <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={handleVerify}
+                    loading={verify.isPending}
+                    disabled={verify.isPending || onboardingStatus === "pending"}
+                >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    {t("groupDetail.recheckBtn")}
+                </Button>
+            </div>
 
-                {/* Status banner */}
-                <div className={cn(
-                    "flex items-start gap-3 p-4 rounded-2xl border mb-4",
-                    cfg.bg, cfg.border,
-                )}>
-                    <StatusIcon className={cn("w-5 h-5 shrink-0 mt-0.5", cfg.iconClass)} />
-                    <div className="min-w-0">
-                        <div className="text-sm font-semibold text-text-primary">{t(cfg.labelKey)}</div>
-                        {notes && (
-                            <p className="text-xs text-text-secondary mt-1 leading-relaxed">{notes}</p>
-                        )}
-                    </div>
+            {/* Status banner */}
+            <div className={cn(
+                "flex items-start gap-3 p-4 rounded-2xl border",
+                cfg.bg, cfg.border,
+            )}>
+                <StatusIcon className={cn("w-5 h-5 shrink-0 mt-0.5", cfg.iconClass)} />
+                <div className="min-w-0">
+                    <div className="text-sm font-semibold text-text-primary">{t(cfg.labelKey)}</div>
+                    {notes && (
+                        <p className="text-xs text-text-secondary mt-1 leading-relaxed">{notes}</p>
+                    )}
                 </div>
+            </div>
 
-                {checkedAt && (
-                    <p className="text-[11px] text-text-tertiary">
-                        {t("groupDetail.lastCheckedDate")}{" "}
-                        {formatDistanceToNow(new Date(checkedAt), {addSuffix: true, ...(i18n.language === "ru" ? {locale: ruLocale} : {})})}
-                    </p>
-                )}
-                {!checkedAt && onboardingStatus === "pending" && (
-                    <p className="text-xs text-text-tertiary mt-1">
-                        {t("groups.detail.health.addBotNote")}
-                    </p>
-                )}
-            </Card>
+            {checkedAt && (
+                <p className="text-[11px] text-text-tertiary px-1">
+                    {t("groupDetail.lastCheckedDate")}{" "}
+                    {formatDistanceToNow(new Date(checkedAt), {addSuffix: true, ...(i18n.language === "ru" ? {locale: ruLocale} : {})})}
+                </p>
+            )}
+            {!checkedAt && onboardingStatus === "pending" && (
+                <p className="text-xs text-text-tertiary px-1">
+                    {t("groups.detail.health.addBotNote")}
+                </p>
+            )}
 
             {/* Fix steps */}
             {(status === "warning" || status === "blocked") && fixSteps.length > 0 && (
-                <Card>
-                    <CardTitle className="mb-4">{t("groups.detail.health.howToFix")}</CardTitle>
+                <div>
+                    <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest px-1 mb-3">
+                        {t("groups.detail.health.howToFix")}
+                    </p>
                     <FixStepsAccordion steps={fixSteps} />
-                </Card>
+                </div>
             )}
 
             {status === "healthy" && (
@@ -379,7 +380,7 @@ function GroupDetailPage() {
                 {/* Row 1: back + title + action */}
                 <div className="flex items-center gap-2 mb-2">
                     <Link to="/groups">
-                        <button className="p-1.5 -ml-1.5 rounded-xl text-text-tertiary hover:text-text-primary hover:bg-black/5 dark:hover:bg-white/6 transition-colors">
+                        <button className="w-8 h-8 rounded-full flex items-center justify-center bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary hover:text-text-primary active:scale-90 transition-all shrink-0">
                             <ArrowLeft className="w-4 h-4"/>
                         </button>
                     </Link>
@@ -499,17 +500,20 @@ function GroupDetailPage() {
             {/* Tab content */}
             <div className="animate-in">
                 {activeTab === "config" && (
-                    <div className="space-y-6">
-                        <Card>
-                            <CardTitle className="mb-3">{t("groups.detail.config.botMood")}</CardTitle>
+                    <div className="space-y-5">
+                        {/* Mood section — flat on mobile, no card wrapper */}
+                        <div>
+                            <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest px-1 mb-3">
+                                {t("groups.detail.config.botMood")}
+                            </p>
                             {loadingMood ? (
-                                <div className="space-y-3">
-                                    <Skeleton className="h-6 w-32"/>
-                                    <Skeleton className="h-3 w-full"/>
+                                <div className="space-y-2 px-1">
+                                    <Skeleton className="h-5 w-28"/>
+                                    <Skeleton className="h-2 w-full rounded-full"/>
                                 </div>
                             ) : mood ? (
-                                <div>
-                                    <div className="flex items-center gap-3 mb-3">
+                                <div className="space-y-3 px-1">
+                                    <div className="flex items-center gap-3">
                                         <MoodBadge mood={mood.mood}/>
                                         <div className="flex items-center gap-1.5 text-sm">
                                             <Zap className="w-3.5 h-3.5 text-primary-400"/>
@@ -518,26 +522,27 @@ function GroupDetailPage() {
                                             <span className="text-text-tertiary">/100</span>
                                         </div>
                                     </div>
-                                    <div className="mb-3">
-                                        <div className="h-2 rounded-full bg-black/[0.04] dark:bg-white/[0.08] overflow-hidden">
-                                            <div
-                                                className={cn("h-full rounded-full transition-all duration-700", energyColor)}
-                                                style={{width: `${energyPercent}%`}}
-                                            />
-                                        </div>
+                                    <div className="h-2 rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
+                                        <div
+                                            className={cn("h-full rounded-full transition-all duration-700", energyColor)}
+                                            style={{width: `${energyPercent}%`}}
+                                        />
                                     </div>
                                     {mood.reason && (
                                         <p className="text-xs text-text-secondary italic">"{mood.reason}"</p>
                                     )}
-                                    <p className="text-[10px] text-text-tertiary mt-2">
+                                    <p className="text-[10px] text-text-tertiary">
                                         {t("groups.detail.config.updated")}{" "}
                                         {formatDistanceToNow(new Date(mood.updatedAt), {addSuffix: true, ...(i18n.language === "ru" ? {locale: ruLocale} : {})})}
                                     </p>
                                 </div>
                             ) : (
-                                <p className="text-sm text-text-tertiary">{t("groups.detail.config.noMoodData")}</p>
+                                <p className="text-sm text-text-tertiary px-1">{t("groups.detail.config.noMoodData")}</p>
                             )}
-                        </Card>
+                        </div>
+
+                        <div className="h-px bg-black/[0.05] dark:bg-white/[0.07]" />
+
                         <GroupConfigForm
                             config={config}
                             isLoading={loadingConfig}

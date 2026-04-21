@@ -1,7 +1,6 @@
 import { formatDistanceToNow, format } from "date-fns";
 import { Scroll, Clock, AlertCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Card, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,21 +13,21 @@ interface DirectiveListProps {
 
 export function DirectiveList({ directives, isLoading }: DirectiveListProps) {
     const { t } = useTranslation();
+
     if (isLoading) {
         return (
-            <Card>
-                <Skeleton className="h-5 w-32 mb-4" />
-                <div className="space-y-3">
-                    <Skeleton className="h-16 w-full" />
-                    <Skeleton className="h-16 w-full" />
-                </div>
-            </Card>
+            <div className="space-y-3">
+                <Skeleton className="h-16 w-full rounded-2xl" />
+                <Skeleton className="h-16 w-full rounded-2xl" />
+            </div>
         );
     }
 
     return (
-        <Card>
-            <CardTitle className="mb-4">{t("groupDetail.activeDirectives")}</CardTitle>
+        <div className="space-y-4">
+            <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest px-1">
+                {t("groupDetail.activeDirectives")}
+            </p>
 
             {(!directives || directives.length === 0) ? (
                 <EmptyState
@@ -44,7 +43,7 @@ export function DirectiveList({ directives, isLoading }: DirectiveListProps) {
                     ))}
                 </div>
             )}
-        </Card>
+        </div>
     );
 }
 
@@ -53,7 +52,7 @@ function DirectiveCard({ directive }: { directive: DirectiveSummary }) {
     const isExpiring = directive.expiresAt !== null;
 
     return (
-        <div className="rounded-xl border border-border-subtle p-3.5">
+        <div className="rounded-2xl border border-border-subtle bg-white dark:bg-white/[0.03] p-3.5">
             <div className="flex items-start justify-between gap-2">
                 <p className="text-sm text-text-primary font-medium flex-1">
                     {directive.directive}
@@ -70,15 +69,15 @@ function DirectiveCard({ directive }: { directive: DirectiveSummary }) {
             )}
 
             <div className="flex items-center gap-3 mt-2 text-[11px] text-text-tertiary">
-        <span className="flex items-center gap-1">
-          <Clock className="w-3 h-3" />
-            {formatDistanceToNow(new Date(directive.issuedAt), { addSuffix: true })}
-        </span>
+                <span className="flex items-center gap-1">
+                    <Clock className="w-3 h-3" />
+                    {formatDistanceToNow(new Date(directive.issuedAt), { addSuffix: true })}
+                </span>
                 {isExpiring && directive.expiresAt && (
                     <span className="flex items-center gap-1 text-warning">
-            <AlertCircle className="w-3 h-3" />
-            {t("directive.expires")} {format(new Date(directive.expiresAt), "MMM d, HH:mm")}
-          </span>
+                        <AlertCircle className="w-3 h-3" />
+                        {t("directive.expires")} {format(new Date(directive.expiresAt), "MMM d, HH:mm")}
+                    </span>
                 )}
             </div>
         </div>

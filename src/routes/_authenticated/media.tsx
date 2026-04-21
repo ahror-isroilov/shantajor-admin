@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { createFileRoute, redirect } from "@tanstack/react-router";
-import { Plus, Image } from "lucide-react";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { Plus, Image, ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -41,6 +41,7 @@ type DialogState =
 
 function MediaPage() {
     const { t } = useTranslation();
+    const navigate = useNavigate();
     const { isSuper } = useAuth();
     const [filters, setFilters] = useState<MediaFilters>({
         page: 0,
@@ -79,6 +80,16 @@ function MediaPage() {
 
     return (
         <div className="animate-in">
+            {/* Mobile back button */}
+            <div className="flex items-center gap-3 mb-4 lg:hidden">
+                <button
+                    onClick={() => navigate({ to: "/" })}
+                    className="w-8 h-8 rounded-full flex items-center justify-center bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary hover:text-text-primary active:scale-90 transition-all shrink-0"
+                >
+                    <ArrowLeft className="w-4 h-4" />
+                </button>
+                <h1 className="text-lg font-bold text-text-primary">{t("media.title")}</h1>
+            </div>
             <PageHeader
                 title={t("media.title")}
                 description={

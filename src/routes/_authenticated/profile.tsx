@@ -288,26 +288,12 @@ function ProfilePage() {
 
             {/* Mobile: stacked */}
             <div className="space-y-4 lg:hidden">
-                <div>
-                    <SectionLabel label={t("profile.billing")} />
-                    <BillingNavCard planName={planName} subLoading={subLoading} />
-                </div>
+                {/* Account settings — top */}
                 <div>
                     <SectionLabel label={t("profile.account")} />
-                    <Card padding="none">
-                        <div className="px-2 py-1.5 space-y-0.5">
-                            <Link to={"/account" as any}
-                                  className="flex items-center gap-3 w-full px-4 py-3 rounded-2xl hover:bg-black/[0.025] dark:hover:bg-white/[0.04] active:scale-[0.98] transition-all"
-                            >
-                                <div className="w-8 h-8 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] flex items-center justify-center shrink-0">
-                                    <CreditCard className="w-4 h-4 text-text-secondary" />
-                                </div>
-                                <p className="text-sm font-medium text-text-primary flex-1 text-left">{t("account.title")}</p>
-                                <ChevronRight className="w-4 h-4 text-text-tertiary shrink-0" />
-                            </Link>
-                        </div>
-                    </Card>
+                    <AccountNavCard />
                 </div>
+
                 <div>
                     <SectionLabel label={t("profile.appearance")} />
                     <ThemeSection theme={theme} onSelect={handleTheme} />

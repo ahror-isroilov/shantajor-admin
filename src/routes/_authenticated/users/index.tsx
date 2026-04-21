@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { UserPlus, Shield, Search, Send, X, ChevronRight } from "lucide-react";
+import { UserPlus, Shield, Search, Send, X, ChevronRight, ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -40,10 +40,10 @@ function UserRowCard({ user, onClick }: { user: AdminUser; onClick: () => void }
             className={cn(
                 "w-full flex items-center gap-3 px-4 py-3 rounded-3xl border text-left transition-colors active:scale-[0.99]",
                 isPendingDelete
-                    ? "border-red-200 dark:border-red-500/30 bg-red-50/50 dark:bg-red-500/5"
+                    ? "border-red-400/40 dark:border-red-400/25 bg-red-50/30 dark:bg-red-500/[0.06]"
                     : user.active
                         ? "border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-white/[0.03] hover:bg-black/[0.02] dark:hover:bg-white/[0.05]"
-                        : "border-black/[0.04] dark:border-white/[0.05] bg-black/[0.02] dark:bg-white/[0.02] opacity-60",
+                        : "border-black/[0.06] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.02] opacity-50",
             )}
         >
             {/* Avatar */}
@@ -111,6 +111,16 @@ function UsersPage() {
 
     return (
         <div className="animate-in">
+            {/* Mobile back button */}
+            <div className="flex items-center gap-3 mb-4 lg:hidden">
+                <button
+                    onClick={() => navigate({ to: "/" })}
+                    className="w-8 h-8 rounded-full flex items-center justify-center bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary hover:text-text-primary active:scale-90 transition-all shrink-0"
+                >
+                    <ArrowLeft className="w-4 h-4" />
+                </button>
+                <h1 className="text-lg font-bold text-text-primary">{t("users.title")}</h1>
+            </div>
             <PageHeader
                 title={t("users.title")}
                 description={totalElements > 0

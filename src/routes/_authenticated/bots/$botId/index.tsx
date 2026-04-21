@@ -398,7 +398,7 @@ function BotDetailPage() {
             <div className="lg:hidden mb-3">
                 <div className="flex items-center gap-2 mb-2">
                     <Link to="/bots">
-                        <button className="p-1.5 -ml-1.5 rounded-xl text-text-tertiary hover:text-text-primary hover:bg-black/5 dark:hover:bg-white/6 transition-colors">
+                        <button className="w-8 h-8 rounded-full flex items-center justify-center bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary hover:text-text-primary active:scale-90 transition-all shrink-0">
                             <ArrowLeft className="w-4 h-4" />
                         </button>
                     </Link>

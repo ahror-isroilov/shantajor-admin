@@ -80,7 +80,7 @@ export function MemberList({ query }: MemberListProps) {
             ) : (
                 <div
                     ref={scrollRef}
-                    className="max-h-[480px] overflow-y-auto space-y-3 pr-1 -mr-1"
+                    className="space-y-3"
                 >
                     {members.map((m) => (
                         <MemberCard key={`${m.groupId}-${m.userId}`} member={m} />
@@ -113,7 +113,7 @@ function MemberCard({ member }: { member: MemberProfile }) {
         member.botAttitude;
 
     return (
-        <div className="rounded-xl border border-border-subtle p-3.5">
+        <div className="rounded-2xl border border-border-subtle bg-white dark:bg-white/[0.03] p-3.5">
             <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-full bg-primary-50 flex items-center justify-center text-primary-500 text-xs font-semibold uppercase shrink-0">
                     {member.name?.charAt(0) ?? "?"}

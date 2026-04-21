@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
-    ChevronRight, Lock, Trash2, Send, Eye, EyeOff,
+    ChevronRight, Lock, Trash2, Eye, EyeOff,
     AlertTriangle, Check, KeyRound, UserCircle, ArrowLeft,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -19,7 +19,9 @@ import { UpdateProfileSchema, SetPasswordSchema } from "@/lib/schemas";
 import {
     useAccountProfile, useUpdateProfile, useSetPassword, useDeleteAccount,
 } from "@/hooks";
+import { Link } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth";
+import { Crown, CreditCard as CreditCardIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { UpdateProfile, SetPassword } from "@/lib/types";
 
@@ -278,30 +280,16 @@ function AccountPage() {
                 <h1 className="text-lg font-bold text-text-primary leading-tight">{t("account.title")}</h1>
             </div>
 
-            {/* Identity header */}
-            <div className="flex items-center gap-4 px-1">
-                <div className={cn(
-                    "w-14 h-14 rounded-full flex items-center justify-center text-xl font-bold shrink-0",
-                    isTelegram
-                        ? "bg-[#2AABEE]/15 text-[#1D8DC0]"
-                        : "bg-primary-100 dark:bg-primary-500/20 text-primary-600",
-                )}>
-                    {isTelegram
-                        ? <Send className="w-6 h-6" />
-                        : displayName.slice(0, 1).toUpperCase()
-                    }
-                </div>
-                <div className="min-w-0">
-                    <p className="text-base font-bold text-text-primary truncate">{displayName}</p>
-                    <p className="text-sm text-text-tertiary truncate">@{profile?.username}</p>
-                    <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                        {isTelegram && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#2AABEE]/15 text-[#1D8DC0]">
-                                Telegram
-                            </span>
-                        )}
-                        <Badge variant="neutral">{profile?.plan}</Badge>
-                    </div>
+            {/* Identity header — username + plan inline only */}
+            <div className="px-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                    <p className="text-sm text-text-tertiary">@{profile?.username}</p>
+                    {isTelegram && (
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#2AABEE]/15 text-[#1D8DC0]">
+                            Telegram
+                        </span>
+                    )}
+                    <Badge variant="neutral">{profile?.plan}</Badge>
                 </div>
             </div>
 
@@ -321,6 +309,40 @@ function AccountPage() {
                     onPress={() => navigateTo("password")}
                 />
             </GroupCard>
+
+            {/* Billing group */}
+            <div>
+                <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest px-1 mb-1.5">
+                    {t("profile.billing")}
+                </p>
+                <GroupCard>
+                    <Link to={"/plans" as any}
+                          className="flex items-center gap-3 w-full px-4 py-3.5 active:bg-black/[0.04] dark:active:bg-white/[0.06] transition-colors text-left"
+                    >
+                        <div className="w-8 h-8 rounded-xl bg-warning-light dark:bg-warning/15 flex items-center justify-center shrink-0">
+                            <Crown className="w-4 h-4 text-warning" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-text-primary leading-tight">{t("profile.viewPlans")}</p>
+                            <p className="text-[11px] text-text-tertiary">{t("plans.subtitle")}</p>
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-text-tertiary shrink-0" />
+                    </Link>
+                    <Divider />
+                    <Link to={"/subscription-history" as any}
+                          className="flex items-center gap-3 w-full px-4 py-3.5 active:bg-black/[0.04] dark:active:bg-white/[0.06] transition-colors text-left"
+                    >
+                        <div className="w-8 h-8 rounded-xl bg-info-light dark:bg-info/15 flex items-center justify-center shrink-0">
+                            <CreditCardIcon className="w-4 h-4 text-info" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-text-primary leading-tight">{t("profile.billingHistory")}</p>
+                            <p className="text-[11px] text-text-tertiary">{t("profile.planHistoryDesc")}</p>
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-text-tertiary shrink-0" />
+                    </Link>
+                </GroupCard>
+            </div>
 
             {/* Danger group */}
             <div>

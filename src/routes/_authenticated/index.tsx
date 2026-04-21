@@ -4,7 +4,7 @@ import {
     Users2, Zap, Bot, Scroll, Radio, Network,
     TrendingUp, MessageCircleQuestion, PhoneForwarded, BarChart2,
     AlertCircle, Layers, Loader2, MessagesSquare, X,
-    CheckCircle2, Circle, ArrowRight,
+    CheckCircle2, Circle, ArrowRight, Shield, GalleryVerticalEndIcon,
 } from "lucide-react";
 import { Card, CardTitle } from "@/components/ui/card";
 import {
@@ -196,6 +196,7 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
 }) {
     const { t } = useTranslation();
     const { impact } = useHaptics();
+    const { user } = useAuth();
     const { data: summary, isLoading: ls, isFetching: fs } = useInsightsSummary(bot.id, days);
     const { data: sentiment, isLoading: lsen, isFetching: fsen } = useInsightsSentiment(bot.id, 30);
 
@@ -225,6 +226,8 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
         if (!data.length) return (
             <p className="text-sm text-text-tertiary text-center py-8">{t("dashboard.noData")}</p>
         );
+
+        const isDark = document.documentElement.classList.contains("dark");
 
         const chartData = data.map(d => ({
             date: new Date(d.date).toLocaleDateString(undefined, { month: "short", day: "numeric" }).toUpperCase(),
@@ -279,13 +282,14 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
                         <Tooltip
                             contentStyle={{
                                 borderRadius: "12px",
-                                border: "1px solid rgba(0,0,0,0.08)",
-                                background: "rgba(255,255,255,0.95)",
-                                backdropFilter: "blur(8px)",
+                                border: isDark ? "1px solid rgba(255,255,255,0.09)" : "1px solid rgba(0,0,0,0.07)",
+                                background: isDark ? "rgba(30,30,34,0.97)" : "rgba(255,255,255,0.97)",
+                                backdropFilter: "blur(12px)",
                                 fontSize: "12px",
-                                boxShadow: "0 4px 20px rgba(0,0,0,0.08)",
+                                boxShadow: isDark ? "0 4px 20px rgba(0,0,0,0.4)" : "0 4px 20px rgba(0,0,0,0.08)",
+                                color: isDark ? "#F2F2F4" : "#1C1917",
                             }}
-                            labelStyle={{ fontWeight: 600, marginBottom: 4 }}
+                            labelStyle={{ fontWeight: 600, marginBottom: 4, color: isDark ? "#F2F2F4" : "#1C1917" }}
                             itemStyle={{ padding: "1px 0" }}
                         />
                         {series.map(({ key, color }) => (
@@ -337,6 +341,28 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
                         </Card>
                     ))}
                 </div>
+
+                {/* Quick nav — Media + Users (super admin only, moved from bottom nav) */}
+                {user?.role === "SUPER_ADMIN" && (
+                    <div className="grid grid-cols-2 gap-2.5">
+                        <Link to="/media">
+                            <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-white dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.07] active:scale-[0.97] transition-all">
+                                <div className="w-8 h-8 rounded-xl bg-purple-50 dark:bg-purple-500/15 flex items-center justify-center shrink-0">
+                                    <GalleryVerticalEndIcon className="w-4 h-4 text-purple-500" />
+                                </div>
+                                <span className="text-xs font-medium text-text-primary truncate">{t("nav.media")}</span>
+                            </div>
+                        </Link>
+                        <Link to="/users">
+                            <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-white dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.07] active:scale-[0.97] transition-all">
+                                <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-500/15 flex items-center justify-center shrink-0">
+                                    <Shield className="w-4 h-4 text-blue-500" />
+                                </div>
+                                <span className="text-xs font-medium text-text-primary truncate">{t("nav.users")}</span>
+                            </div>
+                        </Link>
+                    </div>
+                )}
 
                 <Card onClick={() => impact("light")}>
                     <div className="flex items-center justify-between mb-3">
