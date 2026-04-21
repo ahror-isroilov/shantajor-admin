@@ -122,6 +122,7 @@ const uz = {
                 directives: "Direktivlar",
                 members: "A'zolar",
                 health: "Holat",
+                admins: "Adminlar",
             },
             health: {
                 title: "Bot holati",
@@ -147,6 +148,13 @@ const uz = {
                 botMood: "Bot kayfiyati",
                 noMoodData: "Kayfiyat ma'lumotlari yo'q",
                 updated: "Yangilandi",
+            },
+            admins: {
+                creator: "Yaratuvchi",
+                administrator: "Admin",
+                syncedAt: "Sinxronlangan",
+                empty: "Adminlar topilmadi",
+                readOnly: "Adminlar Telegram orqali boshqariladi",
             },
             cannotActivate: "Faollashtirish mumkin emas",
             healthWarningTitle: "Bot xabarlarni qabul qilmasligi mumkin",

@@ -11,6 +11,7 @@ export {
     useGroupDirectives,
     useGroupMembers,
     useInfiniteGroupMembers,
+    useGroupAdmins,
     type GroupListParams,
     type MemberListParams,
 } from "./use-groups";

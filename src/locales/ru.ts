@@ -122,6 +122,7 @@ const ru = {
                 directives: "Директивы",
                 members: "Участники",
                 health: "Состояние",
+                admins: "Администраторы",
             },
             health: {
                 title: "Состояние бота",
@@ -147,6 +148,13 @@ const ru = {
                 botMood: "Настроение бота",
                 noMoodData: "Нет данных о настроении",
                 updated: "Обновлено",
+            },
+            admins: {
+                creator: "Создатель",
+                administrator: "Администратор",
+                syncedAt: "Синхронизировано",
+                empty: "Администраторы не найдены",
+                readOnly: "Администраторы управляются в Telegram",
             },
             cannotActivate: "Невозможно активировать",
             healthWarningTitle: "Бот может не получать сообщения",

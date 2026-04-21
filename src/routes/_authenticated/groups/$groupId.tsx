@@ -17,6 +17,9 @@ import {
     AlertTriangle,
     XCircle,
     Clock,
+    Crown,
+    Shield,
+    Info,
 } from "lucide-react";
 import {Card, CardTitle} from "@/components/ui/card";
 import {Badge} from "@/components/ui/badge";
@@ -36,9 +39,10 @@ import {
     useToggleGroupStatus,
     useVerifyGroup,
     usePlanLimit,
+    useGroupAdmins,
 } from "@/hooks";
 import {cn} from "@/lib/utils";
-import type {UpdateGroupConfig, GroupVerifyResponse, OnboardingStatus} from "@/lib/types";
+import type {UpdateGroupConfig, GroupVerifyResponse, OnboardingStatus, GroupTelegramAdmin} from "@/lib/types";
 import {useHaptics} from "@/hooks/use-haptics.ts";
 import {useTranslation} from "react-i18next";
 import {ApiRequestError, PlanLimitError} from "@/lib/api-client";
@@ -49,13 +53,14 @@ export const Route = createFileRoute("/_authenticated/groups/$groupId")({
     component: GroupDetailPage,
 });
 
-type TabId = "config" | "directives" | "members" | "health";
+type TabId = "config" | "directives" | "members" | "health" | "admins";
 
 const tabs: { id: TabId; labelKey: string; icon: React.ElementType }[] = [
     {id: "config",     labelKey: "groups.detail.tabs.config",     icon: Settings},
     {id: "directives", labelKey: "groups.detail.tabs.directives", icon: Scroll},
     {id: "members",    labelKey: "groups.detail.tabs.members",    icon: User},
     {id: "health",     labelKey: "groups.detail.tabs.health",     icon: ShieldCheck},
+    {id: "admins",     labelKey: "groups.detail.tabs.admins",     icon: Shield},
 ];
 
 
@@ -102,6 +107,90 @@ const statusConfig: Record<HealthStatusKey, HealthStatusCfg> = {
         border: "border-border-subtle",
     },
 };
+
+
+function AdminsTab({ admins, isLoading }: { admins: GroupTelegramAdmin[]; isLoading: boolean }) {
+    const { t, i18n } = useTranslation();
+    const isRu = i18n.language?.startsWith("ru");
+
+    if (isLoading) return (
+        <div className="space-y-2">
+            {[1, 2, 3].map(i => (
+                <div key={i} className="h-16 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] animate-pulse" />
+            ))}
+        </div>
+    );
+
+    return (
+        <div className="space-y-3">
+            {/* Read-only notice */}
+            <div className="flex items-start gap-2.5 px-3 py-2.5 rounded-2xl bg-primary-50 dark:bg-primary-500/10 border border-primary-100 dark:border-primary-500/20">
+                <Info className="w-4 h-4 text-primary-500 shrink-0 mt-0.5" />
+                <p className="text-xs text-primary-700 dark:text-primary-300 leading-relaxed">
+                    {t("groups.detail.admins.readOnly")}
+                </p>
+            </div>
+
+            {admins.length === 0 ? (
+                <div className="text-center py-10">
+                    <div className="w-12 h-12 rounded-2xl bg-black/[0.04] dark:bg-white/[0.06] flex items-center justify-center mx-auto mb-3">
+                        <Shield className="w-5 h-5 text-text-tertiary" />
+                    </div>
+                    <p className="text-sm text-text-tertiary">{t("groups.detail.admins.empty")}</p>
+                </div>
+            ) : (
+                <div className="space-y-2">
+                    {admins.map((admin) => {
+                        const isCreator = admin.role === "creator";
+                        const synced = formatDistanceToNow(new Date(admin.syncedAt), {
+                            addSuffix: true,
+                            locale: isRu ? ruLocale : undefined,
+                        });
+                        return (
+                            <div
+                                key={admin.telegramUserId}
+                                className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-white dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.08]"
+                            >
+                                {/* Avatar */}
+                                <div className={cn(
+                                    "w-10 h-10 rounded-full flex items-center justify-center shrink-0",
+                                    isCreator
+                                        ? "bg-primary-100 dark:bg-primary-500/20"
+                                        : "bg-black/[0.05] dark:bg-white/[0.07]",
+                                )}>
+                                    {isCreator
+                                        ? <Crown className="w-4 h-4 text-primary-500" />
+                                        : <Shield className="w-4 h-4 text-text-tertiary" />
+                                    }
+                                </div>
+
+                                {/* Info */}
+                                <div className="flex-1 min-w-0">
+                                    <p className="text-sm font-medium text-text-primary">
+                                        {admin.telegramUserId}
+                                    </p>
+                                    <p className="text-[11px] text-text-tertiary">
+                                        {t(`groups.detail.admins.syncedAt`)} {synced}
+                                    </p>
+                                </div>
+
+                                {/* Role badge */}
+                                <span className={cn(
+                                    "text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0",
+                                    isCreator
+                                        ? "bg-primary-50 dark:bg-primary-500/15 text-primary-600 dark:text-primary-400"
+                                        : "bg-black/[0.05] dark:bg-white/[0.07] text-text-secondary",
+                                )}>
+                                    {t(`groups.detail.admins.${admin.role}`)}
+                                </span>
+                            </div>
+                        );
+                    })}
+                </div>
+            )}
+        </div>
+    );
+}
 
 
 function HealthTab({
@@ -211,6 +300,7 @@ function HealthTab({
 }
 
 
+
 function GroupDetailPage() {
     const { t, i18n } = useTranslation();
     const {groupId: groupIdStr} = Route.useParams();
@@ -224,6 +314,7 @@ function GroupDetailPage() {
     const {data: config, isLoading: loadingConfig} = useGroupConfig(groupId);
     const {data: mood, isLoading: loadingMood} = useGroupMood(groupId);
     const {data: directives, isLoading: loadingDirectives} = useGroupDirectives(groupId);
+    const {data: admins, isLoading: loadingAdmins} = useGroupAdmins(groupId);
     const membersQuery = useInfiniteGroupMembers(groupId);
     const updateConfig = useUpdateGroupConfig(groupId);
     const toggleStatus = useToggleGroupStatus(groupId);
@@ -470,6 +561,13 @@ function GroupDetailPage() {
                         onboardingStatus={healthStatus}
                         lastVerifiedAt={group.lastVerifiedAt}
                         fixSteps={(group as any).fixSteps}
+                    />
+                )}
+
+                {activeTab === "admins" && (
+                    <AdminsTab
+                        admins={admins ?? []}
+                        isLoading={loadingAdmins}
                     />
                 )}
             </div>

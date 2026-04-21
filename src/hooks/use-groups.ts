@@ -12,6 +12,7 @@ import type {
     BotMood,
     DirectiveSummary,
     MemberProfile,
+    GroupTelegramAdmin,
     PageDto,
 } from "@/lib/types";
 
@@ -221,6 +222,22 @@ export function useInfiniteGroupMembers(groupId: number) {
                 return lastPage.page + 1;
             }
             return undefined;
+        },
+        enabled: !!groupId,
+    });
+}
+
+export function useGroupAdmins(groupId: number) {
+    return useQuery({
+        queryKey: queryKeys.groups.admins(groupId),
+        queryFn: async (): Promise<GroupTelegramAdmin[]> => {
+            try {
+                return await api
+                    .get(`admin/groups/${groupId}/admins`)
+                    .json<GroupTelegramAdmin[]>();
+            } catch (error) {
+                return handleApiError(error);
+            }
         },
         enabled: !!groupId,
     });

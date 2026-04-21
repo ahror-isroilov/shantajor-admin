@@ -13,6 +13,7 @@ export const queryKeys = {
         directives: (groupId: number) =>
             ["groups", groupId, "directives"] as const,
         members: (groupId: number) => ["groups", groupId, "members"] as const,
+        admins: (groupId: number) => ["groups", groupId, "admins"] as const,
         membersList: (groupId: number, params: Record<string, unknown>) =>
             ["groups", groupId, "members", "list", params] as const,
     },

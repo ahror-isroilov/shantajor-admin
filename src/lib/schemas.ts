@@ -136,6 +136,12 @@ export const GroupDetailSchema = GroupSummarySchema.extend({
     fixSteps: z.array(z.string()).optional().default([]),
 });
 
+export const GroupTelegramAdminSchema = z.object({
+    telegramUserId: z.number(),
+    role: z.enum(["creator", "administrator"]),
+    syncedAt: z.string(),
+});
+
 export const GroupVerifyResponseSchema = z.object({
     groupId: z.number(),
     groupTitle: z.string(),

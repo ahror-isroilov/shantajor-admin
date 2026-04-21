@@ -27,6 +27,7 @@ import {
     SubscriptionSchema,
     GroupSummarySchema,
     GroupDetailSchema,
+    GroupTelegramAdminSchema,
     GroupConfigSchema,
     UpdateGroupConfigSchema,
     UpdateGroupStatusSchema,
@@ -87,6 +88,7 @@ export type AnalyticsSummary = z.infer<typeof AnalyticsSummarySchema>;
 // Groups
 export type GroupSummary = z.infer<typeof GroupSummarySchema>;
 export type GroupDetail = z.infer<typeof GroupDetailSchema>;
+export type GroupTelegramAdmin = z.infer<typeof GroupTelegramAdminSchema>;
 export type GroupConfig = z.infer<typeof GroupConfigSchema>;
 export type UpdateGroupConfig = z.infer<typeof UpdateGroupConfigSchema>;
 export type UpdateGroupStatus = z.infer<typeof UpdateGroupStatusSchema>;
