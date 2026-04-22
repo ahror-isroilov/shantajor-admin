@@ -189,19 +189,19 @@ input[type="password"]::placeholder {
 
 @utility glass-card {
     background: #FFFFFF;
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(37, 99, 235, 0.10);
+    box-shadow: 0 1px 4px rgba(37, 99, 235, 0.05), 0 4px 16px rgba(0, 0, 0, 0.04);
     border-radius: var(--radius-card);
 }
 
 @utility glass-card-hover {
     background: #FFFFFF;
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(37, 99, 235, 0.10);
+    box-shadow: 0 1px 4px rgba(37, 99, 235, 0.05), 0 4px 16px rgba(0, 0, 0, 0.04);
     border-radius: var(--radius-card);
     transition: box-shadow 0.25s var(--ease-smooth), transform 0.25s var(--ease-spring);
     &:hover {
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.10), 0 8px 32px rgba(0, 0, 0, 0.06);
+        box-shadow: 0 4px 16px rgba(37, 99, 235, 0.10), 0 8px 32px rgba(0, 0, 0, 0.06);
         transform: translateY(-2px);
     }
 }

@@ -115,7 +115,7 @@ function StepOwner({
                     ))}
                 </div>
             ) : (
-                <div className="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto scrollbar-none">
+                <div className="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto scrollbar-none rounded-2xl">
                     {owners.map((owner) => {
                         const oid = owner.ownerId ?? owner.id;
                         const selected = value === oid;

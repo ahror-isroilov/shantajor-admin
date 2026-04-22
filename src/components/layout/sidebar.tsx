@@ -61,7 +61,7 @@ export function Sidebar() {
                 </div>
 
                 {/* Profile card */}
-                <div className="mx-5 shrink-0 rounded-[24px] bg-[#FFFFFF] dark:bg-[#08080B] p-4">
+                <div className="mx-5 shrink-0 rounded-[24px] bg-black/[0.03] dark:bg-white/[0.05] p-4 ring-1 ring-black/[0.04] dark:ring-white/[0.06]">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full bg-primary-100 dark:bg-primary-500/20 flex items-center justify-center text-base font-bold text-primary-600 dark:text-primary-400 shrink-0">
                             {initials}
@@ -81,7 +81,7 @@ export function Sidebar() {
                 </div>
 
                 {/* Nav panel — wraps content, does NOT fill remaining height */}
-                <div className="mx-5 rounded-[24px] bg-[#FFFFFF] dark:bg-[#08080B]">
+                <div className="mx-5 rounded-[24px] bg-black/[0.03] dark:bg-white/[0.05] ring-1 ring-black/[0.04] dark:ring-white/[0.06]">
                     <nav className="px-3 py-3 space-y-0.5">
                         {visibleItems.map((item) => {
                             const isActive = item.to === "/"

@@ -1,5 +1,5 @@
 import {createFileRoute, Link} from "@tanstack/react-router";
-import { SettingsMinimalistic, Notes, UserRounded, Pulse, ShieldUser } from "@solar-icons/react";
+import { SettingsMinimalistic, Notes, UserRounded, ShieldUser } from "@solar-icons/react";
 import {useState} from "react";
 import {formatDistanceToNow} from "date-fns";
 import {ru as ruLocale} from "date-fns/locale/ru";
@@ -23,7 +23,7 @@ import {Button} from "@/components/ui/button";
 import {PageHeader} from "@/components/ui/page-header";
 import {Skeleton} from "@/components/ui/skeleton";
 import {EmptyState} from "@/components/ui/empty-state";
-import {MoodBadge, GroupConfigForm, DirectiveList, MemberList} from "@/components/groups";
+import {MoodBadge, GroupConfigForm, DirectiveList} from "@/components/groups";
 import {FixStepsAccordion} from "@/components/bots/fix-steps-accordion";
 import {
     useGroupDetail,
@@ -38,33 +38,34 @@ import {
     useGroupAdmins,
 } from "@/hooks";
 import {cn} from "@/lib/utils";
-import type {UpdateGroupConfig, GroupVerifyResponse, OnboardingStatus, GroupTelegramAdmin} from "@/lib/types";
+import type {UpdateGroupConfig, GroupVerifyResponse, OnboardingStatus, GroupTelegramAdmin, MemberProfile} from "@/lib/types";
 import {useHaptics} from "@/hooks/use-haptics.ts";
 import {useTranslation} from "react-i18next";
 import {ApiRequestError, PlanLimitError} from "@/lib/api-client";
 import {toast} from "sonner";
 import {PlanLimitDialog} from "@/components/ui/plan-limit-dialog";
+import type {InfiniteData, UseInfiniteQueryResult} from "@tanstack/react-query";
+import type {PageDto} from "@/lib/types";
+import {useRef, useEffect, useCallback} from "react";
+import {User, MessageSquare, Sparkles, Loader2} from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/groups/$groupId")({
     component: GroupDetailPage,
 });
 
-type TabId = "config" | "directives" | "members" | "health" | "admins";
+type TabId = "config" | "directives" | "members" | "admins";
 
 const tabs: { id: TabId; labelKey: string; icon: React.ElementType }[] = [
     {id: "config",     labelKey: "groups.detail.tabs.config",     icon: SettingsMinimalistic},
     {id: "directives", labelKey: "groups.detail.tabs.directives", icon: Notes},
     {id: "members",    labelKey: "groups.detail.tabs.members",    icon: UserRounded},
-    {id: "health",     labelKey: "groups.detail.tabs.health",     icon: Pulse},
     {id: "admins",     labelKey: "groups.detail.tabs.admins",     icon: ShieldUser},
 ];
-
 
 type HealthStatusKey = "healthy" | "warning" | "blocked" | "pending";
 type HealthStatusCfg = {
     icon: React.ElementType;
     iconClass: string;
-    badgeVariant: "success" | "warning" | "danger" | "neutral";
     labelKey: string;
     bg: string;
     border: string;
@@ -73,7 +74,6 @@ const statusConfig: Record<HealthStatusKey, HealthStatusCfg> = {
     healthy: {
         icon: CheckCircle2,
         iconClass: "text-success",
-        badgeVariant: "success",
         labelKey: "groups.detail.health.status.healthy",
         bg: "bg-success-light dark:bg-success/10",
         border: "border-success/30",
@@ -81,7 +81,6 @@ const statusConfig: Record<HealthStatusKey, HealthStatusCfg> = {
     warning: {
         icon: AlertTriangle,
         iconClass: "text-warning",
-        badgeVariant: "warning",
         labelKey: "groups.detail.health.status.warning",
         bg: "bg-warning-light dark:bg-warning/10",
         border: "border-warning/30",
@@ -89,7 +88,6 @@ const statusConfig: Record<HealthStatusKey, HealthStatusCfg> = {
     blocked: {
         icon: XCircle,
         iconClass: "text-danger",
-        badgeVariant: "danger",
         labelKey: "groups.detail.health.status.blocked",
         bg: "bg-danger-light dark:bg-danger/10",
         border: "border-danger/30",
@@ -97,104 +95,30 @@ const statusConfig: Record<HealthStatusKey, HealthStatusCfg> = {
     pending: {
         icon: Clock,
         iconClass: "text-text-tertiary",
-        badgeVariant: "neutral",
         labelKey: "groups.detail.health.status.pending",
         bg: "bg-black/[0.03] dark:bg-white/[0.04]",
         border: "border-border-subtle",
     },
 };
 
-
-function AdminsTab({ admins, isLoading }: { admins: GroupTelegramAdmin[]; isLoading: boolean }) {
-    const { t, i18n } = useTranslation();
-    const isRu = i18n.language?.startsWith("ru");
-
-    if (isLoading) return (
-        <div className="space-y-2">
-            {[1, 2, 3].map(i => (
-                <div key={i} className="h-16 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] animate-pulse" />
-            ))}
-        </div>
-    );
-
+function SectionTitle({ label }: { label: string }) {
     return (
-        <div className="space-y-3">
-            {/* Read-only notice */}
-            <div className="flex items-start gap-2.5 px-3 py-2.5 rounded-2xl bg-primary-50 dark:bg-primary-500/10 border border-primary-100 dark:border-primary-500/20">
-                <Info className="w-4 h-4 text-primary-500 shrink-0 mt-0.5" />
-                <p className="text-xs text-primary-700 dark:text-primary-300 leading-relaxed">
-                    {t("groups.detail.admins.readOnly")}
-                </p>
-            </div>
-
-            {admins.length === 0 ? (
-                <div className="text-center py-10">
-                    <div className="w-12 h-12 rounded-2xl bg-black/[0.04] dark:bg-white/[0.06] flex items-center justify-center mx-auto mb-3">
-                        <Shield className="w-5 h-5 text-text-tertiary" />
-                    </div>
-                    <p className="text-sm text-text-tertiary">{t("groups.detail.admins.empty")}</p>
-                </div>
-            ) : (
-                <div className="space-y-2">
-                    {admins.map((admin) => {
-                        const isCreator = admin.role === "creator";
-                        const synced = formatDistanceToNow(new Date(admin.syncedAt), {
-                            addSuffix: true,
-                            locale: isRu ? ruLocale : undefined,
-                        });
-                        return (
-                            <div
-                                key={admin.telegramUserId}
-                                className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-white dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.08]"
-                            >
-                                {/* Avatar */}
-                                <div className={cn(
-                                    "w-10 h-10 rounded-full flex items-center justify-center shrink-0",
-                                    isCreator
-                                        ? "bg-primary-100 dark:bg-primary-500/20"
-                                        : "bg-black/[0.05] dark:bg-white/[0.07]",
-                                )}>
-                                    {isCreator
-                                        ? <Crown className="w-4 h-4 text-primary-500" />
-                                        : <Shield className="w-4 h-4 text-text-tertiary" />
-                                    }
-                                </div>
-
-                                {/* Info */}
-                                <div className="flex-1 min-w-0">
-                                    <p className="text-sm font-medium text-text-primary">
-                                        {admin.telegramUserId}
-                                    </p>
-                                    <p className="text-[11px] text-text-tertiary">
-                                        {t(`groups.detail.admins.syncedAt`)} {synced}
-                                    </p>
-                                </div>
-
-                                {/* Role badge */}
-                                <span className={cn(
-                                    "text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0",
-                                    isCreator
-                                        ? "bg-primary-50 dark:bg-primary-500/15 text-primary-600 dark:text-primary-400"
-                                        : "bg-black/[0.05] dark:bg-white/[0.07] text-text-secondary",
-                                )}>
-                                    {t(`groups.detail.admins.${admin.role}`)}
-                                </span>
-                            </div>
-                        );
-                    })}
-                </div>
-            )}
-        </div>
+        <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest px-1 mb-3">
+            {label}
+        </p>
     );
 }
 
+function RowDivider() {
+    return <div className="h-px bg-black/[0.05] dark:bg-white/[0.06] mx-1" />;
+}
 
-function HealthTab({
-                       groupId,
-                       onboardingStatus,
-                       lastVerifiedAt,
-                       fixSteps: initialFixSteps,
-                   }: {
+function HealthSection({
+                           groupId,
+                           onboardingStatus,
+                           lastVerifiedAt,
+                           fixSteps: initialFixSteps,
+                       }: {
     groupId: number;
     onboardingStatus: OnboardingStatus;
     lastVerifiedAt?: string | null;
@@ -233,12 +157,9 @@ function HealthTab({
     };
 
     return (
-        <div className="space-y-5 animate-in">
-            {/* Title row */}
+        <div className="space-y-4">
             <div className="flex items-center justify-between px-1">
-                <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest">
-                    {t("groups.detail.health.title")}
-                </p>
+                <SectionTitle label={t("groups.detail.health.title")} />
                 <Button
                     size="sm"
                     variant="secondary"
@@ -251,7 +172,6 @@ function HealthTab({
                 </Button>
             </div>
 
-            {/* Status banner */}
             <div className={cn(
                 "flex items-start gap-3 p-4 rounded-2xl border",
                 cfg.bg, cfg.border,
@@ -277,7 +197,6 @@ function HealthTab({
                 </p>
             )}
 
-            {/* Fix steps */}
             {(status === "warning" || status === "blocked") && fixSteps.length > 0 && (
                 <div>
                     <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest px-1 mb-3">
@@ -288,7 +207,7 @@ function HealthTab({
             )}
 
             {status === "healthy" && (
-                <div className="flex items-center justify-center gap-2 py-6 text-sm text-success">
+                <div className="flex items-center justify-center gap-2 py-4 text-sm text-success">
                     <CheckCircle2 className="w-5 h-5" />
                     <span>{t("groups.detail.health.allGood")}</span>
                 </div>
@@ -297,7 +216,206 @@ function HealthTab({
     );
 }
 
+function AdminsTab({ admins, isLoading }: { admins: GroupTelegramAdmin[]; isLoading: boolean }) {
+    const { t, i18n } = useTranslation();
+    const isRu = i18n.language?.startsWith("ru");
 
+    if (isLoading) return (
+        <div className="space-y-2">
+            {[1, 2, 3].map(i => (
+                <div key={i} className="h-16 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] animate-pulse" />
+            ))}
+        </div>
+    );
+
+    return (
+        <div className="space-y-3">
+            <div className="flex items-start gap-2.5 px-3 py-2.5 rounded-2xl bg-primary-50 dark:bg-primary-500/10 border border-primary-100 dark:border-primary-500/20">
+                <Info className="w-4 h-4 text-primary-500 shrink-0 mt-0.5" />
+                <p className="text-xs text-primary-700 dark:text-primary-300 leading-relaxed">
+                    {t("groups.detail.admins.readOnly")}
+                </p>
+            </div>
+
+            {admins.length === 0 ? (
+                <div className="text-center py-10">
+                    <div className="w-12 h-12 rounded-2xl bg-black/[0.04] dark:bg-white/[0.06] flex items-center justify-center mx-auto mb-3">
+                        <Shield className="w-5 h-5 text-text-tertiary" />
+                    </div>
+                    <p className="text-sm text-text-tertiary">{t("groups.detail.admins.empty")}</p>
+                </div>
+            ) : (
+                <div className="space-y-2">
+                    {admins.map((admin) => {
+                        const isCreator = admin.role === "creator";
+                        const synced = formatDistanceToNow(new Date(admin.syncedAt), {
+                            addSuffix: true,
+                            locale: isRu ? ruLocale : undefined,
+                        });
+                        return (
+                            <div
+                                key={admin.telegramUserId}
+                                className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.07]"
+                            >
+                                <div className={cn(
+                                    "w-10 h-10 rounded-full flex items-center justify-center shrink-0",
+                                    isCreator
+                                        ? "bg-primary-100 dark:bg-primary-500/20"
+                                        : "bg-black/[0.05] dark:bg-white/[0.07]",
+                                )}>
+                                    {isCreator
+                                        ? <Crown className="w-4 h-4 text-primary-500" />
+                                        : <Shield className="w-4 h-4 text-text-tertiary" />
+                                    }
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <p className="text-sm font-medium text-text-primary">
+                                        {admin.telegramUserId}
+                                    </p>
+                                    <p className="text-[11px] text-text-tertiary">
+                                        {t("groups.detail.admins.syncedAt")} {synced}
+                                    </p>
+                                </div>
+                                <span className={cn(
+                                    "text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0",
+                                    isCreator
+                                        ? "bg-primary-50 dark:bg-primary-500/15 text-primary-600 dark:text-primary-400"
+                                        : "bg-black/[0.05] dark:bg-white/[0.07] text-text-secondary",
+                                )}>
+                                    {t(`groups.detail.admins.${admin.role}`)}
+                                </span>
+                            </div>
+                        );
+                    })}
+                </div>
+            )}
+        </div>
+    );
+}
+
+function MembersTab({ query }: {
+    query: UseInfiniteQueryResult<InfiniteData<PageDto<MemberProfile>>, Error>;
+}) {
+    const { t } = useTranslation();
+    const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } = query;
+    const scrollRef = useRef<HTMLDivElement>(null);
+
+    const handleScroll = useCallback(() => {
+        const el = scrollRef.current;
+        if (!el) return;
+        if (el.scrollHeight - el.scrollTop - el.clientHeight < 100 && hasNextPage && !isFetchingNextPage) {
+            fetchNextPage();
+        }
+    }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+    useEffect(() => {
+        const el = scrollRef.current;
+        if (!el) return;
+        el.addEventListener("scroll", handleScroll, { passive: true });
+        return () => el.removeEventListener("scroll", handleScroll);
+    }, [handleScroll]);
+
+    if (isLoading) return (
+        <div className="space-y-2">
+            {[1, 2, 3].map(i => (
+                <div key={i} className="h-16 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] animate-pulse" />
+            ))}
+        </div>
+    );
+
+    const members = data?.pages.flatMap((p) => p.content) ?? [];
+    const totalElements = data?.pages[0]?.totalElements ?? 0;
+
+    if (members.length === 0) return (
+        <div className="text-center py-12">
+            <div className="w-12 h-12 rounded-2xl bg-black/[0.04] dark:bg-white/[0.06] flex items-center justify-center mx-auto mb-3">
+                <User className="w-5 h-5 text-text-tertiary" />
+            </div>
+            <p className="text-sm font-medium text-text-primary">{t("groups_members.noMembers")}</p>
+            <p className="text-xs text-text-tertiary mt-0.5">{t("groups_members.noMembersDesc")}</p>
+        </div>
+    );
+
+    return (
+        <div>
+            {totalElements > 0 && (
+                <p className="text-[11px] text-text-tertiary px-1 mb-3">
+                    {t("groupDetail.ofProfiles", { shown: members.length, total: totalElements })}
+                </p>
+            )}
+            <div ref={scrollRef} className="space-y-2">
+                {members.map((m) => (
+                    <MemberRow key={`${m.groupId}-${m.userId}`} member={m} />
+                ))}
+                {isFetchingNextPage && (
+                    <div className="flex items-center justify-center py-4">
+                        <Loader2 className="w-5 h-5 text-primary-400 animate-spin" />
+                    </div>
+                )}
+                {!hasNextPage && members.length > 0 && (
+                    <p className="text-center text-[11px] text-text-tertiary py-3">
+                        {t("groupDetail.allProfilesLoaded")}
+                    </p>
+                )}
+            </div>
+        </div>
+    );
+}
+
+function MemberRow({ member }: { member: MemberProfile }) {
+    const { t } = useTranslation();
+    const initial = member.name?.charAt(0)?.toUpperCase() ?? "?";
+    const hasDetails = member.traits || member.speechStyle || member.catchphrases || member.jokePatterns || member.botAttitude;
+
+    return (
+        <div className="px-4 py-3 rounded-2xl bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.07]">
+            <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-full bg-primary-50 dark:bg-primary-500/20 flex items-center justify-center text-primary-600 dark:text-primary-400 text-xs font-bold shrink-0">
+                    {initial}
+                </div>
+                <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-text-primary truncate">
+                        {member.name ?? t("groups_members.unknown")}
+                    </p>
+                    {member.username && (
+                        <p className="text-[11px] text-text-tertiary">@{member.username}</p>
+                    )}
+                </div>
+            </div>
+            {hasDetails && (
+                <div className="mt-3 space-y-1.5 pl-12">
+                    {member.traits && (
+                        <MemberDetail icon={<Sparkles className="w-3 h-3" />} label={t("groups_members.traits")} value={member.traits} />
+                    )}
+                    {member.speechStyle && (
+                        <MemberDetail icon={<MessageSquare className="w-3 h-3" />} label={t("groups_members.speech")} value={member.speechStyle} />
+                    )}
+                    {member.catchphrases && (
+                        <MemberDetail label={t("groups_members.catchphrases")} value={member.catchphrases} />
+                    )}
+                    {member.jokePatterns && (
+                        <MemberDetail label={t("groups_members.humor")} value={member.jokePatterns} />
+                    )}
+                    {member.botAttitude && (
+                        <MemberDetail label={t("groups_members.botTreatsAs")} value={member.botAttitude} />
+                    )}
+                </div>
+            )}
+        </div>
+    );
+}
+
+function MemberDetail({ icon, label, value }: { icon?: React.ReactNode; label: string; value: string }) {
+    return (
+        <div className="flex gap-2 text-xs">
+            <span className="text-text-tertiary shrink-0 flex items-center gap-1 w-20">
+                {icon}
+                {label}
+            </span>
+            <span className="text-text-secondary">{value}</span>
+        </div>
+    );
+}
 
 function GroupDetailPage() {
     const { t, i18n } = useTranslation();
@@ -331,7 +449,7 @@ function GroupDetailPage() {
                     handlePlanError(err);
                 } else if (err instanceof ApiRequestError && err.status === 400) {
                     setReactivateError(err.message);
-                    setActiveTab("health");
+                    setActiveTab("config");
                 } else {
                     toast.error(t("common.notFound"));
                 }
@@ -361,10 +479,8 @@ function GroupDetailPage() {
 
     const energyPercent = Math.max(0, Math.min(100, group.energy));
     const energyColor =
-        energyPercent >= 60
-            ? "bg-success"
-            : energyPercent >= 30
-                ? "bg-warning"
+        energyPercent >= 60 ? "bg-success"
+            : energyPercent >= 30 ? "bg-warning"
                 : "bg-danger";
 
     const healthStatus = group.onboardingStatus ?? "pending";
@@ -372,9 +488,8 @@ function GroupDetailPage() {
 
     return (
         <div className="animate-in">
-            {/* Compact mobile header */}
+            {/* Mobile header */}
             <div className="lg:hidden mb-3">
-                {/* Row 1: back + title + action */}
                 <div className="flex items-center gap-2 mb-2">
                     <Link to="/groups">
                         <button className="w-8 h-8 rounded-full flex items-center justify-center bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary hover:text-text-primary active:scale-90 transition-all shrink-0">
@@ -394,7 +509,6 @@ function GroupDetailPage() {
                         {group.active ? t("groups.detail.deactivate") : t("groups.detail.activate")}
                     </Button>
                 </div>
-                {/* Row 2: status badges */}
                 <div className="flex items-center gap-1.5 flex-wrap">
                     <Badge variant={group.active ? "success" : "neutral"} dot>
                         {group.active ? t("groups.detail.active") : t("groups.detail.inactive")}
@@ -443,7 +557,6 @@ function GroupDetailPage() {
                 </div>
             </div>
 
-            {/* Reactivate error banner */}
             {reactivateError && (
                 <div className="flex items-start gap-3 p-4 rounded-2xl bg-danger-light dark:bg-danger/10 border border-danger/30 mb-5 animate-in">
                     <XCircle className="w-5 h-5 text-danger shrink-0 mt-0.5" />
@@ -454,7 +567,6 @@ function GroupDetailPage() {
                 </div>
             )}
 
-            {/* Health warning banner (active but unhealthy) */}
             {showHealthWarning && !reactivateError && (
                 <div className="flex items-center gap-3 p-4 rounded-2xl bg-warning-light dark:bg-warning/10 border border-warning/30 mb-5 animate-in">
                     <AlertTriangle className="w-4 h-4 text-warning shrink-0" />
@@ -463,7 +575,7 @@ function GroupDetailPage() {
                         <div className="text-xs text-text-secondary mt-0.5">{t("groups.detail.healthWarningDesc")}</div>
                     </div>
                     <button
-                        onClick={() => setActiveTab("health")}
+                        onClick={() => setActiveTab("config")}
                         className="text-xs font-semibold text-warning shrink-0"
                     >
                         {t("groups.detail.view")}
@@ -472,17 +584,17 @@ function GroupDetailPage() {
             )}
 
             {/* Tab bar */}
-            <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] mb-4 animate-in stagger-1">
+            <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] mb-4 animate-in stagger-1 overflow-x-auto scrollbar-none">
                 {tabs.map((tab) => (
                     <button
                         key={tab.id}
                         onClick={() => {
                             impact();
                             setActiveTab(tab.id);
-                            if (tab.id !== "health") setReactivateError(null);
+                            if (tab.id !== "config") setReactivateError(null);
                         }}
                         className={cn(
-                            "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-full text-sm font-medium transition-all duration-200",
+                            "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-full text-sm font-medium transition-all duration-200 shrink-0 whitespace-nowrap",
                             activeTab === tab.id
                                 ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary"
                                 : "text-text-tertiary hover:text-text-secondary",
@@ -497,12 +609,10 @@ function GroupDetailPage() {
             {/* Tab content */}
             <div className="animate-in">
                 {activeTab === "config" && (
-                    <div className="space-y-5">
-                        {/* Mood section — flat on mobile, no card wrapper */}
+                    <div className="space-y-6">
+                        {/* Mood section */}
                         <div>
-                            <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest px-1 mb-3">
-                                {t("groups.detail.config.botMood")}
-                            </p>
+                            <SectionTitle label={t("groups.detail.config.botMood")} />
                             {loadingMood ? (
                                 <div className="space-y-2 px-1">
                                     <Skeleton className="h-5 w-28"/>
@@ -538,14 +648,28 @@ function GroupDetailPage() {
                             )}
                         </div>
 
-                        <div className="h-px bg-black/[0.05] dark:bg-white/[0.07]" />
+                        <RowDivider />
 
-                        <GroupConfigForm
-                            config={config}
-                            isLoading={loadingConfig}
-                            onSubmit={handleConfigSubmit}
-                            saving={updateConfig.isPending}
+                        {/* Health section */}
+                        <HealthSection
+                            groupId={groupId}
+                            onboardingStatus={healthStatus}
+                            lastVerifiedAt={group.lastVerifiedAt}
+                            fixSteps={(group as any).fixSteps}
                         />
+
+                        <RowDivider />
+
+                        {/* Settings form */}
+                        <div>
+                            <SectionTitle label={t("groups.detail.tabs.config")} />
+                            <GroupConfigForm
+                                config={config}
+                                isLoading={loadingConfig}
+                                onSubmit={handleConfigSubmit}
+                                saving={updateConfig.isPending}
+                            />
+                        </div>
                     </div>
                 )}
 
@@ -554,23 +678,11 @@ function GroupDetailPage() {
                 )}
 
                 {activeTab === "members" && (
-                    <MemberList query={membersQuery}/>
-                )}
-
-                {activeTab === "health" && (
-                    <HealthTab
-                        groupId={groupId}
-                        onboardingStatus={healthStatus}
-                        lastVerifiedAt={group.lastVerifiedAt}
-                        fixSteps={(group as any).fixSteps}
-                    />
+                    <MembersTab query={membersQuery} />
                 )}
 
                 {activeTab === "admins" && (
-                    <AdminsTab
-                        admins={admins ?? []}
-                        isLoading={loadingAdmins}
-                    />
+                    <AdminsTab admins={admins ?? []} isLoading={loadingAdmins} />
                 )}
             </div>
 

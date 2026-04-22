@@ -1,12 +1,11 @@
 import { useState } from "react";
-import { NotebookMinimalistic, SettingsMinimalistic, SmileSquare, TrashBinMinimalistic, UsersGroupRounded } from "@solar-icons/react";
+import { NotebookMinimalistic, SettingsMinimalistic, SmileSquare, TrashBinMinimalistic } from "@solar-icons/react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
     ArrowLeft, Bot,
-    Users2, Save, RefreshCw,
-    CheckCircle2, Circle, ArrowRight, X, Pencil,
+    Users2, Save, CheckCircle2, Circle, ArrowRight, X, Pencil,
 } from "lucide-react";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -40,17 +39,27 @@ export const Route = createFileRoute("/_authenticated/bots/$botId/")({
     component: BotDetailPage,
 });
 
-type TabId = "persona" | "config" | "group";
+type TabId = "persona" | "settings";
 
 const TABS: { id: TabId; labelKey: string; icon: React.ElementType; hintKey: string }[] = [
-    { id: "persona", labelKey: "bots.detail.tabs.persona", icon: SmileSquare,      hintKey: "hints.personaTab" },
-    { id: "config",  labelKey: "bots.detail.tabs.config",  icon: SettingsMinimalistic, hintKey: "hints.configTab"  },
-    { id: "group",   labelKey: "bots.detail.tabs.group",   icon: UsersGroupRounded,   hintKey: "hints.groupTab"   },
+    { id: "persona",  labelKey: "bots.detail.tabs.persona", icon: SmileSquare,          hintKey: "hints.personaTab" },
+    { id: "settings", labelKey: "bots.detail.tabs.config",  icon: SettingsMinimalistic, hintKey: "hints.configTab"  },
 ];
 
-// Session-scoped hint key: dismissed per user login session
 function getHintDismissKey(username: string, botId: number) {
     return `zyrak_hint_dismissed_${username}_bot${botId}`;
+}
+
+function SectionTitle({ label }: { label: string }) {
+    return (
+        <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest px-1 mb-3">
+            {label}
+        </p>
+    );
+}
+
+function RowDivider() {
+    return <div className="h-px bg-black/[0.05] dark:bg-white/[0.06] mx-1" />;
 }
 
 function BotSetupBanner({
@@ -221,13 +230,16 @@ function PersonaTab({
     );
 }
 
-function ConfigTab({
-                       bot,
-                   }: {
+function SettingsTab({
+                         bot,
+                     }: {
     bot: NonNullable<ReturnType<typeof useBotDetail>["data"]>;
 }) {
     const { t } = useTranslation();
     const updateConfig = useUpdateBotConfig(bot.id);
+    const verifyBot = useVerifyBot(bot.id);
+    const [addGroupOpen, setAddGroupOpen] = useState(false);
+
     const isBusinessPersona =
         bot.personaTemplate === "BUSINESS_ASSISTANT" ||
         bot.personaTemplate === "COMMUNITY_MANAGER";
@@ -247,88 +259,91 @@ function ConfigTab({
         },
     });
 
+    const handleVerify = async (): Promise<VerifyBotResponse> => verifyBot.mutateAsync();
+
     const onSubmit = (data: BotConfig) => {
         updateConfig.mutate(data);
     };
 
     return (
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 animate-in">
-
-            {/* Business details */}
-            {isBusinessPersona && (
-                <Card>
-                    <CardTitle className="mb-4">{t("bots.detail.config.businessDetails")}</CardTitle>
-                    <div className="space-y-3">
-                        <Input
-                            label={t("bots.detail.config.businessName")}
-                            placeholder={t("bots.detail.config.businessNamePlaceholder")}
-                            {...register("businessName")}
-                        />
-                        <Textarea
-                            label={t("bots.detail.config.businessDescription")}
-                            placeholder={t("bots.detail.config.businessDescPlaceholder")}
-                            {...register("businessDescription")}
-                        />
-                        <Input
-                            label={t("bots.detail.config.escalationContact")}
-                            placeholder={t("bots.detail.config.escalationPlaceholder")}
-                            hint={t("bots.detail.config.escalationHint")}
-                            {...register("escalationContact")}
-                        />
+        <div className="space-y-6 animate-in">
+            {/* Group section */}
+            <div>
+                <SectionTitle label={t("bots.detail.tabs.group")} />
+                {bot.groupId == null ? (
+                    <div className="rounded-3xl border border-dashed border-black/[0.10] dark:border-white/[0.10] px-5 py-6 text-center space-y-3">
+                        <div className="w-10 h-10 rounded-2xl bg-black/[0.04] dark:bg-white/[0.06] flex items-center justify-center mx-auto">
+                            <Users2 className="w-5 h-5 text-text-tertiary" />
+                        </div>
+                        <div>
+                            <p className="text-sm font-medium text-text-primary">{t("bots.detail.group.noGroup")}</p>
+                            <p className="text-xs text-text-tertiary mt-0.5">{t("bots.detail.group.noGroupDesc")}</p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setAddGroupOpen(true)}
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline"
+                        >
+                            {t("bots.detail.group.addToGroup")}
+                            <ArrowRight className="w-3 h-3" />
+                        </button>
                     </div>
-                </Card>
-            )}
-
-            {/* Custom instructions */}
-            <Card>
-                <CardTitle className="mb-1">{t("bots.detail.config.customInstructions")}</CardTitle>
-                <p className="text-xs text-text-tertiary mb-4">{t("bots.detail.config.customInstructionsNote")}</p>
-                <Textarea
-                    placeholder={t("bots.detail.config.customInstructionsPlaceholder")}
-                    className="min-h-[96px]"
-                    {...register("customInstructions")}
-                />
-            </Card>
-
-            <div className="flex justify-end">
-                <Button type="submit" loading={updateConfig.isPending} disabled={!isDirty}>
-                    <Save className="w-4 h-4" />
-                    {t("bots.detail.config.saveChanges")}
-                </Button>
-            </div>
-        </form>
-    );
-}
-
-function GroupTab({
-                      bot,
-                  }: {
-    bot: NonNullable<ReturnType<typeof useBotDetail>["data"]>;
-}) {
-    const { t } = useTranslation();
-    const verifyBot = useVerifyBot(bot.id);
-    const [addGroupOpen, setAddGroupOpen] = useState(false);
-
-    const handleVerify = async (): Promise<VerifyBotResponse> => verifyBot.mutateAsync();
-
-    return (
-        <div className="space-y-4 animate-in">
-            {bot.groupId == null ? (
-                <Card>
-                    <EmptyState
-                        icon={<Users2 className="w-6 h-6" />}
-                        title={t("bots.detail.group.noGroup")}
-                        description={t("bots.detail.group.noGroupDesc")}
-                        action={{ label: t("bots.detail.group.addToGroup"), onClick: () => setAddGroupOpen(true) }}
+                ) : (
+                    <BotGroupCard
+                        bot={bot}
+                        onVerify={handleVerify}
+                        verifying={verifyBot.isPending}
                     />
-                </Card>
-            ) : (
-                <BotGroupCard
-                    bot={bot}
-                    onVerify={handleVerify}
-                    verifying={verifyBot.isPending}
-                />
-            )}
+                )}
+            </div>
+
+            <RowDivider />
+
+            {/* Config section */}
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+                {isBusinessPersona && (
+                    <div>
+                        <SectionTitle label={t("bots.detail.config.businessDetails")} />
+                        <div className="space-y-3">
+                            <Input
+                                label={t("bots.detail.config.businessName")}
+                                placeholder={t("bots.detail.config.businessNamePlaceholder")}
+                                {...register("businessName")}
+                            />
+                            <Textarea
+                                label={t("bots.detail.config.businessDescription")}
+                                placeholder={t("bots.detail.config.businessDescPlaceholder")}
+                                {...register("businessDescription")}
+                            />
+                            <Input
+                                label={t("bots.detail.config.escalationContact")}
+                                placeholder={t("bots.detail.config.escalationPlaceholder")}
+                                hint={t("bots.detail.config.escalationHint")}
+                                {...register("escalationContact")}
+                            />
+                        </div>
+                    </div>
+                )}
+
+                {isBusinessPersona && <RowDivider />}
+
+                <div>
+                    <SectionTitle label={t("bots.detail.config.customInstructions")} />
+                    <p className="text-xs text-text-tertiary mb-3 px-1">{t("bots.detail.config.customInstructionsNote")}</p>
+                    <Textarea
+                        placeholder={t("bots.detail.config.customInstructionsPlaceholder")}
+                        className="min-h-[96px]"
+                        {...register("customInstructions")}
+                    />
+                </div>
+
+                <div className="flex justify-end">
+                    <Button type="submit" loading={updateConfig.isPending} disabled={!isDirty}>
+                        <Save className="w-4 h-4" />
+                        {t("bots.detail.config.saveChanges")}
+                    </Button>
+                </div>
+            </form>
 
             <AddGroupDialog
                 open={addGroupOpen}
@@ -354,7 +369,6 @@ function BotDetailPage() {
     const [tab, setTab] = useState<TabId>("persona");
     const [deleteOpen, setDeleteOpen] = useState(false);
 
-    // Session-scoped hint dismissal — resets when user logs in again
     const hintKey = user ? getHintDismissKey(user.username, botId) : null;
     const [hintDismissed, setHintDismissed] = useState(() => {
         if (!hintKey) return true;
@@ -392,10 +406,9 @@ function BotDetailPage() {
     const needsAttention =
         bot.onboardingStatus === "warning" || bot.onboardingStatus === "blocked";
 
-
     return (
         <div className="animate-in">
-            {/* Compact mobile header */}
+            {/* Mobile header */}
             <div className="lg:hidden mb-3">
                 <div className="flex items-center gap-2 mb-2">
                     <Link to="/bots">
@@ -447,10 +460,8 @@ function BotDetailPage() {
                 </div>
             </div>
 
-            {/* Setup progress banner — dismissible, session-scoped */}
             {!hintDismissed && <BotSetupBanner bot={bot} onDismiss={dismissHint} />}
 
-            {/* Attention banner */}
             {bot.groupId != null && needsAttention && (
                 <div className="flex items-center gap-3 p-3 rounded-2xl bg-warning-light dark:bg-warning/10 border border-yellow-200 dark:border-warning/20 mb-4 animate-in stagger-1">
                     <div>
@@ -462,7 +473,7 @@ function BotDetailPage() {
                 </div>
             )}
 
-            {/* Mobile tab bar — 3 normal tabs + knowledge link, horizontally scrollable */}
+            {/* Mobile tab bar */}
             <div className="lg:hidden">
                 <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] mb-4 animate-in stagger-1 overflow-x-auto scrollbar-none">
                     {TABS.map((tabItem) => (
@@ -480,7 +491,6 @@ function BotDetailPage() {
                             {t(tabItem.labelKey)}
                         </button>
                     ))}
-                    {/* Knowledge — navigates to separate page */}
                     <Link
                         to="/bots/$botId/knowledge"
                         params={{ botId: String(bot.id) }}
@@ -494,15 +504,13 @@ function BotDetailPage() {
                 </div>
 
                 <div className="animate-in">
-                    {tab === "persona" && <PersonaTab bot={bot} />}
-                    {tab === "config"  && <ConfigTab  bot={bot} />}
-                    {tab === "group"   && <GroupTab   bot={bot} />}
+                    {tab === "persona"   && <PersonaTab  bot={bot} />}
+                    {tab === "settings"  && <SettingsTab bot={bot} />}
                 </div>
             </div>
 
-            {/* Desktop two-column layout */}
+            {/* Desktop two-column */}
             <div className="hidden lg:grid lg:grid-cols-[1fr_360px] lg:gap-6">
-                {/* Left column */}
                 <div>
                     <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] mb-6 w-fit">
                         {TABS.map((tabItem) => (
@@ -526,29 +534,24 @@ function BotDetailPage() {
                     </div>
 
                     <div className="animate-in">
-                        {tab === "persona" && <PersonaTab bot={bot} />}
-                        {tab === "config"  && <ConfigTab  bot={bot} />}
-                        {tab === "group"   && <GroupTab   bot={bot} />}
+                        {tab === "persona"  && <PersonaTab  bot={bot} />}
+                        {tab === "settings" && <SettingsTab bot={bot} />}
                     </div>
                 </div>
 
-                {/* Right column */}
+                {/* Right sidebar */}
                 <div className="space-y-4">
-                    {/* Bot identity card */}
                     <Card>
                         <div className="flex items-center gap-3 mb-4">
                             <div className="w-12 h-12 rounded-2xl bg-primary-50 dark:bg-primary-500/15 flex items-center justify-center shrink-0">
                                 <Bot className="w-6 h-6 text-primary-500" />
                             </div>
                             <div className="min-w-0">
-                                <div className="text-sm font-bold text-text-primary truncate">
-                                    @{bot.botUsername}
-                                </div>
+                                <div className="text-sm font-bold text-text-primary truncate">@{bot.botUsername}</div>
                                 <div className="text-xs text-text-tertiary truncate">{bot.botName}</div>
                             </div>
                         </div>
                         <div className="space-y-2">
-                            {/* Persona inline — compact, no dedicated card */}
                             <div className="flex items-center justify-between text-xs">
                                 <span className="text-text-tertiary">{t("bots.detail.currentPersona")}</span>
                                 <span className="text-xs font-semibold text-text-secondary">{bot.personaTemplate}</span>
@@ -570,7 +573,6 @@ function BotDetailPage() {
                         </div>
                     </Card>
 
-                    {/* Knowledge base entry point */}
                     <Card>
                         <div className="flex items-center justify-between mb-1">
                             <CardTitle>{t("knowledgeSources.pageTitle")}</CardTitle>
@@ -589,17 +591,9 @@ function BotDetailPage() {
                         </Link>
                     </Card>
 
-                    {/* Quick actions */}
                     <Card>
                         <CardTitle className="mb-3">{t("bots.detail.actions.title")}</CardTitle>
                         <div className="space-y-1">
-                            <button
-                                onClick={() => { impact(); setTab("group"); }}
-                                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-text-secondary hover:bg-black/5 hover:text-text-primary transition-colors"
-                            >
-                                <RefreshCw className="w-4 h-4 text-primary-400" />
-                                {t("bots.detail.actions.recheckHealth")}
-                            </button>
                             <button
                                 onClick={() => setDeleteOpen(true)}
                                 className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-danger hover:bg-danger-light transition-colors"
@@ -612,7 +606,6 @@ function BotDetailPage() {
                 </div>
             </div>
 
-            {/* Delete dialog */}
             <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)} panelClassName="animate-pop">
                 <DialogHeader onClose={() => setDeleteOpen(false)}>
                     <DialogTitle>{t("bots.deleteConfirm.title")}</DialogTitle>
@@ -623,7 +616,7 @@ function BotDetailPage() {
                     </p>
                 </DialogBody>
                 <DialogFooter>
-                    <Button variant="ghost" onClick={() => setDeleteOpen(false)}>Cancel</Button>
+                    <Button variant="ghost" onClick={() => setDeleteOpen(false)}>{t("common.cancel")}</Button>
                     <Button
                         variant="danger"
                         loading={deleteBot.isPending}
