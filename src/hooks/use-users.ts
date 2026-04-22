@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import i18n from "@/lib/i18n";
 import { api, handleApiError, normalizePage } from "@/lib/api-client";
 import { queryKeys } from "@/lib/query-keys";
+import { useAuth } from "@/lib/auth";
 import type {
     AdminUser,
     CreateAdminUser,
@@ -195,14 +196,43 @@ export function useAccountProfile() {
 
 export function useUpdateProfile() {
     const qc = useQueryClient();
+    const { updateUser, user, logout } = useAuth();
     return useMutation({
         mutationFn: async (data: import("@/lib/types").UpdateProfile) => {
             try {
                 return await api.patch("admin/account/profile", { json: data }).json<import("@/lib/types").AccountProfile>();
             } catch (error) { return handleApiError(error); }
         },
-        onSuccess: () => {
+        onSuccess: (profile) => {
             qc.invalidateQueries({ queryKey: ["account", "me"] });
+
+            const patch: Partial<Pick<import("@/lib/types").AuthUser, "username" | "token">> = {};
+
+            // If the backend returned a new JWT (username changed), store it
+            if (profile.token) {
+                patch.token = profile.token;
+            }
+
+            // Always sync the username in auth context to match the server
+            if (profile.username && profile.username !== user?.username) {
+                patch.username = profile.username;
+
+                // If no new token was returned but username changed, the current
+                // JWT's sub claim no longer matches — force logout so the user
+                // re-authenticates with a valid token instead of getting 403 on
+                // every subsequent request.
+                if (!profile.token) {
+                    toast.success(i18n.t("toast.profileSaved"));
+                    toast.info(i18n.t("toast.reloginRequired"));
+                    setTimeout(() => logout(), 1500);
+                    return;
+                }
+            }
+
+            if (Object.keys(patch).length > 0) {
+                updateUser(patch);
+            }
+
             toast.success(i18n.t("toast.profileSaved"));
         },
         onError: () => toast.error(i18n.t("toast.error")),

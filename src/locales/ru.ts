@@ -631,7 +631,7 @@ const ru = {
     users: {
         "title": "Пользователи",
         "description": "Управление admin-пользователями",
-        "addUser": "Добавить пользователя",
+        "addUser": "Добавить",
         "empty": "Пользователей нет",
         "emptyDesc": "Создайте первого admin-пользователя",
     },
@@ -837,6 +837,7 @@ const ru = {
         "userDeactivated": "Пользователь деактивирован",
         "passwordChanged": "Пароль изменён",
         "profileSaved": "Профиль сохранён",
+        "reloginRequired": "Имя пользователя изменено — выполняется повторный вход",
         "mediaCreated": "Медиа добавлено",
         "mediaUpdated": "Медиа обновлено",
         "mediaDeactivated": "Медиа деактивировано",

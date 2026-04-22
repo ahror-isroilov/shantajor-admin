@@ -2,15 +2,23 @@
 @variant dark (&:where(.dark, .dark *));
 
 /*
- * Shantajor Admin — Design Tokens
+ * Zyrak Admin — Design Tokens & Motion System
  *
- * Clean white glassmorphism.
- * Pure white base, blue primary, frosted glass cards.
+ * Motion philosophy:
+ *   GPU-only: every animation touches only transform + opacity.
+ *   Directional consistency: enter from direction of intent, exit toward origin.
+ *   Mobile-first timing: snappier on small screens, slightly more expressive on desktop.
+ *   Reduced-motion aware: collapses to opacity fade when prefers-reduced-motion is set.
  */
 
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   DESIGN TOKENS
+   ───────────────────────────────────────────────────────────────────────────── */
+
 @theme {
-    /* ── Primary (blue) ───────────────────────────── */
-    --color-primary-50: #EFF6FF;
+    /* Primary (blue) */
+    --color-primary-50:  #EFF6FF;
     --color-primary-100: #DBEAFE;
     --color-primary-200: #BFDBFE;
     --color-primary-300: #93C5FD;
@@ -21,90 +29,105 @@
     --color-primary-800: #1E3A8A;
     --color-primary-900: #172554;
 
-    /* ── Neutrals (cool gray) ─────────────────────── */
-    --color-surface: #FFFFFF;
-    --color-surface-raised: rgba(248, 249, 252, 0.80);
+    /* Neutrals */
+    --color-surface:         #FFFFFF;
+    --color-surface-raised:  rgba(248, 249, 252, 0.80);
     --color-surface-overlay: rgba(252, 253, 255, 0.88);
-    --color-border-glass: rgba(255, 255, 255, 0.55);
-    --color-border-subtle: rgba(0, 0, 0, 0.07);
-    --color-text-primary: #0F0F14;
-    --color-text-secondary: #6B7280;
-    --color-text-tertiary: #9CA3AF;
+    --color-border-glass:    rgba(255, 255, 255, 0.55);
+    --color-border-subtle:   rgba(0, 0, 0, 0.07);
+    --color-text-primary:    #0F0F14;
+    --color-text-secondary:  #6B7280;
+    --color-text-tertiary:   #9CA3AF;
 
-    /* ── Status colors ────────────────────────────── */
-    --color-success: #22C55E;
+    /* Status */
+    --color-success:       #22C55E;
     --color-success-light: #F0FDF4;
-    --color-warning: #EAB308;
+    --color-warning:       #EAB308;
     --color-warning-light: #FEFCE8;
-    --color-danger: #EF4444;
-    --color-danger-light: #FEF2F2;
-    --color-info: #2563EB;
-    --color-info-light: #EFF6FF;
+    --color-danger:        #EF4444;
+    --color-danger-light:  #FEF2F2;
+    --color-info:          #2563EB;
+    --color-info-light:    #EFF6FF;
 
-    /* ── Shadows ──────────────────────────────────── */
-    --shadow-glass: 0 8px 32px rgba(37, 99, 235, 0.07), 0 2px 8px rgba(0, 0, 0, 0.04);
+    /* Shadows */
+    --shadow-glass:       0 8px 32px rgba(37, 99, 235, 0.07), 0 2px 8px rgba(0, 0, 0, 0.04);
     --shadow-glass-hover: 0 12px 40px rgba(37, 99, 235, 0.11), 0 4px 12px rgba(0, 0, 0, 0.05);
-    --shadow-float: 0 20px 60px rgba(37, 99, 235, 0.13), 0 8px 20px rgba(0, 0, 0, 0.07);
-    --shadow-nav: 0 -4px 30px rgba(0, 0, 0, 0.05);
+    --shadow-float:       0 20px 60px rgba(37, 99, 235, 0.13), 0 8px 20px rgba(0, 0, 0, 0.07);
+    --shadow-nav:         0 -4px 30px rgba(0, 0, 0, 0.05);
 
-    /* ── Typography ───────────────────────────────── */
-    --font-sans: "Google Sans", "Google Sans Display", system-ui, -apple-system, sans-serif;
+    /* Typography */
+    --font-sans:    "Google Sans", "Google Sans Display", system-ui, -apple-system, sans-serif;
     --font-display: "Google Sans Display", "Google Sans", system-ui, sans-serif;
 
-    /* ── Spacing & radius ─────────────────────────── */
-    --radius-card: 1.25rem;
-    --radius-input: 0.75rem;
+    /* Radius */
+    --radius-card:   1.25rem;
+    --radius-input:  0.75rem;
     --radius-button: 9999px;
-    --radius-badge: 9999px;
+    --radius-badge:  9999px;
 
-    /* ── Transitions ──────────────────────────────── */
-    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-    --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+    /*
+     * Motion variables
+     *
+     * Tiers:
+     *   --dur-instant  80ms   — press flash, toggle indicator
+     *   --dur-micro   120ms   — hover, focus, icon swap
+     *   --dur-fast    180ms   — element enter/exit within view
+     *   --dur-base    240ms   — standard page-level transitions
+     *   --dur-slow    320ms   — complex layouts, modal with backdrop
+     *
+     * Easings:
+     *   --ease-out     decelerating — elements entering (natural)
+     *   --ease-in      accelerating — elements leaving (sharp)
+     *   --ease-inout   symmetric    — reordering, value changes
+     *   --ease-smooth  alias for inout kept for compatibility
+     *   --ease-spring  overshoot    — selections, pops, bouncy feedback
+     *   --ease-snap    stiff + fast — page navigation (no overshoot)
+     *   --ease-gentle  soft out     — modals, sheet reveals
+     */
+
+    --dur-instant: 80ms;
+    --dur-micro:   120ms;
+    --dur-fast:    180ms;
+    --dur-base:    240ms;
+    --dur-slow:    320ms;
+
+    --ease-linear:  cubic-bezier(0, 0, 1, 1);
+    --ease-out:     cubic-bezier(0, 0, 0.3, 1);
+    --ease-in:      cubic-bezier(0.4, 0, 1, 1);
+    --ease-inout:   cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-smooth:  cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-spring:  cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-snap:    cubic-bezier(0.25, 0, 0.15, 1);
+    --ease-gentle:  cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ── Base ────────────────────────────────────────── */
 
-:root {
-    --tg-safe-top: 0px;
-}
-
-/* ── Dark mode token overrides ───────────────────── */
+/* ─────────────────────────────────────────────────────────────────────────────
+   DARK MODE OVERRIDES
+   ───────────────────────────────────────────────────────────────────────────── */
 
 html.dark {
-    /* Surfaces — deeper, inkier */
-    --color-surface: #08080B;
-    --color-surface-raised: rgba(14, 14, 20, 0.97);
+    --color-surface:         #08080B;
+    --color-surface-raised:  rgba(14, 14, 20, 0.97);
     --color-surface-overlay: rgba(10, 10, 16, 0.94);
-
-    /* Borders */
-    --color-border-glass: rgba(255, 255, 255, 0.07);
-    --color-border-subtle: rgba(255, 255, 255, 0.06);
-
-    /* Text */
-    --color-text-primary: #EEEEF4;
-    --color-text-secondary: #7878A0;
-    --color-text-tertiary: #46465A;
-
-    /* Primary — slightly lighter for dark bg contrast */
-    --color-primary-500: #3B82F6;
-
-    /* Status backgrounds — darker */
-    --color-success-light: #021A0D;
-    --color-warning-light: #130F00;
-    --color-danger-light: #130202;
-    --color-info-light: #060F1E;
-
-    /* Status foregrounds — brighter for dark backgrounds */
-    --color-success: #4ADE80;
-    --color-warning: #FCD34D;
-    --color-danger: #F87171;
-    --color-info: #60A5FA;
-
-    /* Shadows — pure dark, no color tint */
-    --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.35);
+    --color-border-glass:    rgba(255, 255, 255, 0.07);
+    --color-border-subtle:   rgba(255, 255, 255, 0.06);
+    --color-text-primary:    #EEEEF4;
+    --color-text-secondary:  #616b80;
+    --color-text-tertiary:   #46465A;
+    --color-primary-500:     #3B82F6;
+    --color-success-light:   #021A0D;
+    --color-warning-light:   #130F00;
+    --color-danger-light:    #130202;
+    --color-info-light:      #060F1E;
+    --color-success:         #4ADE80;
+    --color-warning:         #FCD34D;
+    --color-danger:          #F87171;
+    --color-info:            #60A5FA;
+    --shadow-glass:       0 8px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.35);
     --shadow-glass-hover: 0 12px 40px rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.4);
-    --shadow-float: 0 20px 60px rgba(0, 0, 0, 0.7), 0 8px 20px rgba(0, 0, 0, 0.5);
-    --shadow-nav: 0 -4px 30px rgba(0, 0, 0, 0.5);
+    --shadow-float:       0 20px 60px rgba(0, 0, 0, 0.7), 0 8px 20px rgba(0, 0, 0, 0.5);
+    --shadow-nav:         0 -4px 30px rgba(0, 0, 0, 0.5);
 }
 
 html.dark body,
@@ -122,6 +145,15 @@ html.dark .glass-card-hover {
 html.dark .glass-nav {
     background: rgba(10, 10, 16, 0.94);
     border-color: rgba(255, 255, 255, 0.07);
+}
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   BASE STYLES
+   ───────────────────────────────────────────────────────────────────────────── */
+
+:root {
+    --tg-safe-top: 0px;
 }
 
 html {
@@ -142,13 +174,9 @@ body {
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-y: auto;
-
-    /* Prevent text selection globally */
     -webkit-user-select: none;
     -moz-user-select: none;
     user-select: none;
-
-    /* Prevent tap highlight and callout */
     -webkit-tap-highlight-color: transparent;
     -webkit-touch-callout: none;
 }
@@ -159,7 +187,6 @@ body {
     background-color: var(--color-surface);
 }
 
-/* Allow text selection only inside inputs and textareas */
 input,
 textarea,
 [contenteditable="true"] {
@@ -169,14 +196,12 @@ textarea,
     caret-color: var(--color-primary-500);
 }
 
-/* Prevent double-tap zoom on interactive elements */
 button,
 a,
 [role="button"] {
     touch-action: manipulation;
 }
 
-/* Password dots — spaced out for readability */
 input[type="password"] {
     letter-spacing: 0.12em;
 }
@@ -185,7 +210,10 @@ input[type="password"]::placeholder {
     letter-spacing: normal;
 }
 
-/* ── Utility classes ─────────────────────────────── */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   UTILITY CLASSES — Surface & Glass
+   ───────────────────────────────────────────────────────────────────────────── */
 
 @utility glass-card {
     background: #FFFFFF;
@@ -199,7 +227,9 @@ input[type="password"]::placeholder {
     border: 1px solid rgba(37, 99, 235, 0.10);
     box-shadow: 0 1px 4px rgba(37, 99, 235, 0.05), 0 4px 16px rgba(0, 0, 0, 0.04);
     border-radius: var(--radius-card);
-    transition: box-shadow 0.25s var(--ease-smooth), transform 0.25s var(--ease-spring);
+    transition:
+            box-shadow var(--dur-fast) var(--ease-out),
+            transform  var(--dur-fast) var(--ease-spring);
     &:hover {
         box-shadow: 0 4px 16px rgba(37, 99, 235, 0.10), 0 8px 32px rgba(0, 0, 0, 0.06);
         transform: translateY(-2px);
@@ -214,34 +244,25 @@ input[type="password"]::placeholder {
     box-shadow: var(--shadow-nav);
 }
 
-/* Updated: cool-neutral scrim instead of warm brown */
 @utility glass-overlay {
     background: rgba(8, 8, 11, 0.62);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
 }
 
-/* ── Scrollbar styling ───────────────────────────── */
 
-::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-}
+/* ─────────────────────────────────────────────────────────────────────────────
+   UTILITY CLASSES — Scrollbars, Focus, Select
+   ───────────────────────────────────────────────────────────────────────────── */
 
-::-webkit-scrollbar-track {
-    background: transparent;
-}
-
+::-webkit-scrollbar       { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
     background: var(--color-text-tertiary);
     border-radius: 9999px;
 }
+::-webkit-scrollbar-thumb:hover { background: var(--color-text-secondary); }
 
-::-webkit-scrollbar-thumb:hover {
-    background: var(--color-text-secondary);
-}
-
-/* Native <select> dark mode — color-scheme only, background set per element */
 .dark select,
 .dark select option {
     color-scheme: dark;
@@ -249,12 +270,8 @@ input[type="password"]::placeholder {
 
 @utility scrollbar-none {
     scrollbar-width: none;
-    &::-webkit-scrollbar {
-        display: none;
-    }
+    &::-webkit-scrollbar { display: none; }
 }
-
-/* ── Focus ring ──────────────────────────────────── */
 
 @utility focus-ring {
     &:focus-visible {
@@ -263,114 +280,244 @@ input[type="password"]::placeholder {
     }
 }
 
-/* ── Entrance animations ─────────────────────────── */
 
-@keyframes slide-in-right {
-    from { opacity: 0; transform: translateX(24px); }
-    to   { opacity: 1; transform: translateX(0); }
+/* ─────────────────────────────────────────────────────────────────────────────
+   MOTION SYSTEM — Keyframes
+   ─────────────────────────────────────────────────────────────────────────────
+   All keyframes are GPU-bound: only transform and opacity change.
+   Translate distances are intentionally small (4–16px) for a native feel.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* Primary enter — content sections, page bodies, dialogs */
+@keyframes fade-up {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0);   }
 }
 
-@keyframes slide-out-right {
-    from { opacity: 1; transform: translateX(0); }
-    to   { opacity: 0; transform: translateX(24px); }
+/* Pure fade — overlays, toasts, no directional meaning */
+@keyframes fade-only {
+    from { opacity: 0; }
+    to   { opacity: 1; }
 }
 
-@keyframes slide-in-left {
-    from { opacity: 0; transform: translateX(-24px); }
-    to   { opacity: 1; transform: translateX(0); }
+/*
+ * Navigation transitions — horizontal slide family.
+ * "Forward" = going deeper (e.g. list → detail): new content enters from right.
+ * "Back"    = going up     (e.g. detail → list):  new content enters from left.
+ * Translate is 16px — feels app-like without being theatrical.
+ */
+@keyframes nav-enter-forward {
+    from { opacity: 0; transform: translateX(16px); }
+    to   { opacity: 1; transform: translateX(0);    }
 }
 
-@keyframes slide-out-left {
-    from { opacity: 1; transform: translateX(0); }
-    to   { opacity: 0; transform: translateX(-24px); }
+@keyframes nav-exit-forward {
+    from { opacity: 1; transform: translateX(0);    }
+    to   { opacity: 0; transform: translateX(-16px); }
 }
 
-@utility animate-slide-in-right {
-    animation: slide-in-right 0.22s cubic-bezier(0.25, 0, 0.15, 1) both;
+@keyframes nav-enter-back {
+    from { opacity: 0; transform: translateX(-16px); }
+    to   { opacity: 1; transform: translateX(0);     }
 }
 
-@utility animate-slide-out-right {
-    animation: slide-out-right 0.22s cubic-bezier(0.25, 0, 0.15, 1) both;
+@keyframes nav-exit-back {
+    from { opacity: 1; transform: translateX(0);   }
+    to   { opacity: 0; transform: translateX(16px); }
 }
 
-@utility animate-slide-in-left {
-    animation: slide-in-left 0.22s cubic-bezier(0.25, 0, 0.15, 1) both;
+/* Modal / sheet — scale + slight rise gives "floating card" feel */
+@keyframes modal-in {
+    from { opacity: 0; transform: scale(0.96) translateY(8px); }
+    to   { opacity: 1; transform: scale(1)    translateY(0);   }
 }
 
-@utility animate-slide-out-left {
-    animation: slide-out-left 0.22s cubic-bezier(0.25, 0, 0.15, 1) both;
+/* Dropdown / tooltip pop — tighter than modal, faster */
+@keyframes pop-in {
+    from { opacity: 0; transform: scale(0.92) translateY(-4px); }
+    to   { opacity: 1; transform: scale(1)    translateY(0);    }
 }
 
-@keyframes fade-in-up {
-    from {
-        opacity: 0;
-        transform: translateY(6px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+/* Skeleton shimmer — moving gradient sweep */
+@keyframes shimmer {
+    from { background-position: -200% center; }
+    to   { background-position:  200% center; }
 }
 
-@keyframes fade-in-up-mobile {
-    from {
-        opacity: 0;
-        transform: translateY(3px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+/* Ping — for live status indicators (kept for Tailwind's animate-ping) */
+@keyframes ping {
+    75%, 100% { transform: scale(2); opacity: 0; }
 }
 
-/* Mobile: tiny 3px lift, fast 200ms — feels alive without being web-like */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   MOTION SYSTEM — Utility Classes
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/*
+ * animate-in — universal page/section enter.
+ * Mobile:  200ms, 6px lift, snap easing  → instant, native feel.
+ * Desktop: 260ms, 6px lift, gentle ease  → slightly more expressive.
+ * Reduced-motion: plain opacity fade, no movement.
+ */
 @utility animate-in {
-    animation: fade-in-up-mobile 0.2s cubic-bezier(0.25, 0, 0.15, 1) both;
-
+    animation: fade-up 200ms var(--ease-snap) both;
+    will-change: transform, opacity;
     @media (min-width: 1024px) {
-        animation: fade-in-up 0.35s var(--ease-smooth) both;
+        animation: fade-up 260ms var(--ease-gentle) both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        animation: fade-only 150ms var(--ease-out) both;
+        will-change: opacity;
     }
 }
 
-@utility stagger-1 { animation-delay: 0.03s; }
-@utility stagger-2 { animation-delay: 0.06s; }
-@utility stagger-3 { animation-delay: 0.09s; }
-@utility stagger-4 { animation-delay: 0.12s; }
-@utility stagger-5 { animation-delay: 0.15s; }
-@utility stagger-6 { animation-delay: 0.18s; }
-
-/* ── Skeleton pulse ──────────────────────────────── */
-
-@keyframes skeleton-pulse {
-    0%, 100% { opacity: 0.5; }
-    50% { opacity: 0.8; }
+/* Page nav — forward push: new content enters from right. */
+@utility animate-slide-in-right {
+    animation: nav-enter-forward 220ms var(--ease-snap) both;
+    will-change: transform, opacity;
+    @media (prefers-reduced-motion: reduce) {
+        animation: fade-only 150ms var(--ease-out) both;
+        will-change: opacity;
+    }
 }
 
+/* Page nav — back gesture: old content exits to right. */
+@utility animate-slide-out-right {
+    animation: nav-exit-back 200ms var(--ease-in) both;
+    will-change: transform, opacity;
+    @media (prefers-reduced-motion: reduce) {
+        animation: fade-only 100ms var(--ease-out) both;
+        will-change: opacity;
+    }
+}
+
+/* Page nav — back gesture: new content enters from left. */
+@utility animate-slide-in-left {
+    animation: nav-enter-back 220ms var(--ease-snap) both;
+    will-change: transform, opacity;
+    @media (prefers-reduced-motion: reduce) {
+        animation: fade-only 150ms var(--ease-out) both;
+        will-change: opacity;
+    }
+}
+
+/* Page nav — forward push: old content exits to left. */
+@utility animate-slide-out-left {
+    animation: nav-exit-forward 200ms var(--ease-in) both;
+    will-change: transform, opacity;
+    @media (prefers-reduced-motion: reduce) {
+        animation: fade-only 100ms var(--ease-out) both;
+        will-change: opacity;
+    }
+}
+
+/* Modals, dialogs, bottom sheets — scale + rise. */
+@utility animate-pop {
+    animation: modal-in var(--dur-base) var(--ease-gentle) both;
+    will-change: transform, opacity;
+    @media (prefers-reduced-motion: reduce) {
+        animation: fade-only 100ms var(--ease-out) both;
+        will-change: opacity;
+    }
+}
+
+/* Tooltips, context menus, hint chips — tight spring pop. */
+@utility animate-dropdown {
+    animation: pop-in var(--dur-fast) var(--ease-spring) both;
+    will-change: transform, opacity;
+    @media (prefers-reduced-motion: reduce) {
+        animation: fade-only 80ms var(--ease-out) both;
+        will-change: opacity;
+    }
+}
+
+/* Pure opacity — overlays, toasts, no directional meaning. */
+@utility animate-fade {
+    animation: fade-only var(--dur-fast) var(--ease-out) both;
+    will-change: opacity;
+}
+
+/*
+ * Stagger delays — cascade list entry.
+ * 28ms steps → a 6-item list completes within ~340ms total.
+ */
+@utility stagger-1 { animation-delay: 28ms;  }
+@utility stagger-2 { animation-delay: 56ms;  }
+@utility stagger-3 { animation-delay: 84ms;  }
+@utility stagger-4 { animation-delay: 112ms; }
+@utility stagger-5 { animation-delay: 140ms; }
+@utility stagger-6 { animation-delay: 168ms; }
+
+/*
+ * skeleton — shimmer sweep loading placeholder.
+ * Moving gradient reads more clearly as "loading" than opacity pulse.
+ */
 @utility skeleton {
     background: linear-gradient(
             90deg,
             var(--color-border-subtle) 0%,
-            rgba(0, 0, 0, 0.03) 50%,
-            var(--color-border-subtle) 100%
+            rgba(0, 0, 0, 0.025)      40%,
+            var(--color-border-subtle) 80%
     );
     background-size: 200% 100%;
-    animation: skeleton-pulse 1.8s ease-in-out infinite;
+    animation: shimmer 1.6s var(--ease-linear) infinite;
     border-radius: var(--radius-input);
-}
-
-/* ── Mobile Popup Bounce Animation ───────────────── */
-
-@keyframes pop-in {
-    0% {
-        opacity: 0;
-        transform: scale(0.85) translateY(-8px);
-    }
-    100% {
-        opacity: 1;
-        transform: scale(1) translateY(0);
+    will-change: background-position;
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+        background: var(--color-border-subtle);
+        will-change: auto;
     }
 }
 
-@utility animate-pop {
-    animation: pop-in 0.3s var(--ease-spring) both;
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   MICRO-INTERACTION BASELINE
+   ─────────────────────────────────────────────────────────────────────────────
+   Global transitions applied to interactive primitives.
+   All transitions touch only composited properties (color, background-color,
+   border-color, box-shadow, opacity) to stay off the main thread.
+   Transform is intentionally left to component-level active: classes so
+   each component can choose its own press depth.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+button,
+[role="button"] {
+    transition:
+            color            var(--dur-micro) var(--ease-out),
+            background-color var(--dur-micro) var(--ease-out),
+            border-color     var(--dur-micro) var(--ease-out),
+            box-shadow       var(--dur-fast)  var(--ease-out),
+            opacity          var(--dur-micro) var(--ease-out);
+}
+
+a {
+    transition:
+            color   var(--dur-micro) var(--ease-out),
+            opacity var(--dur-micro) var(--ease-out);
+}
+
+input,
+textarea,
+select {
+    transition:
+            border-color var(--dur-micro) var(--ease-out),
+            box-shadow   var(--dur-fast)  var(--ease-out);
+}
+
+
+/*
+ * Global reduced-motion baseline — collapses transition durations on all elements.
+ * Animation-specific fallbacks are declared inside each @utility block above.
+ */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

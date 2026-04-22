@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { AltArrowLeft, AltArrowRight, Card2, CheckCircle, CrownStar, DangerTriangle, Eye, EyeClosed, KeyMinimalistic, LockPassword, TrashBinMinimalistic, UserRounded } from "@solar-icons/react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -94,7 +94,7 @@ function ProfileForm({ onBack }: { onBack: () => void }) {
     });
 
     return (
-        <div className="animate-in space-y-5">
+        <div className="space-y-5">
             <div className="flex items-center gap-3 mb-2">
                 <button onClick={onBack}
                         className="w-8 h-8 rounded-full flex items-center justify-center bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary hover:text-text-primary active:scale-90 transition-all shrink-0"
@@ -154,7 +154,7 @@ function PasswordForm({ onBack }: { onBack: () => void }) {
     });
 
     return (
-        <div className="animate-in space-y-5">
+        <div className="space-y-5">
             <div className="flex items-center gap-3 mb-2">
                 <button onClick={onBack}
                         className="w-8 h-8 rounded-full flex items-center justify-center bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary hover:text-text-primary active:scale-90 transition-all shrink-0"
@@ -205,26 +205,31 @@ function AccountPage() {
     const deleteAccount = useDeleteAccount();
 
     const [section, setSection] = useState<AccountSection>("main");
-    const [animState, setAnimState] = useState<"in" | "out">("in");
+    const [enterDir, setEnterDir] = useState<"forward" | "back">("forward");
     const [deleteOpen, setDeleteOpen] = useState(false);
-    const pendingSection = useRef<AccountSection | null>(null);
+
+    // Read and clear the nav direction flag set by child pages going back
+    const [pageEnterClass] = useState(() => {
+        const dir = sessionStorage.getItem("nav_dir");
+        if (dir) sessionStorage.removeItem("nav_dir");
+        return dir === "back" ? "animate-slide-in-left" : "animate-slide-in-right";
+    });
 
     const handleBack = () => {
-        setAnimState("out");
-        setTimeout(() => navigate({ to: "/profile" as any }), 220);
+        sessionStorage.setItem("nav_dir", "back");
+        navigate({ to: "/profile" as any });
     };
 
-    const navigateTo = (target: AccountSection, _dir?: string) => {
-        pendingSection.current = target;
-        setAnimState("out");
-        setTimeout(() => {
-            setSection(pendingSection.current!);
-            setAnimState("in");
-        }, 220);
+    const navigateTo = (target: AccountSection) => {
+        setEnterDir("forward");
+        setSection(target);
     };
-    const navigateBack = () => navigateTo("main");
+    const navigateBack = () => {
+        setEnterDir("back");
+        setSection("main");
+    };
 
-    const slideClass = animState === "out" ? "animate-slide-out-right" : "animate-slide-in-right";
+    const slideClass = enterDir === "back" ? "animate-slide-in-left" : "animate-slide-in-right";
 
     if (isLoading) return (
         <div className="max-w-md space-y-3 animate-in">
@@ -251,19 +256,19 @@ function AccountPage() {
     };
 
     if (section === "profile") return (
-        <div className={cn("max-w-md", slideClass)}>
+        <div key="profile" className={cn("max-w-md", slideClass)}>
             <ProfileForm onBack={navigateBack} />
         </div>
     );
 
     if (section === "password") return (
-        <div className={cn("max-w-md", slideClass)}>
+        <div key="password" className={cn("max-w-md", slideClass)}>
             <PasswordForm onBack={navigateBack} />
         </div>
     );
 
     return (
-        <div className={cn("max-w-md space-y-6 pb-10", slideClass)}>
+        <div key="main" className={cn("max-w-md space-y-6 pb-10", pageEnterClass)}>
 
             {/* Back button + page title */}
             <div className="flex items-center gap-3 mb-2">

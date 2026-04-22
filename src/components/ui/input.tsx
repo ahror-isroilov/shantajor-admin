@@ -19,7 +19,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
                 {label && (
                     <label
                         htmlFor={inputId}
-                        className="block text-sm font-medium text-text-primary"
+                        className="block text-xs text-text-tertiary px-1"
                     >
                         {label}
                     </label>
@@ -64,7 +64,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
                 </div>
                 {error && <p className="text-xs text-danger">{error}</p>}
                 {hint && !error && (
-                    <p className="text-xs text-text-tertiary">{hint}</p>
+                    <p className="text-xs text-text-tertiary px-1">{hint}</p>
                 )}
             </div>
         );
@@ -89,7 +89,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
                 {label && (
                     <label
                         htmlFor={inputId}
-                        className="block text-sm font-medium text-text-primary"
+                        className="block text-xs font-small text-small text-text-tertiary px-1"
                     >
                         {label}
                     </label>

@@ -229,8 +229,14 @@ function ProfilePage() {
     const locale    = user?.locale ?? "uz";
     const planName  = sub?.plan ? sub.plan.charAt(0) + sub.plan.slice(1).toLowerCase() : t("common.noPlan");
 
+    const [enterClass] = useState(() => {
+        const dir = sessionStorage.getItem("nav_dir");
+        if (dir) sessionStorage.removeItem("nav_dir");
+        return dir === "back" ? "animate-slide-in-left" : "animate-in";
+    });
+
     return (
-        <div className="animate-in" style={{ animationDelay: "30ms" }}>
+        <div className={enterClass}>
             {/* Desktop: two-column */}
             <div className="hidden lg:flex lg:gap-10 lg:items-start">
 

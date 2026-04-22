@@ -1,6 +1,5 @@
 import {createFileRoute, useNavigate} from "@tanstack/react-router";
 import { AltArrowLeft, Bolt, Buildings, CheckCircle, CrownStar, Stars } from "@solar-icons/react";
-import {useState} from "react";
 import {useMySubscription} from "@/hooks";
 import {useTranslation} from "react-i18next";
 import {useHaptics} from "@/hooks/use-haptics";
@@ -187,16 +186,14 @@ function PlansPage() {
     const { impact } = useHaptics();
     const navigate = useNavigate();
 
-    const [exiting, setExiting] = useState(false);
-
     const handleBack = () => {
         impact("light");
-        setExiting(true);
-        setTimeout(() => navigate({ to: "/account" as any }), 220);
+        sessionStorage.setItem("nav_dir", "back");
+        navigate({ to: "/account" as any });
     };
 
     return (
-        <div className={exiting ? "animate-slide-out-right" : "animate-slide-in-right"}>
+        <div className="animate-slide-in-right">
             {/* Header */}
             <div className="flex items-center gap-3 mb-6">
                 <button onClick={handleBack}

@@ -46,7 +46,7 @@ export function HintChip({ text, className }: HintChipProps) {
                 </span>
 
                 {open && (
-                    <span className="absolute z-50 left-6 top-0 w-64 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] shadow-lg shadow-black/10 px-3 py-2.5 animate-in">
+                    <span className="absolute z-50 left-6 top-0 w-64 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] shadow-lg shadow-black/10 px-3 py-2.5 animate-dropdown">
                         <p className="text-xs text-text-secondary leading-relaxed">{text}</p>
                     </span>
                 )}

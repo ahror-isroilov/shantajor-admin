@@ -20,6 +20,7 @@ interface AuthContextValue {
     loginWithMiniApp: () => Promise<{ isNewUser: boolean; telegramName: string | null }>;
     logout: () => void;
     updateLocale: (locale: Locale) => Promise<void>;
+    updateUser: (patch: Partial<Pick<AuthUser, "username" | "token">>) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -173,6 +174,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
     }, []);
 
+    const updateUser = useCallback((patch: Partial<Pick<AuthUser, "username" | "token">>) => {
+        setUser((prev) => {
+            if (!prev) return prev;
+            const updated = { ...prev, ...patch };
+            persistUser(updated);
+            return updated;
+        });
+    }, []);
+
     const value: AuthContextValue = {
         user,
         isAuthenticated: user !== null,
@@ -182,6 +192,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loginWithMiniApp,
         logout,
         updateLocale,
+        updateUser,
     };
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

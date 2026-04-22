@@ -839,7 +839,7 @@ function KnowledgePage() {
                             : "text-text-tertiary hover:text-text-secondary",
                     )}
                 >
-                    <Notes size={14} weight={subNav === "entries" ? "BoldDuotone" : "LineDuotone"} />
+                    <Notes size={22} weight={subNav === "entries" ? "BoldDuotone" : "LineDuotone"} />
                     {t("knowledgeSources.subNavEntries")}
                 </button>
                 <button
@@ -851,7 +851,7 @@ function KnowledgePage() {
                             : "text-text-tertiary hover:text-text-secondary",
                     )}
                 >
-                    <ThreeSquares size={14} weight={subNav === "sources" ? "BoldDuotone" : "LineDuotone"} />
+                    <ThreeSquares size={22} weight={subNav === "sources" ? "BoldDuotone" : "LineDuotone"} />
                     {t("knowledgeSources.subNavSources")}
                     <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-primary-100 dark:bg-primary-500/20 text-primary-600 dark:text-primary-400">
                         {t("knowledgeSources.newBadge")}

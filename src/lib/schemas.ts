@@ -439,6 +439,7 @@ export const AccountProfileSchema = z.object({
     hasPassword: z.boolean(),
     scheduledDeleteAt: z.string().nullable().optional(),
     createdAt: z.string(),
+    token: z.string().optional(),
 });
 
 export const UpdateProfileSchema = z.object({

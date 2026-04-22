@@ -119,7 +119,11 @@ function UsersPage() {
                 >
                     <ArrowLeft className="w-4 h-4" />
                 </button>
-                <h1 className="text-lg font-bold text-text-primary">{t("users.title")}</h1>
+                <h1 className="text-lg font-bold text-text-primary flex-1">{t("users.title")}</h1>
+                <Button size="sm" onClick={() => setCreateOpen(true)}>
+                    <UserPlus className="w-4 h-4" />
+                    {t("users.addUser")}
+                </Button>
             </div>
             <div className="hidden lg:block">
                 <PageHeader

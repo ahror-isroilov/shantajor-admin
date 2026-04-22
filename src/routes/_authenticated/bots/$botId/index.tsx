@@ -52,7 +52,7 @@ function getHintDismissKey(username: string, botId: number) {
 }
 
 function SectionLabel({ label }: { label: string }) {
-    return <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest px-1 mb-2">{label}</p>;
+    return <p className="text-[11px] font-semibold text-text-secondary uppercase tracking-widest px-1 mb-2">{label}</p>;
 }
 
 function ListGroup({ children }: { children: React.ReactNode }) {
@@ -349,13 +349,8 @@ function SettingsTab({
                     <SectionLabel label={t("bots.detail.config.businessDetails")} />
                     <div className="space-y-3">
                         <Input label={t("bots.detail.config.businessName")} placeholder={t("bots.detail.config.businessNamePlaceholder")} {...register("businessName")} />
-                        <Textarea label={t("bots.detail.config.businessDescription")} placeholder={t("bots.detail.config.businessDescPlaceholder")} {...register("businessDescription")} />
+                        <Textarea label={t("bots.detail.config.description")} placeholder={t("bots.detail.config.descriptionPlaceholder")} {...register("businessDescription")} />
                         <Input label={t("bots.detail.config.escalationContact")} placeholder={t("bots.detail.config.escalationPlaceholder")} hint={t("bots.detail.config.escalationHint")} {...register("escalationContact")} />
-                        <div className="flex justify-end">
-                            <Button type="submit" loading={updateConfig.isPending} disabled={!isDirty}>
-                                <Save className="w-4 h-4" /> {t("bots.detail.config.saveChanges")}
-                            </Button>
-                        </div>
                     </div>
                 </form>
             )}
@@ -509,7 +504,7 @@ function BotDetailPage() {
                                     : "text-text-tertiary hover:text-text-secondary",
                             )}
                         >
-                            <tabItem.icon size={16} weight={tab === tabItem.id ? "BoldDuotone" : "LineDuotone"} className="shrink-0" />
+                            <tabItem.icon size={22} weight={tab === tabItem.id ? "BoldDuotone" : "LineDuotone"} className="shrink-0" />
                             {t(tabItem.labelKey)}
                         </button>
                     ))}

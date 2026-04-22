@@ -523,7 +523,7 @@ function GroupDetailPage() {
                             activeTab === tab.id ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary" : "text-text-tertiary hover:text-text-secondary",
                         )}
                     >
-                        <tab.icon size={16} weight={activeTab === tab.id ? "BoldDuotone" : "LineDuotone"} />
+                        <tab.icon size={22} weight={activeTab === tab.id ? "BoldDuotone" : "LineDuotone"} />
                         <span className="hidden sm:inline">{t(tab.labelKey)}</span>
                     </button>
                 ))}
@@ -542,26 +542,19 @@ function GroupDetailPage() {
                                         <Skeleton className="h-6 w-20 rounded-full" />
                                         <Skeleton className="h-2 flex-1 rounded-full" />
                                     </div>
-                                ) : mood ? (
-                                    <ListRow
-                                        label=""
-                                        right={
-                                            <div className="flex items-center gap-2 text-[11px] text-text-tertiary">
-                                                <Zap className="w-3 h-3 text-primary-400" />
-                                                <span className="font-semibold text-text-primary">{mood.energy}</span>
-                                                <span>/100</span>
-                                            </div>
-                                        }
-                                    />
-                                ) : null}
-                                {mood && (
-                                    <div className="px-4 py-2.5 flex items-center gap-3">
+                                ) : mood ?  (
+                                    <div className="px-4 py-3 flex items-center gap-3">
                                         <MoodBadge mood={mood.mood} />
                                         <div className="flex-1 h-1.5 rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
                                             <div className={cn("h-full rounded-full transition-all duration-700", energyColor)} style={{ width: `${energyPercent}%` }} />
                                         </div>
+                                        <div className="flex items-center gap-1 text-[11px] text-text-tertiary shrink-0">
+                                            <Zap className="w-3 h-3 text-primary-400" />
+                                            <span className="font-semibold text-text-primary">{mood.energy}</span>
+                                            <span>/100</span>
+                                        </div>
                                     </div>
-                                )}
+                                ) : null}
                                 {mood?.reason && (
                                     <div className="px-4 py-2.5">
                                         <p className="text-xs text-text-secondary italic">"{mood.reason}"</p>

@@ -2,7 +2,7 @@ import {useEffect} from "react";
 import {useForm, Controller} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {Save} from "lucide-react";
-import {Card, CardTitle} from "@/components/ui/card";
+import {Card,} from "@/components/ui/card";
 import {Select} from "@/components/ui/select";
 import {Textarea} from "@/components/ui/input";
 import {Button} from "@/components/ui/button";
@@ -71,8 +71,7 @@ export function GroupConfigForm({
 
     return (
         <Card>
-            <div className="flex items-center justify-between mb-4">
-                <CardTitle>{t("groups_form.configTitle")}</CardTitle>
+            <div className="flex items-center justify-between">
                 {isDirty && (
                     <Button
                         size="sm"

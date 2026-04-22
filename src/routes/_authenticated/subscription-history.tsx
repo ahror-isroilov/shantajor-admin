@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { AltArrowLeft, ClockCircle, CrownStar } from "@solar-icons/react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Card } from "@/components/ui/card";
@@ -25,12 +24,10 @@ function SubscriptionHistoryPage() {
     const { impact } = useHaptics();
     const { data: current, isLoading: currentLoading } = useMySubscription();
     const { data: history, isLoading: historyLoading } = useSubscriptionHistory();
-    const [exiting, setExiting] = useState(false);
-
     const handleBack = () => {
         impact("light");
-        setExiting(true);
-        setTimeout(() => navigate({ to: "/account" as any }), 220);
+        sessionStorage.setItem("nav_dir", "back");
+        navigate({ to: "/account" as any });
     };
 
     return (
@@ -38,9 +35,8 @@ function SubscriptionHistoryPage() {
             className={cn(
                 "flex flex-col",
                 "h-[calc(100dvh-48px)] lg:h-[calc(100dvh-64px)]",
-                exiting ? "animate-slide-out-right" : "animate-slide-in-right",
+                "animate-slide-in-right",
             )}
-            style={{ animationDelay: exiting ? "0ms" : "30ms" }}
         >
 
             {/* Fixed header */}

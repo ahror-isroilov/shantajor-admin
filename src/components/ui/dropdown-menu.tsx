@@ -83,7 +83,7 @@ export function DropdownMenu({
                             "bg-white dark:bg-[#1A1A1E] border border-black/[0.06] dark:border-white/[0.08]",
                             "rounded-3xl shadow-[var(--shadow-float)]",
                             "py-1",
-                            "animate-pop",
+                            "animate-dropdown",
                             align === "right" ? "origin-top-right" : "origin-top-left"
                         )}
                         style={{
