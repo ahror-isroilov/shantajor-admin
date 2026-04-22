@@ -125,7 +125,8 @@ export function BottomNav() {
     return (
         <div className={cn(
             "lg:hidden fixed bottom-0 inset-x-0 z-40 transition-transform duration-300",
-            "p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]",
+            "px-5",
+            "pb-[max(1.25rem,env(safe-area-inset-bottom,0px))]",
             keyboardOpen && "translate-y-full",
         )}>
             {/* The Floating Pill */}
@@ -135,8 +136,7 @@ export function BottomNav() {
                 "bg-white/60 dark:bg-[#1C1C1E]/70",
                 "backdrop-saturate-150 backdrop-blur-2xl",
                 "border border-white/60 dark:border-white/[0.10]",
-                "shadow-[0_4px_24px_rgba(0,0,0,0.08),0_1px_4px_rgba(0,0,0,0.04)]",
-                "dark:shadow-[0_4px_24px_rgba(0,0,0,0.35)]",
+                "shadow-[0_8px_32px_rgba(0,0,0,0.12)]",
             )}>
                 {visibleItems.map((item) => (
                     <NavItem
