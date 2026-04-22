@@ -37,7 +37,7 @@ export interface PersonaTheme {
 const themes: Record<PersonaTemplate, PersonaTheme> = {
     ZYRAK: {
         // Warm orange — original brand feel
-        pageBg: "bg-[#FFF7F0]",
+        pageBg: "bg-[#FFFFFF]",
         cardBg: "bg-white/70 backdrop-blur-xl",
         cardBorder: "border border-orange-100/80",
         sectionTitle: "text-stone-900",

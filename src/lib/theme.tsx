@@ -35,10 +35,10 @@ function applyTheme(resolved: "light" | "dark") {
     // Sync Telegram header/bg color
     const tg = (window as any).Telegram?.WebApp;
     if (tg?.setHeaderColor) {
-        tg.setHeaderColor(resolved === "dark" ? "#111113" : "#FFF7F0");
+        tg.setHeaderColor(resolved === "dark" ? "#08080B" : "#FFFFFF");
     }
     if (tg?.setBackgroundColor) {
-        tg.setBackgroundColor(resolved === "dark" ? "#111113" : "#FFF7F0");
+        tg.setBackgroundColor(resolved === "dark" ? "#08080B" : "#FFFFFF");
     }
 }
 

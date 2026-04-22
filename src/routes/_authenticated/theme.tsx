@@ -42,7 +42,7 @@ function PhonePreview({ mode }: { mode: "light" | "dark" | "split" }) {
     const isDark = mode === "dark";
     const isSplit = mode === "split";
 
-    const bg = isDark ? "#111113" : "#FFF7F0";
+    const bg = isDark ? "#08080B" : "#FFFFFF";
     const card = isDark ? "#1A1A1E" : "rgba(255,255,255,0.85)";
     const border = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.07)";
     const textPrimary = isDark ? "#F2F2F4" : "#1C1917";
@@ -61,15 +61,15 @@ function PhonePreview({ mode }: { mode: "light" | "dark" | "split" }) {
             {isSplit ? (
                 <>
                     {/* Left half — light */}
-                    <div style={{ position: "absolute", inset: 0, background: "#FFF7F0", clipPath: "inset(0 50% 0 0)" }} />
+                    <div style={{ position: "absolute", inset: 0, background: "#FFFFFF", clipPath: "inset(0 50% 0 0)" }} />
                     {/* Right half — dark */}
-                    <div style={{ position: "absolute", inset: 0, background: "#111113", clipPath: "inset(0 0 0 50%)" }} />
+                    <div style={{ position: "absolute", inset: 0, background: "#08080B", clipPath: "inset(0 0 0 50%)" }} />
                     {/* Divider */}
                     <div style={{ position: "absolute", top: 0, bottom: 0, left: "50%", width: 1, background: "rgba(249,115,22,0.5)" }} />
                     {/* Shared overlay elements */}
                     <div style={{ position: "absolute", top: 0, inset: "0 0 auto 0", height: 20, display: "flex", alignItems: "center", paddingLeft: 6, gap: 4, zIndex: 2 }}>
                         <div style={{ width: 10, height: 10, borderRadius: 3, background: "#F97316" }} />
-                        <div style={{ width: 22, height: 5, borderRadius: 2, background: "#FFF7F0", opacity: 0.7 }} />
+                        <div style={{ width: 22, height: 5, borderRadius: 2, background: "#FFFFFF", opacity: 0.7 }} />
                     </div>
                 </>
             ) : (
