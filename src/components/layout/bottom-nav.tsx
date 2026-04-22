@@ -1,7 +1,7 @@
 import { Link, useMatchRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
-import { motion, LayoutGroup } from "framer-motion";
+import { motion, LayoutGroup, AnimatePresence } from "framer-motion";
 import {
     HomeIcon, BotIcon, Users2Icon, UserCircle,
 } from "lucide-react";
@@ -61,57 +61,60 @@ function NavItem({ item, isActive, user, t, selection, compact }: {
             onClick={() => selection()}
             className={cn(
                 "flex-1 flex flex-col items-center justify-center min-w-0 relative rounded-full transition-transform active:scale-95",
-                compact ? "h-[64px]" : "h-[72px]" // Using fixed height instead of padding to stabilize layout
+                compact ? "py-4 px-2" : "py-3 px-2"
             )}
         >
-            {/* Animated Liquid Background Pill */}
-            {isActive && (
-                <motion.div
-                    layoutId="active-pill"
-                    className="absolute inset-x-1.5 inset-y-1.5 bg-primary-500/10 dark:bg-primary-500/15 rounded-full z-0"
-                    transition={{
-                        type: "spring",
-                        stiffness: 400,
-                        damping: 30,
-                    }}
-                />
-            )}
-
-            {/* Icon Container - Fixed dimensions prevent sub-pixel jumping */}
-            <div className="relative z-10 w-6 h-6 flex items-center justify-center">
-                {item.isProfile ? (
-                    <div className={cn(
-                        "w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold uppercase transition-all duration-200",
-                        isActive
-                            ? "bg-primary-500 text-white"
-                            : "bg-primary-100 dark:bg-primary-500/20 text-primary-600 dark:text-primary-400",
-                    )}>
-                        {user?.username.charAt(0) ?? "?"}
-                    </div>
-                ) : (
-                    <item.icon
-                        // Use key to force React to treat every icon as a separate static entity
-                        key={item.to + (isActive ? "-active" : "-inactive")}
-                        className={cn(
-                            "w-6 h-6 transition-colors duration-200",
-                            isActive ? "text-primary-600 dark:text-primary-400" : "text-text-tertiary",
-                        )}
-                        strokeWidth={2} // Strictly fixed stroke width
+            {/* 1. Use AnimatePresence for the pill to ensure clean entry/exit */}
+            <AnimatePresence>
+                {isActive && (
+                    <motion.div
+                        layoutId="active-pill"
+                        // Ensure it's below the icons
+                        className="absolute inset-x-1.5 inset-y-1.5 bg-primary-500/10 dark:bg-primary-500/15 rounded-full z-0"
+                        transition={{
+                            type: "spring",
+                            stiffness: 400,
+                            damping: 32,
+                        }}
                     />
                 )}
-            </div>
+            </AnimatePresence>
 
-            {/* Label - Absolute positioning or fixed margin prevents it from pushing the icon */}
-            {!compact && (
-                <span
-                    className={cn(
-                        "text-[10px] leading-none transition-colors duration-200 mt-1.5 relative z-10",
-                        isActive ? "font-semibold text-primary-600 dark:text-primary-400" : "font-medium text-text-tertiary",
+            {/* 2. Standard div instead of motion.div for icons to avoid layout calculations */}
+            <div className="relative z-10 flex flex-col items-center">
+                <div key={item.to + "-icon-box"}>
+                    {item.isProfile ? (
+                        <div className={cn(
+                            "w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold uppercase transition-all duration-200",
+                            isActive
+                                ? "bg-primary-500 text-white"
+                                : "bg-primary-100 dark:bg-primary-500/20 text-primary-600 dark:text-primary-400",
+                        )}>
+                            {user?.username.charAt(0) ?? "?"}
+                        </div>
+                    ) : (
+                        <item.icon
+                            className={cn(
+                                "w-6 h-6 transition-colors duration-200",
+                                isActive ? "text-primary-600 dark:text-primary-400" : "text-text-tertiary",
+                            )}
+                            // Locked stroke width to prevent "popping" during transition
+                            strokeWidth={2}
+                        />
                     )}
-                >
-                    {t(item.labelKey)}
-                </span>
-            )}
+                </div>
+
+                {!compact && (
+                    <span
+                        className={cn(
+                            "text-[10px] leading-none transition-colors duration-200 mt-1",
+                            isActive ? "font-semibold text-primary-600 dark:text-primary-400" : "font-medium text-text-tertiary",
+                        )}
+                    >
+                        {t(item.labelKey)}
+                    </span>
+                )}
+            </div>
         </Link>
     );
 }
@@ -136,7 +139,8 @@ export function BottomNav() {
             "px-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))]",
             keyboardOpen && "translate-y-full",
         )}>
-            <LayoutGroup id="nav-pill-group">
+            {/* 3. LayoutGroup is the only wrapper needed for the layoutId to work */}
+            <LayoutGroup id="bottom-bar">
                 <div className={cn(
                     "flex items-stretch",
                     "rounded-full overflow-hidden",
