@@ -77,7 +77,7 @@ if (tg) {
     })();
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
     const isDark = storedTheme === "dark" || (storedTheme === "system" && prefersDark);
-    const bgColor = isDark ? "#111113" : "#FFF7F0";
+    const bgColor = isDark ? "#08080B" : "#FFFFFF";
     tg.setHeaderColor?.(bgColor);
     tg.setBackgroundColor?.(bgColor);
 
