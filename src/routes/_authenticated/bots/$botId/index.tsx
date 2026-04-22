@@ -5,7 +5,8 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
     ArrowLeft, Bot,
-    Users2, Save, CheckCircle2, Circle, ArrowRight, X, Pencil,
+    Users2, Save, RefreshCw,
+    CheckCircle2, Circle, ArrowRight, X, Pencil,
 } from "lucide-react";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -19,7 +20,7 @@ import {
     Dialog, DialogHeader, DialogTitle, DialogBody, DialogFooter,
 } from "@/components/ui/dialog";
 import {
-    BotGroupCard, AddGroupDialog, OnboardingStatusBadge,
+    AddGroupDialog, FixStepsAccordion, OnboardingStatusBadge,
     PersonaDisplay, PersonaPicker,
 } from "@/components/bots";
 import {
@@ -50,16 +51,28 @@ function getHintDismissKey(username: string, botId: number) {
     return `zyrak_hint_dismissed_${username}_bot${botId}`;
 }
 
-function SectionTitle({ label }: { label: string }) {
+function SectionLabel({ label }: { label: string }) {
+    return <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest px-1 mb-2">{label}</p>;
+}
+
+function ListGroup({ children }: { children: React.ReactNode }) {
     return (
-        <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest px-1 mb-3">
-            {label}
-        </p>
+        <div className="rounded-3xl overflow-hidden divide-y divide-black/[0.05] dark:divide-white/[0.06] bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.06]">
+            {children}
+        </div>
     );
 }
 
-function RowDivider() {
-    return <div className="h-px bg-black/[0.05] dark:bg-white/[0.06] mx-1" />;
+function ListRow({ label, sublabel, right }: { label: string; sublabel?: string; right?: React.ReactNode }) {
+    return (
+        <div className="flex items-center gap-3 px-4 py-3">
+            <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-text-primary leading-tight">{label}</p>
+                {sublabel && <p className="text-[11px] text-text-tertiary mt-0.5 leading-tight">{sublabel}</p>}
+            </div>
+            {right && <div className="shrink-0">{right}</div>}
+        </div>
+    );
 }
 
 function BotSetupBanner({
@@ -236,19 +249,17 @@ function SettingsTab({
     bot: NonNullable<ReturnType<typeof useBotDetail>["data"]>;
 }) {
     const { t } = useTranslation();
+    const { impact } = useHaptics();
     const updateConfig = useUpdateBotConfig(bot.id);
     const verifyBot = useVerifyBot(bot.id);
     const [addGroupOpen, setAddGroupOpen] = useState(false);
+    const [verifyResult, setVerifyResult] = useState<VerifyBotResponse | null>(null);
 
     const isBusinessPersona =
         bot.personaTemplate === "BUSINESS_ASSISTANT" ||
         bot.personaTemplate === "COMMUNITY_MANAGER";
 
-    const {
-        register,
-        handleSubmit,
-        formState: { isDirty },
-    } = useForm<BotConfig>({
+    const { register, handleSubmit, formState: { isDirty } } = useForm<BotConfig>({
         resolver: zodResolver(BotConfigSchema),
         defaultValues: {
             communicationStyle: bot.communicationStyle ?? null,
@@ -259,98 +270,109 @@ function SettingsTab({
         },
     });
 
-    const handleVerify = async (): Promise<VerifyBotResponse> => verifyBot.mutateAsync();
+    const onSubmit = (data: BotConfig) => updateConfig.mutate(data);
 
-    const onSubmit = (data: BotConfig) => {
-        updateConfig.mutate(data);
+    const displayStatus = verifyResult?.status ?? bot.onboardingStatus;
+    const fixSteps = verifyResult?.fixSteps ?? bot.fixSteps ?? [];
+    const needsFix = displayStatus === "warning" || displayStatus === "blocked";
+
+    const handleVerify = async () => {
+        impact("medium");
+        try {
+            const result = await verifyBot.mutateAsync();
+            setVerifyResult(result);
+        } catch {}
+    };
+
+    const statusDot: Record<string, string> = {
+        healthy: "bg-success", warning: "bg-warning", blocked: "bg-danger", pending: "bg-text-tertiary",
     };
 
     return (
         <div className="space-y-6 animate-in">
             {/* Group section */}
             <div>
-                <SectionTitle label={t("bots.detail.tabs.group")} />
+                <SectionLabel label={t("bots.detail.tabs.group")} />
                 {bot.groupId == null ? (
-                    <div className="rounded-3xl border border-dashed border-black/[0.10] dark:border-white/[0.10] px-5 py-6 text-center space-y-3">
-                        <div className="w-10 h-10 rounded-2xl bg-black/[0.04] dark:bg-white/[0.06] flex items-center justify-center mx-auto">
-                            <Users2 className="w-5 h-5 text-text-tertiary" />
-                        </div>
-                        <div>
-                            <p className="text-sm font-medium text-text-primary">{t("bots.detail.group.noGroup")}</p>
-                            <p className="text-xs text-text-tertiary mt-0.5">{t("bots.detail.group.noGroupDesc")}</p>
-                        </div>
+                    <ListGroup>
                         <button
                             type="button"
-                            onClick={() => setAddGroupOpen(true)}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline"
+                            onClick={() => { impact("light"); setAddGroupOpen(true); }}
+                            className="flex items-center gap-3 w-full px-4 py-3.5 text-left active:bg-black/[0.04] dark:active:bg-white/[0.05] transition-colors"
                         >
-                            {t("bots.detail.group.addToGroup")}
-                            <ArrowRight className="w-3 h-3" />
+                            <Users2 className="w-4 h-4 text-text-tertiary shrink-0" />
+                            <div className="flex-1 min-w-0">
+                                <p className="text-sm font-medium text-text-primary">{t("bots.detail.group.noGroup")}</p>
+                                <p className="text-[11px] text-text-tertiary">{t("bots.detail.group.addToGroup")}</p>
+                            </div>
+                            <ArrowRight className="w-4 h-4 text-text-tertiary" />
                         </button>
-                    </div>
+                    </ListGroup>
                 ) : (
-                    <BotGroupCard
-                        bot={bot}
-                        onVerify={handleVerify}
-                        verifying={verifyBot.isPending}
-                    />
+                    <div className="space-y-3">
+                        <ListGroup>
+                            <ListRow
+                                label={bot.groupTitle ?? `Group ${bot.groupId}`}
+                                sublabel={bot.lastVerifiedAt
+                                    ? `${t("groupDetail.lastCheckedDate")} ${new Date(bot.lastVerifiedAt).toLocaleDateString()}`
+                                    : undefined
+                                }
+                                right={
+                                    <div className="flex items-center gap-2">
+                                        <span className={cn("w-2 h-2 rounded-full", statusDot[displayStatus] ?? "bg-text-tertiary")} />
+                                        <button
+                                            type="button"
+                                            onClick={handleVerify}
+                                            disabled={verifyBot.isPending}
+                                            className="flex items-center gap-1 text-xs font-semibold text-primary-600 dark:text-primary-400 disabled:opacity-40"
+                                        >
+                                            {verifyBot.isPending
+                                                ? <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                                                : <RefreshCw className="w-3.5 h-3.5" />
+                                            }
+                                            {t("groupDetail.recheckBtn")}
+                                        </button>
+                                    </div>
+                                }
+                            />
+                        </ListGroup>
+                        {needsFix && fixSteps.length > 0 && (
+                            <FixStepsAccordion steps={fixSteps} />
+                        )}
+                    </div>
                 )}
             </div>
 
-            <RowDivider />
-
-            {/* Config section */}
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-                {isBusinessPersona && (
-                    <div>
-                        <SectionTitle label={t("bots.detail.config.businessDetails")} />
-                        <div className="space-y-3">
-                            <Input
-                                label={t("bots.detail.config.businessName")}
-                                placeholder={t("bots.detail.config.businessNamePlaceholder")}
-                                {...register("businessName")}
-                            />
-                            <Textarea
-                                label={t("bots.detail.config.businessDescription")}
-                                placeholder={t("bots.detail.config.businessDescPlaceholder")}
-                                {...register("businessDescription")}
-                            />
-                            <Input
-                                label={t("bots.detail.config.escalationContact")}
-                                placeholder={t("bots.detail.config.escalationPlaceholder")}
-                                hint={t("bots.detail.config.escalationHint")}
-                                {...register("escalationContact")}
-                            />
+            {/* Business details */}
+            {isBusinessPersona && (
+                <form onSubmit={handleSubmit(onSubmit)}>
+                    <SectionLabel label={t("bots.detail.config.businessDetails")} />
+                    <div className="space-y-3">
+                        <Input label={t("bots.detail.config.businessName")} placeholder={t("bots.detail.config.businessNamePlaceholder")} {...register("businessName")} />
+                        <Textarea label={t("bots.detail.config.businessDescription")} placeholder={t("bots.detail.config.businessDescPlaceholder")} {...register("businessDescription")} />
+                        <Input label={t("bots.detail.config.escalationContact")} placeholder={t("bots.detail.config.escalationPlaceholder")} hint={t("bots.detail.config.escalationHint")} {...register("escalationContact")} />
+                        <div className="flex justify-end">
+                            <Button type="submit" loading={updateConfig.isPending} disabled={!isDirty}>
+                                <Save className="w-4 h-4" /> {t("bots.detail.config.saveChanges")}
+                            </Button>
                         </div>
                     </div>
-                )}
+                </form>
+            )}
 
-                {isBusinessPersona && <RowDivider />}
-
-                <div>
-                    <SectionTitle label={t("bots.detail.config.customInstructions")} />
-                    <p className="text-xs text-text-tertiary mb-3 px-1">{t("bots.detail.config.customInstructionsNote")}</p>
-                    <Textarea
-                        placeholder={t("bots.detail.config.customInstructionsPlaceholder")}
-                        className="min-h-[96px]"
-                        {...register("customInstructions")}
-                    />
-                </div>
-
-                <div className="flex justify-end">
+            {/* Custom instructions */}
+            <form onSubmit={handleSubmit(onSubmit)}>
+                <SectionLabel label={t("bots.detail.config.customInstructions")} />
+                <p className="text-xs text-text-tertiary mb-3 px-1">{t("bots.detail.config.customInstructionsNote")}</p>
+                <Textarea placeholder={t("bots.detail.config.customInstructionsPlaceholder")} className="min-h-[96px]" {...register("customInstructions")} />
+                <div className="flex justify-end mt-4">
                     <Button type="submit" loading={updateConfig.isPending} disabled={!isDirty}>
-                        <Save className="w-4 h-4" />
-                        {t("bots.detail.config.saveChanges")}
+                        <Save className="w-4 h-4" /> {t("bots.detail.config.saveChanges")}
                     </Button>
                 </div>
             </form>
 
-            <AddGroupDialog
-                open={addGroupOpen}
-                onClose={() => setAddGroupOpen(false)}
-                botId={bot.id}
-                botUsername={bot.botUsername}
-            />
+            <AddGroupDialog open={addGroupOpen} onClose={() => setAddGroupOpen(false)} botId={bot.id} botUsername={bot.botUsername} />
         </div>
     );
 }
