@@ -107,6 +107,44 @@ export const AnalyticsSummarySchema = z.object({
     planLimits: PlanLimitsSchema.optional(),
 });
 
+
+export const TopOwnerSchema = z.object({
+    ownerId: z.number(),
+    displayName: z.string(),
+    groupCount: z.number(),
+    memberCount: z.number(),
+    lastActivity: z.string().nullable(),
+});
+
+export const PlatformAnalyticsSchema = z.object({
+    totalOwners: z.number(),
+    newOwnersLast7d: z.number(),
+    newOwnersLast30d: z.number(),
+    telegramLoginCount: z.number(),
+    classicLoginCount: z.number(),
+    totalGroups: z.number(),
+    activeGroups: z.number(),
+    groupsAddedLast7d: z.number(),
+    groupsAddedLast30d: z.number(),
+    groupsLastActiveLast24h: z.number(),
+    groupsLastActiveLast7d: z.number(),
+    blockedGroups: z.number(),
+    totalMembers: z.number(),
+    planDistribution: z.record(z.string(), z.number()),
+    expiringNext7d: z.number(),
+    totalRegisteredBots: z.number(),
+    assignedBots: z.number(),
+    healthyBots: z.number(),
+    warningBots: z.number(),
+    blockedBots: z.number(),
+    botsAddedLast7d: z.number(),
+    totalInteractions7d: z.number(),
+    answeredRatePct7d: z.number(),
+    handoffRatePct7d: z.number(),
+    intentDistribution7d: z.record(z.string(), z.number()),
+    topOwners: z.array(TopOwnerSchema),
+});
+
 export const SubscriptionSchema = z.object({
     id: z.number(),
     plan: Plan,

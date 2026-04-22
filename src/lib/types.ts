@@ -23,6 +23,8 @@ import {
     TelegramLoginRequestSchema,
     MiniAppLoginRequestSchema,
     AnalyticsSummarySchema,
+    PlatformAnalyticsSchema,
+    TopOwnerSchema,
     PlanLimitsSchema,
     SubscriptionSchema,
     GroupSummarySchema,
@@ -84,6 +86,8 @@ export type Subscription = z.infer<typeof SubscriptionSchema>;
 
 // Analytics
 export type AnalyticsSummary = z.infer<typeof AnalyticsSummarySchema>;
+export type PlatformAnalytics = z.infer<typeof PlatformAnalyticsSchema>;
+export type TopOwner = z.infer<typeof TopOwnerSchema>;
 
 // Groups
 export type GroupSummary = z.infer<typeof GroupSummarySchema>;

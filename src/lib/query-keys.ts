@@ -1,6 +1,7 @@
 export const queryKeys = {
     analytics: {
         summary: () => ["analytics", "summary"] as const,
+        platform: () => ["analytics", "platform"] as const,
     },
 
     groups: {

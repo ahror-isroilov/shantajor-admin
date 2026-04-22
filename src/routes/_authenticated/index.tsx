@@ -5,6 +5,7 @@ import {
     TrendingUp, MessageCircleQuestion, PhoneForwarded, BarChart2,
     AlertCircle, Layers, Loader2, MessagesSquare, X,
     CheckCircle2, Circle, ArrowRight, Shield, GalleryVerticalEndIcon,
+    UserPlus, Activity, TrendingDown, AlertOctagon, Clock,
 } from "lucide-react";
 import { Card, CardTitle } from "@/components/ui/card";
 import {
@@ -14,7 +15,7 @@ import {
 import { HintChip } from "@/components/ui/hint-chip";
 import { MoodChart } from "@/components/dashboard";
 import {
-    useAnalyticsSummary, useBots,
+    useAnalyticsSummary, usePlatformAnalytics, useBots,
     useInsightsSummary, useInsightsUnanswered,
     useInsightsTopQuestions, useInsightsHandoff,
     useInsightsSentiment,
@@ -618,6 +619,272 @@ function MessagesPanel({ bot, days, onDaysChange }: {
     );
 }
 
+
+function StatCard({ icon, label, value, sub, color, bg, alert }: {
+    icon: React.ReactNode; label: string; value: string | number;
+    sub?: string; color: string; bg: string; alert?: boolean;
+}) {
+    return (
+        <Card padding="sm">
+            <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center mb-2.5", bg, color, alert && "ring-2 ring-warning/50")}>
+                {icon}
+            </div>
+            <div className="text-2xl font-bold text-text-primary tracking-tight">{value}</div>
+            <div className="text-[11px] text-text-tertiary mt-0.5 leading-tight">{label}</div>
+            {sub && <div className="text-[10px] text-text-tertiary/70 mt-0.5">{sub}</div>}
+        </Card>
+    );
+}
+
+function SectionHead({ label }: { label: string }) {
+    return <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest px-0.5 mb-2">{label}</p>;
+}
+
+function AlertRow({ icon, message, variant = "warning" }: {
+    icon: React.ReactNode; message: string; variant?: "warning" | "danger";
+}) {
+    const cls = variant === "danger"
+        ? "bg-danger/10 border-danger/25 text-danger"
+        : "bg-warning-light dark:bg-warning/10 border-warning/25 text-warning";
+    return (
+        <div className={cn("flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border", cls)}>
+            {icon}
+            <p className="text-xs font-medium text-text-primary">{message}</p>
+        </div>
+    );
+}
+
+function PlanBar({ distribution }: { distribution: Record<string, number> }) {
+    const plans = ["FREE", "PRO", "BUSINESS", "ENTERPRISE"];
+    const colors: Record<string, string> = {
+        FREE: "bg-text-tertiary/40",
+        PRO: "bg-primary-400",
+        BUSINESS: "bg-warning",
+        ENTERPRISE: "bg-success",
+    };
+    const textColors: Record<string, string> = {
+        FREE: "text-text-tertiary",
+        PRO: "text-primary-500",
+        BUSINESS: "text-warning",
+        ENTERPRISE: "text-success",
+    };
+    const total = plans.reduce((s, p) => s + (distribution[p] ?? 0), 0) || 1;
+    return (
+        <div className="space-y-2.5">
+            <div className="flex gap-1 h-3 rounded-full overflow-hidden">
+                {plans.map(p => {
+                    const pct = ((distribution[p] ?? 0) / total) * 100;
+                    return pct > 0 ? (
+                        <div key={p} className={cn("h-full transition-all", colors[p])} style={{ width: `${pct}%` }} />
+                    ) : null;
+                })}
+            </div>
+            <div className="flex gap-3 flex-wrap">
+                {plans.map(p => (
+                    <div key={p} className="flex items-center gap-1.5">
+                        <div className={cn("w-2 h-2 rounded-full", colors[p])} />
+                        <span className={cn("text-[11px] font-medium", textColors[p])}>{p} <span className="text-text-tertiary font-normal">{distribution[p] ?? 0}</span></span>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+function IntentBar({ distribution }: { distribution: Record<string, number> }) {
+    const keys = ["QUESTION", "BUY_INTENT", "COMPLAINT", "CHIT_CHAT", "OTHER"];
+    const labels: Record<string, string> = {
+        QUESTION: "Savol", BUY_INTENT: "Xarid", COMPLAINT: "Shikoyat",
+        CHIT_CHAT: "Suhbat", OTHER: "Boshqa",
+    };
+    const colors: Record<string, string> = {
+        QUESTION: "bg-primary-400", BUY_INTENT: "bg-success",
+        COMPLAINT: "bg-danger", CHIT_CHAT: "bg-warning", OTHER: "bg-text-tertiary/40",
+    };
+    const total = keys.reduce((s, k) => s + (distribution[k] ?? 0), 0) || 1;
+    const present = keys.filter(k => (distribution[k] ?? 0) > 0);
+    return (
+        <div className="space-y-2">
+            <div className="flex gap-1 h-2.5 rounded-full overflow-hidden">
+                {present.map(k => (
+                    <div key={k} className={cn("h-full", colors[k])} style={{ width: `${((distribution[k] ?? 0) / total) * 100}%` }} />
+                ))}
+            </div>
+            <div className="flex gap-3 flex-wrap">
+                {present.map(k => (
+                    <div key={k} className="flex items-center gap-1.5">
+                        <div className={cn("w-2 h-2 rounded-full shrink-0", colors[k])} />
+                        <span className="text-[11px] text-text-tertiary">{labels[k] ?? k} <span className="font-medium text-text-primary">{distribution[k]}</span></span>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+function SuperAdminDashboard() {
+    const { t } = useTranslation();
+    const { data, isLoading, isFetching } = usePlatformAnalytics();
+
+    const hasAlerts = data && (
+        data.blockedGroups > 0 || data.blockedBots > 0 ||
+        data.expiringNext7d > 0 || data.answeredRatePct7d < 70
+    );
+
+    if (isLoading) return (
+        <div className="space-y-4 animate-in">
+            {[1,2,3,4].map(i => (
+                <div key={i} className="grid grid-cols-2 gap-2.5">
+                    {[1,2].map(j => (
+                        <Card key={j} padding="sm">
+                            <div className="w-8 h-8 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] animate-pulse mb-2.5" />
+                            <div className="h-7 w-16 rounded-lg bg-black/[0.06] dark:bg-white/[0.08] animate-pulse mb-1" />
+                            <div className="h-2.5 w-20 rounded-full bg-black/[0.04] animate-pulse" />
+                        </Card>
+                    ))}
+                </div>
+            ))}
+        </div>
+    );
+
+    if (!data) return null;
+
+    const isRefreshing = isFetching && !isLoading;
+
+    return (
+        <div className={cn("space-y-5 animate-in", isRefreshing && "opacity-80 transition-opacity")}>
+
+            {/* Alerts */}
+            {hasAlerts && (
+                <div className="space-y-2">
+                    {data.blockedGroups > 0 && (
+                        <AlertRow icon={<AlertOctagon className="w-4 h-4 shrink-0" />}
+                                  message={`${data.blockedGroups} ta guruh bloklangan — bot xabarlarni ololmaydi`} variant="danger" />
+                    )}
+                    {data.blockedBots > 0 && (
+                        <AlertRow icon={<AlertOctagon className="w-4 h-4 shrink-0" />}
+                                  message={`${data.blockedBots} ta bot bloklangan`} variant="danger" />
+                    )}
+                    {data.expiringNext7d > 0 && (
+                        <AlertRow icon={<Clock className="w-4 h-4 shrink-0" />}
+                                  message={`${data.expiringNext7d} ta obuna 7 kun ichida tugaydi`} variant="warning" />
+                    )}
+                    {data.answeredRatePct7d < 70 && (
+                        <AlertRow icon={<TrendingDown className="w-4 h-4 shrink-0" />}
+                                  message={`Javob darajasi past: ${data.answeredRatePct7d.toFixed(1)}%`} variant="warning" />
+                    )}
+                </div>
+            )}
+
+            {/* User growth */}
+            <div>
+                <SectionHead label={t("dashboard.superAdmin.userGrowth")} />
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                    <StatCard icon={<UserPlus className="w-4 h-4" />} label={t("dashboard.superAdmin.totalOwners")}
+                              value={data.totalOwners} sub={`+${data.newOwnersLast7d} so'nggi 7k`}
+                              color="text-primary-500" bg="bg-primary-50 dark:bg-primary-500/15" />
+                    <StatCard icon={<TrendingUp className="w-4 h-4" />} label={t("dashboard.superAdmin.newOwners30d")}
+                              value={data.newOwnersLast30d} sub={`${data.telegramLoginCount} Telegram`}
+                              color="text-success" bg="bg-success-light dark:bg-success/15" />
+                    <StatCard icon={<Users2 className="w-4 h-4" />} label={t("dashboard.superAdmin.activeGroups")}
+                              value={`${data.activeGroups}/${data.totalGroups}`} sub={`+${data.groupsAddedLast7d} so'nggi 7k`}
+                              color="text-primary-400" bg="bg-primary-50 dark:bg-primary-500/15" />
+                    <StatCard icon={<Activity className="w-4 h-4" />} label={t("dashboard.superAdmin.activeToday")}
+                              value={data.groupsLastActiveLast24h} sub={`${data.groupsLastActiveLast7d} so'nggi 7k`}
+                              color="text-warning" bg="bg-warning-light dark:bg-warning/15"
+                              alert={data.blockedGroups > 0} />
+                </div>
+            </div>
+
+            {/* Subscriptions */}
+            <div>
+                <SectionHead label={t("dashboard.superAdmin.subscriptions")} />
+                <Card>
+                    <div className="flex items-center justify-between mb-3">
+                        <p className="text-sm font-semibold text-text-primary">{t("dashboard.superAdmin.planDistribution")}</p>
+                        {data.expiringNext7d > 0 && (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-warning/15 text-warning">
+                                {data.expiringNext7d} tugaydi
+                            </span>
+                        )}
+                    </div>
+                    <PlanBar distribution={data.planDistribution} />
+                </Card>
+            </div>
+
+            {/* Bot health */}
+            <div>
+                <SectionHead label={t("dashboard.superAdmin.botHealth")} />
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5">
+                    <StatCard icon={<Bot className="w-4 h-4" />} label={t("dashboard.superAdmin.totalBots")}
+                              value={data.totalRegisteredBots} sub={`${data.assignedBots} biriktirilgan`}
+                              color="text-primary-500" bg="bg-primary-50 dark:bg-primary-500/15" />
+                    <StatCard icon={<CheckCircle2 className="w-4 h-4" />} label={t("dashboard.superAdmin.healthyBots")}
+                              value={data.healthyBots} sub={`+${data.botsAddedLast7d} so'nggi 7k`}
+                              color="text-success" bg="bg-success-light dark:bg-success/15" />
+                    <StatCard icon={<AlertOctagon className="w-4 h-4" />} label={t("dashboard.superAdmin.problemBots")}
+                              value={data.warningBots + data.blockedBots}
+                              sub={`${data.warningBots} ogohlantirish · ${data.blockedBots} bloklangan`}
+                              color={data.blockedBots > 0 ? "text-danger" : "text-warning"}
+                              bg={data.blockedBots > 0 ? "bg-danger-light dark:bg-danger/15" : "bg-warning-light dark:bg-warning/15"}
+                              alert={data.blockedBots > 0} />
+                </div>
+            </div>
+
+            {/* Interaction stats */}
+            <div>
+                <SectionHead label={t("dashboard.superAdmin.interactions7d")} />
+                <div className="grid grid-cols-2 gap-2.5 mb-3">
+                    <StatCard icon={<MessagesSquare className="w-4 h-4" />} label={t("dashboard.superAdmin.totalInteractions")}
+                              value={data.totalInteractions7d.toLocaleString()}
+                              color="text-primary-500" bg="bg-primary-50 dark:bg-primary-500/15" />
+                    <StatCard icon={<BarChart2 className="w-4 h-4" />} label={t("dashboard.superAdmin.answeredRate")}
+                              value={`${data.answeredRatePct7d.toFixed(1)}%`}
+                              sub={`${data.handoffRatePct7d.toFixed(1)}% topshirildi`}
+                              color={data.answeredRatePct7d >= 70 ? "text-success" : "text-warning"}
+                              bg={data.answeredRatePct7d >= 70 ? "bg-success-light dark:bg-success/15" : "bg-warning-light dark:bg-warning/15"}
+                              alert={data.answeredRatePct7d < 70} />
+                </div>
+                {Object.keys(data.intentDistribution7d).length > 0 && (
+                    <Card>
+                        <p className="text-xs font-semibold text-text-secondary mb-3">{t("dashboard.superAdmin.intentBreakdown")}</p>
+                        <IntentBar distribution={data.intentDistribution7d} />
+                    </Card>
+                )}
+            </div>
+
+            {/* Top owners */}
+            {data.topOwners.length > 0 && (
+                <div>
+                    <SectionHead label={t("dashboard.superAdmin.topOwners")} />
+                    <div className="space-y-2">
+                        {data.topOwners.map((owner, i) => (
+                            <div key={owner.ownerId}
+                                 className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-white dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.08]"
+                            >
+                                <div className="w-8 h-8 rounded-full bg-primary-100 dark:bg-primary-500/20 flex items-center justify-center text-xs font-bold text-primary-600 shrink-0">
+                                    {i + 1}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <p className="text-sm font-medium text-text-primary truncate">{owner.displayName}</p>
+                                    <p className="text-[11px] text-text-tertiary">
+                                        {owner.groupCount} guruh · {owner.memberCount} a'zo
+                                    </p>
+                                </div>
+                                {owner.lastActivity && (
+                                    <p className="text-[10px] text-text-tertiary shrink-0">
+                                        {new Date(owner.lastActivity).toLocaleDateString("uz", { month: "short", day: "numeric" })}
+                                    </p>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
 function PlatformPanel({ data, isLoading, isFetching }: {
     data: ReturnType<typeof useAnalyticsSummary>["data"];
     isLoading: boolean;
@@ -767,6 +1034,21 @@ function DashboardPage() {
 
     // Show setup checklist when user has bots but setup isn't complete
     const showChecklist = botsLoaded && hasBots && selectedBot?.onboardingStatus !== "healthy";
+
+    // SUPER_ADMIN sees platform dashboard
+    if (user?.role === "SUPER_ADMIN") {
+        return (
+            <div className="animate-in">
+                <div className="mb-5">
+                    <h1 className="text-xl font-bold text-text-primary font-display">
+                        {greeting}, {user?.username ?? "Admin"}
+                    </h1>
+                    <p className="text-sm text-text-secondary mt-0.5">{t("dashboard.superAdmin.subtitle")}</p>
+                </div>
+                <SuperAdminDashboard />
+            </div>
+        );
+    }
 
     return (
         <div className="animate-in">
