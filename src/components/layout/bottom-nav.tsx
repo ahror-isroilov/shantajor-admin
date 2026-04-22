@@ -58,7 +58,7 @@ function NavItem({ item, isActive, user, t, selection, compact }: {
         <Link
             to={item.to as any}
             onClick={() => selection()}
-            className={cn("flex-1 flex flex-col items-center justify-center min-w-0 relative", compact ? "gap-0 py-3.5 px-2" : "gap-1 py-2.5 px-2")}
+            className={cn("flex-1 flex flex-col items-center justify-center min-w-0 relative", compact ? "gap-0 py-[15px] px-2" : "gap-1 py-[11px] px-2")}
         >
             {/* Active background pill */}
             {isActive && (
@@ -123,7 +123,7 @@ export function BottomNav() {
                 <div className="px-4 mb-2">
                     {/* Frosted glass pill */}
                     <div className={cn(
-                        "flex items-stretch",
+                        "flex items-stretch translate-y-[10%]",
                         "rounded-[28px] overflow-hidden",
                         "bg-white/60 dark:bg-[#1C1C1E]/70",
                         "backdrop-saturate-150",
