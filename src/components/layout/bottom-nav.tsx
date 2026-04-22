@@ -1,6 +1,7 @@
 import { Link, useMatchRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
+import { motion, LayoutGroup } from "framer-motion";
 import {
     HomeIcon, BotIcon, Users2Icon, UserCircle,
 } from "lucide-react";
@@ -49,7 +50,7 @@ function useKeyboardOpen() {
 function NavItem({ item, isActive, user, t, selection, compact }: {
     item: NavItem;
     isActive: boolean;
-    user: { username: string } | null;
+    user: any;
     t: (key: string) => string;
     selection: () => void;
     compact: boolean;
@@ -59,22 +60,24 @@ function NavItem({ item, isActive, user, t, selection, compact }: {
             to={item.to as any}
             onClick={() => selection()}
             className={cn(
-                "flex-1 flex flex-col items-center justify-center min-w-0 relative transition-transform active:scale-95",
-                // 1. Apply rounded-full to the hit area
-                "rounded-full",
-                compact ? "gap-0 py-4 px-2" : "gap-1 py-3 px-2"
+                "flex-1 flex flex-col items-center justify-center min-w-0 relative rounded-full transition-transform active:scale-95",
+                compact ? "py-4 px-2" : "py-3 px-2"
             )}
         >
-            {/* Active background pill */}
+            {/* Animated Liquid Background Pill */}
             {isActive && (
-                <div className={cn(
-                    "absolute inset-x-1 inset-y-1 bg-primary-500/10 dark:bg-primary-500/15",
-                    // 2. Match the parent with rounded-full
-                    "rounded-full"
-                )} />
+                <motion.div
+                    layoutId="active-pill"
+                    className="absolute inset-x-1.5 inset-y-1.5 bg-primary-500/10 dark:bg-primary-500/15 rounded-full"
+                    transition={{
+                        type: "spring",
+                        stiffness: 380,
+                        damping: 30,
+                    }}
+                />
             )}
 
-            {/* Icon and Label remain the same */}
+            {/* Icon */}
             <div className="relative z-10">
                 {item.isProfile ? (
                     <div className={cn(
@@ -96,9 +99,10 @@ function NavItem({ item, isActive, user, t, selection, compact }: {
                 )}
             </div>
 
+            {/* Label */}
             {!compact && (
                 <span className={cn(
-                    "text-[10px] leading-none relative z-10 transition-colors duration-200",
+                    "text-[10px] leading-none relative z-10 transition-colors duration-200 mt-1",
                     isActive ? "font-semibold text-primary-600 dark:text-primary-400" : "font-medium text-text-tertiary",
                 )}>
                     {t(item.labelKey)}
@@ -125,31 +129,32 @@ export function BottomNav() {
     return (
         <div className={cn(
             "lg:hidden fixed bottom-0 inset-x-0 z-40 transition-transform duration-300",
-            "px-5",
-            "pb-[max(1.25rem,env(safe-area-inset-bottom,0px))]",
+            // Uniform side padding and smart bottom padding to fix the safe area gap
+            "px-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))]",
             keyboardOpen && "translate-y-full",
         )}>
-            {/* The Floating Pill */}
-            <div className={cn(
-                "flex items-stretch",
-                "rounded-full overflow-hidden",
-                "bg-white/60 dark:bg-[#1C1C1E]/70",
-                "backdrop-saturate-150 backdrop-blur-2xl",
-                "border border-white/60 dark:border-white/[0.10]",
-                "shadow-[0_8px_32px_rgba(0,0,0,0.12)]",
-            )}>
-                {visibleItems.map((item) => (
-                    <NavItem
-                        key={item.to}
-                        item={item}
-                        isActive={!!getIsActive(item)}
-                        user={user}
-                        t={t}
-                        selection={selection}
-                        compact={visibleItems.length > 4}
-                    />
-                ))}
-            </div>
+            <LayoutGroup>
+                <div className={cn(
+                    "flex items-stretch",
+                    "rounded-full overflow-hidden",
+                    "bg-white/60 dark:bg-[#1C1C1E]/70",
+                    "backdrop-saturate-150 backdrop-blur-2xl",
+                    "border border-white/60 dark:border-white/[0.10]",
+                    "shadow-[0_8px_32px_rgba(0,0,0,0.12)]",
+                )}>
+                    {visibleItems.map((item) => (
+                        <NavItem
+                            key={item.to}
+                            item={item}
+                            isActive={!!getIsActive(item)}
+                            user={user}
+                            t={t}
+                            selection={selection}
+                            compact={visibleItems.length > 4}
+                        />
+                    ))}
+                </div>
+            </LayoutGroup>
         </div>
     );
 }
