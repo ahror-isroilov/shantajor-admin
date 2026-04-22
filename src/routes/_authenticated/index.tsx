@@ -518,9 +518,9 @@ function MessagesPanel({ bot, days, onDaysChange }: {
     };
 
     const sections: Array<{ id: MsgSection; label: string; icon: React.ElementType; count?: number; activeColor: string; badgeColor: string }> = [
-        { id: "handoff",    label: t("dashboard.insights.needsPerson"), icon: () => <PhoneCalling size={16} />,       count: handoffTotal,    activeColor: "border-danger text-danger",    badgeColor: "bg-danger/15 text-danger" },
-        { id: "unanswered", label: t("dashboard.insights.notAnswered"), icon: () => <ChatRoundUnread size={16} />, count: unansweredTotal, activeColor: "border-warning text-warning",  badgeColor: "bg-warning/15 text-warning" },
-        { id: "questions",  label: t("dashboard.messages.topQuestions"), icon: () => <Chart2 size={16} />,                                     activeColor: "border-primary-400 text-primary-500", badgeColor: "bg-primary-50 text-primary-500" },
+        { id: "handoff",    label: t("dashboard.insights.needsPerson"), icon: PhoneCalling,       count: handoffTotal,    activeColor: "border-danger text-danger",    badgeColor: "bg-danger/15 text-danger" },
+        { id: "unanswered", label: t("dashboard.insights.notAnswered"), icon: ChatRoundUnread, count: unansweredTotal, activeColor: "border-warning text-warning",  badgeColor: "bg-warning/15 text-warning" },
+        { id: "questions",  label: t("dashboard.messages.topQuestions"), icon: Chart2,                                     activeColor: "border-primary-400 text-primary-500", badgeColor: "bg-primary-50 text-primary-500" },
     ];
 
     return (
@@ -541,17 +541,19 @@ function MessagesPanel({ bot, days, onDaysChange }: {
                             <button key={id}
                                     onClick={() => { selection(); setSection(id); }}
                                     className={cn(
-                                        "flex-1 flex flex-col items-center gap-0.5 px-2 pt-3 pb-2.5 text-[10px] font-semibold transition-colors border-b-2 -mb-px",
+                                        "flex-1 flex flex-col items-center gap-1 px-2 pt-3 pb-2.5 text-[10px] font-semibold transition-colors border-b-2 -mb-px",
                                         section === id ? activeColor : "border-transparent text-text-tertiary",
                                     )}
                             >
-                                <Icon className="w-4 h-4 mb-0.5" />
-                                <span className="leading-tight text-center">{label}</span>
-                                {count !== undefined && count > 0 && (
-                                    <span className={cn("px-1.5 py-0.5 rounded-full text-[9px] font-bold mt-0.5",
-                                        section === id ? badgeColor : "bg-black/[0.06] dark:bg-white/[0.08] text-text-tertiary"
-                                    )}>{count}</span>
-                                )}
+                                <Icon weight={section === id ? "BoldDuotone" : "LineDuotone"} size={16} />
+                                <span className="flex items-center gap-1 leading-tight">
+                                    {label}
+                                    {count !== undefined && count > 0 && (
+                                        <span className={cn("px-1 py-0 rounded-full text-[9px] font-bold tabular-nums",
+                                            section === id ? badgeColor : "bg-black/[0.06] dark:bg-white/[0.08] text-text-tertiary"
+                                        )}>{count > 99 ? "99+" : count}</span>
+                                    )}
+                                </span>
                             </button>
                         ))}
                     </div>
@@ -1142,7 +1144,7 @@ function DashboardPage() {
                                 className={cn("flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200",
                                     activeTab === "insights" ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary" : "text-text-tertiary hover:text-text-secondary")}
                         >
-                            <Chart2 size={14} />
+                            <Chart2 size={14} weight={activeTab === "insights" ? "BoldDuotone" : "LineDuotone"} />
                             {t("dashboard.tabs.insights")}
                         </button>
                     )}
@@ -1151,7 +1153,7 @@ function DashboardPage() {
                                 className={cn("flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200",
                                     activeTab === "messages" ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary" : "text-text-tertiary hover:text-text-secondary")}
                         >
-                            <ChatRound size={14} />
+                            <ChatRound size={14} weight={activeTab === "messages" ? "BoldDuotone" : "LineDuotone"} />
                             {t("dashboard.tabs.messages")}
                         </button>
                     )}
@@ -1162,7 +1164,7 @@ function DashboardPage() {
                                 activeTab === "platform" ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary" : "text-text-tertiary hover:text-text-secondary")}
                     >
                         <div className="flex items-center gap-1.5">
-                            <Layers size={14} />
+                            <Layers size={14} weight={activeTab === "platform" ? "BoldDuotone" : "LineDuotone"} />
                             {t("dashboard.tabs.platform")}
                         </div>
                         <HintChip text={t("hints.platformPanel")} />
