@@ -58,14 +58,23 @@ function NavItem({ item, isActive, user, t, selection, compact }: {
         <Link
             to={item.to as any}
             onClick={() => selection()}
-            className={cn("flex-1 flex flex-col items-center justify-center min-w-0 relative", compact ? "gap-0 py-[15px] px-2" : "gap-1 py-[11px] px-2")}
+            className={cn(
+                "flex-1 flex flex-col items-center justify-center min-w-0 relative transition-transform active:scale-95",
+                // 1. Apply rounded-full to the hit area
+                "rounded-full",
+                compact ? "gap-0 py-4 px-2" : "gap-1 py-3 px-2"
+            )}
         >
             {/* Active background pill */}
             {isActive && (
-                <div className="absolute inset-x-1 inset-y-1 rounded-[24px] bg-primary-500/10 dark:bg-primary-500/15" />
+                <div className={cn(
+                    "absolute inset-x-1 inset-y-1 bg-primary-500/10 dark:bg-primary-500/15",
+                    // 2. Match the parent with rounded-full
+                    "rounded-full"
+                )} />
             )}
 
-            {/* Icon */}
+            {/* Icon and Label remain the same */}
             <div className="relative z-10">
                 {item.isProfile ? (
                     <div className={cn(
@@ -87,7 +96,6 @@ function NavItem({ item, isActive, user, t, selection, compact }: {
                 )}
             </div>
 
-            {/* Label — hidden in compact mode (5+ items) */}
             {!compact && (
                 <span className={cn(
                     "text-[10px] leading-none relative z-10 transition-colors duration-200",
@@ -117,34 +125,30 @@ export function BottomNav() {
     return (
         <div className={cn(
             "lg:hidden fixed bottom-0 inset-x-0 z-40 transition-transform duration-300",
+            "p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]",
             keyboardOpen && "translate-y-full",
         )}>
-            <div style={{ paddingBottom: "max(env(safe-area-inset-bottom, 0px), 8px)" }}>
-                <div className="px-4 mb-2">
-                    {/* Frosted glass pill */}
-                    <div className={cn(
-                        "flex items-stretch translate-y-[10%]",
-                        "rounded-[28px] overflow-hidden",
-                        "bg-white/60 dark:bg-[#1C1C1E]/70",
-                        "backdrop-saturate-150",
-                        "backdrop-blur-2xl",
-                        "border border-white/60 dark:border-white/[0.10]",
-                        "shadow-[0_4px_24px_rgba(0,0,0,0.08),0_1px_4px_rgba(0,0,0,0.04)]",
-                        "dark:shadow-[0_4px_24px_rgba(0,0,0,0.35)]",
-                    )}>
-                        {visibleItems.map((item) => (
-                            <NavItem
-                                key={item.to}
-                                item={item}
-                                isActive={!!getIsActive(item)}
-                                user={user}
-                                t={t}
-                                selection={selection}
-                                compact={visibleItems.length > 4}
-                            />
-                        ))}
-                    </div>
-                </div>
+            {/* The Floating Pill */}
+            <div className={cn(
+                "flex items-stretch",
+                "rounded-full overflow-hidden",
+                "bg-white/60 dark:bg-[#1C1C1E]/70",
+                "backdrop-saturate-150 backdrop-blur-2xl",
+                "border border-white/60 dark:border-white/[0.10]",
+                "shadow-[0_4px_24px_rgba(0,0,0,0.08),0_1px_4px_rgba(0,0,0,0.04)]",
+                "dark:shadow-[0_4px_24px_rgba(0,0,0,0.35)]",
+            )}>
+                {visibleItems.map((item) => (
+                    <NavItem
+                        key={item.to}
+                        item={item}
+                        isActive={!!getIsActive(item)}
+                        user={user}
+                        t={t}
+                        selection={selection}
+                        compact={visibleItems.length > 4}
+                    />
+                ))}
             </div>
         </div>
     );
