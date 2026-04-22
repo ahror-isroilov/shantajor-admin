@@ -271,7 +271,7 @@ input[type="password"]::placeholder {
 
 @keyframes slide-out-right {
     from { opacity: 1; transform: translateX(0); }
-    to   { opacity: 0; transform: translateX(32px); }
+    to   { opacity: 0; transform: translateX(24px); }
 }
 
 @keyframes slide-in-left {
@@ -281,7 +281,7 @@ input[type="password"]::placeholder {
 
 @keyframes slide-out-left {
     from { opacity: 1; transform: translateX(0); }
-    to   { opacity: 0; transform: translateX(-32px); }
+    to   { opacity: 0; transform: translateX(-24px); }
 }
 
 @utility animate-slide-in-right {
@@ -289,7 +289,7 @@ input[type="password"]::placeholder {
 }
 
 @utility animate-slide-out-right {
-    animation: slide-out-right 0.18s cubic-bezier(0.4, 0, 1, 1) both;
+    animation: slide-out-right 0.22s cubic-bezier(0.25, 0, 0.15, 1) both;
 }
 
 @utility animate-slide-in-left {
@@ -297,7 +297,7 @@ input[type="password"]::placeholder {
 }
 
 @utility animate-slide-out-left {
-    animation: slide-out-left 0.18s cubic-bezier(0.4, 0, 1, 1) both;
+    animation: slide-out-left 0.22s cubic-bezier(0.25, 0, 0.15, 1) both;
 }
 
 @keyframes fade-in-up {

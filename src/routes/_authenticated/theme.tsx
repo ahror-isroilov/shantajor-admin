@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Sun, Moon, Monitor, Check } from "lucide-react";
+import { AltArrowLeft, CheckCircle, Monitor, Moon, Sun } from "@solar-icons/react";
 import { Button } from "@/components/ui/button";
 import { useTheme, type Theme } from "@/lib/theme";
 import { useHaptics } from "@/hooks/use-haptics";
@@ -20,22 +20,19 @@ const OPTIONS: {
     {
         value: "light",
         label: "Light",
-        description: "Warm cream surfaces, orange accents",
-        icon: Sun,
+        description: "Warm cream surfaces, orange accents", icon: Sun,
         preview: "light",
     },
     {
         value: "dark",
         label: "Dark",
-        description: "Cool gray surfaces, crisp contrast",
-        icon: Moon,
+        description: "Cool gray surfaces, crisp contrast", icon: Moon,
         preview: "dark",
     },
     {
         value: "system",
         label: "System",
-        description: "Follows your device setting automatically",
-        icon: Monitor,
+        description: "Follows your device setting automatically", icon: Monitor,
         preview: "split",
     },
 ];
@@ -155,7 +152,7 @@ function MobileOptionCard({
             </span>
                         {active && (
                             <span className="ml-auto w-5 h-5 rounded-full bg-primary-500 flex items-center justify-center">
-                <Check className="w-3 h-3 text-white" />
+                <CheckCircle size={12} className="text-white" />
               </span>
                         )}
                     </div>
@@ -191,7 +188,7 @@ function DesktopOptionCard({
         >
             {active && (
                 <div className="absolute top-4 right-4 w-6 h-6 rounded-full bg-primary-500 flex items-center justify-center">
-                    <Check className="w-3.5 h-3.5 text-white" />
+                    <CheckCircle size={14} className="text-white" />
                 </div>
             )}
             <div className="flex flex-col items-center gap-4">
@@ -226,7 +223,7 @@ function ThemePage() {
             <div className="mb-4">
                 <Link to="/">
                     <Button variant="ghost" size="sm">
-                        <ArrowLeft className="w-4 h-4" />
+                        <AltArrowLeft size={16} />
                         Home
                     </Button>
                 </Link>

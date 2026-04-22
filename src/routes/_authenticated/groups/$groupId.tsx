@@ -1,4 +1,5 @@
 import {createFileRoute, Link} from "@tanstack/react-router";
+import { SettingsMinimalistic, Notes, UserRounded, Pulse, ShieldUser } from "@solar-icons/react";
 import {useState} from "react";
 import {formatDistanceToNow} from "date-fns";
 import {ru as ruLocale} from "date-fns/locale/ru";
@@ -8,10 +9,6 @@ import {
     PowerOff,
     Zap,
     Users2,
-    Settings,
-    Scroll,
-    User,
-    ShieldCheck,
     RefreshCw,
     CheckCircle2,
     AlertTriangle,
@@ -55,11 +52,11 @@ export const Route = createFileRoute("/_authenticated/groups/$groupId")({
 type TabId = "config" | "directives" | "members" | "health" | "admins";
 
 const tabs: { id: TabId; labelKey: string; icon: React.ElementType }[] = [
-    {id: "config",     labelKey: "groups.detail.tabs.config",     icon: Settings},
-    {id: "directives", labelKey: "groups.detail.tabs.directives", icon: Scroll},
-    {id: "members",    labelKey: "groups.detail.tabs.members",    icon: User},
-    {id: "health",     labelKey: "groups.detail.tabs.health",     icon: ShieldCheck},
-    {id: "admins",     labelKey: "groups.detail.tabs.admins",     icon: Shield},
+    {id: "config",     labelKey: "groups.detail.tabs.config",     icon: SettingsMinimalistic},
+    {id: "directives", labelKey: "groups.detail.tabs.directives", icon: Notes},
+    {id: "members",    labelKey: "groups.detail.tabs.members",    icon: UserRounded},
+    {id: "health",     labelKey: "groups.detail.tabs.health",     icon: Pulse},
+    {id: "admins",     labelKey: "groups.detail.tabs.admins",     icon: ShieldUser},
 ];
 
 
@@ -491,7 +488,7 @@ function GroupDetailPage() {
                                 : "text-text-tertiary hover:text-text-secondary",
                         )}
                     >
-                        <tab.icon className="w-4 h-4"/>
+                        <tab.icon size={16} weight={activeTab === tab.id ? "BoldDuotone" : "LineDuotone"} />
                         <span className="hidden sm:inline">{t(tab.labelKey)}</span>
                     </button>
                 ))}

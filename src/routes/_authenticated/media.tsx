@@ -90,20 +90,22 @@ function MediaPage() {
                 </button>
                 <h1 className="text-lg font-bold text-text-primary">{t("media.title")}</h1>
             </div>
-            <PageHeader
-                title={t("media.title")}
-                description={
-                    totalElements > 0
-                        ? t("media_page.items", { count: totalElements })
-                        : t("media_page.description")
-                }
-                action={
-                    <Button size="sm" onClick={() => setDialog({ type: "create" })}>
-                        <Plus className="w-4 h-4" />
-                        {t("media_page.addMedia")}
-                    </Button>
-                }
-            />
+            <div className="hidden lg:block">
+                <PageHeader
+                    title={t("media.title")}
+                    description={
+                        totalElements > 0
+                            ? t("media_page.items", { count: totalElements })
+                            : t("media_page.description")
+                    }
+                    action={
+                        <Button size="sm" onClick={() => setDialog({ type: "create" })}>
+                            <Plus className="w-4 h-4" />
+                            {t("media_page.addMedia")}
+                        </Button>
+                    }
+                />
+            </div>
 
             <MediaFiltersBar filters={filters} onChange={setFilters} />
 

@@ -1,9 +1,6 @@
 import { useState, useRef } from "react";
+import { AltArrowLeft, AltArrowRight, Card2, CheckCircle, CrownStar, DangerTriangle, Eye, EyeClosed, KeyMinimalistic, LockPassword, TrashBinMinimalistic, UserRounded } from "@solar-icons/react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import {
-    ChevronRight, Lock, Trash2, Eye, EyeOff,
-    AlertTriangle, Check, KeyRound, UserCircle, ArrowLeft,
-} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,7 +18,6 @@ import {
 } from "@/hooks";
 import { Link } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth";
-import { Crown, CreditCard as CreditCardIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { UpdateProfile, SetPassword } from "@/lib/types";
 
@@ -62,7 +58,7 @@ function RowItem({ icon: Icon, label, sub, onPress, danger, chevron = true }: {
                 </p>
                 {sub && <p className="text-[11px] text-text-tertiary mt-0.5">{sub}</p>}
             </div>
-            {chevron && <ChevronRight className="w-4 h-4 text-text-tertiary shrink-0" />}
+            {chevron && <AltArrowRight size={16} className="text-text-tertiary shrink-0" />}
         </button>
     );
 }
@@ -103,7 +99,7 @@ function ProfileForm({ onBack }: { onBack: () => void }) {
                 <button onClick={onBack}
                         className="w-8 h-8 rounded-full flex items-center justify-center bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary hover:text-text-primary active:scale-90 transition-all shrink-0"
                 >
-                    <ArrowLeft className="w-4 h-4" />
+                    <AltArrowLeft size={16} />
                 </button>
                 <h2 className="text-lg font-bold text-text-primary leading-tight">{t("account.profileSection")}</h2>
             </div>
@@ -127,7 +123,7 @@ function ProfileForm({ onBack }: { onBack: () => void }) {
                     loading={updateProfile.isPending}
                     disabled={!form.formState.isDirty}
                 >
-                    <Check className="w-4 h-4" />
+                    <CheckCircle size={16} />
                     {t("common.save")}
                 </Button>
             </form>
@@ -163,7 +159,7 @@ function PasswordForm({ onBack }: { onBack: () => void }) {
                 <button onClick={onBack}
                         className="w-8 h-8 rounded-full flex items-center justify-center bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary hover:text-text-primary active:scale-90 transition-all shrink-0"
                 >
-                    <ArrowLeft className="w-4 h-4" />
+                    <AltArrowLeft size={16} />
                 </button>
                 <h2 className="text-lg font-bold text-text-primary leading-tight">
                     {isTelegram && !hasPassword ? t("account.addPassword") : t("account.changePassword")}
@@ -178,7 +174,7 @@ function PasswordForm({ onBack }: { onBack: () => void }) {
                         label={t("account.currentPassword")}
                         type={showCurrent ? "text" : "password"}
                         placeholder="••••••••"
-                        iconRight={showCurrent ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        iconRight={showCurrent ? <EyeClosed size={16} /> : <Eye size={16} />}
                         onIconRightClick={() => setShowCurrent(v => !v)}
                         {...form.register("currentPassword")}
                     />
@@ -188,12 +184,12 @@ function PasswordForm({ onBack }: { onBack: () => void }) {
                     type={showNew ? "text" : "password"}
                     placeholder="••••••••"
                     error={form.formState.errors.newPassword?.message}
-                    iconRight={showNew ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    iconRight={showNew ? <EyeClosed size={16} /> : <Eye size={16} />}
                     onIconRightClick={() => setShowNew(v => !v)}
                     {...form.register("newPassword")}
                 />
                 <Button type="submit" className="w-full" loading={setPassword.isPending}>
-                    <Lock className="w-4 h-4" />
+                    <LockPassword size={16} />
                     {isTelegram && !hasPassword ? t("account.setPassword") : t("account.updatePassword")}
                 </Button>
             </form>
@@ -215,7 +211,7 @@ function AccountPage() {
 
     const handleBack = () => {
         setAnimState("out");
-        setTimeout(() => navigate({ to: "/profile" as any }), 200);
+        setTimeout(() => navigate({ to: "/profile" as any }), 220);
     };
 
     const navigateTo = (target: AccountSection, _dir?: string) => {
@@ -224,7 +220,7 @@ function AccountPage() {
         setTimeout(() => {
             setSection(pendingSection.current!);
             setAnimState("in");
-        }, 200);
+        }, 220);
     };
     const navigateBack = () => navigateTo("main");
 
@@ -275,7 +271,7 @@ function AccountPage() {
                     onClick={handleBack}
                     className="w-8 h-8 rounded-full flex items-center justify-center bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary hover:text-text-primary active:scale-90 transition-all shrink-0"
                 >
-                    <ArrowLeft className="w-4 h-4" />
+                    <AltArrowLeft size={16} />
                 </button>
                 <h1 className="text-lg font-bold text-text-primary leading-tight">{t("account.title")}</h1>
             </div>
@@ -296,14 +292,14 @@ function AccountPage() {
             {/* Profile & security group */}
             <GroupCard>
                 <RowItem
-                    icon={UserCircle}
+                    icon={UserRounded}
                     label={t("account.profileSection")}
                     sub={displayName}
                     onPress={() => navigateTo("profile")}
                 />
                 <Divider />
                 <RowItem
-                    icon={KeyRound}
+                    icon={KeyMinimalistic}
                     label={isTelegram && !hasPassword ? t("account.addPassword") : t("account.changePassword")}
                     sub={hasPassword ? t("account.passwordSet") : t("account.noPassword")}
                     onPress={() => navigateTo("password")}
@@ -320,26 +316,26 @@ function AccountPage() {
                           className="flex items-center gap-3 w-full px-4 py-3.5 active:bg-black/[0.04] dark:active:bg-white/[0.06] transition-colors text-left"
                     >
                         <div className="w-8 h-8 rounded-xl bg-warning-light dark:bg-warning/15 flex items-center justify-center shrink-0">
-                            <Crown className="w-4 h-4 text-warning" />
+                            <CrownStar size={16} className="text-warning" />
                         </div>
                         <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium text-text-primary leading-tight">{t("profile.viewPlans")}</p>
                             <p className="text-[11px] text-text-tertiary">{t("plans.subtitle")}</p>
                         </div>
-                        <ChevronRight className="w-4 h-4 text-text-tertiary shrink-0" />
+                        <AltArrowRight size={16} className="text-text-tertiary shrink-0" />
                     </Link>
                     <Divider />
                     <Link to={"/subscription-history" as any}
                           className="flex items-center gap-3 w-full px-4 py-3.5 active:bg-black/[0.04] dark:active:bg-white/[0.06] transition-colors text-left"
                     >
                         <div className="w-8 h-8 rounded-xl bg-info-light dark:bg-info/15 flex items-center justify-center shrink-0">
-                            <CreditCardIcon className="w-4 h-4 text-info" />
+                            <Card2 size={16} className="text-info" />
                         </div>
                         <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium text-text-primary leading-tight">{t("profile.billingHistory")}</p>
                             <p className="text-[11px] text-text-tertiary">{t("profile.planHistoryDesc")}</p>
                         </div>
-                        <ChevronRight className="w-4 h-4 text-text-tertiary shrink-0" />
+                        <AltArrowRight size={16} className="text-text-tertiary shrink-0" />
                     </Link>
                 </GroupCard>
             </div>
@@ -351,7 +347,7 @@ function AccountPage() {
                 </p>
                 <GroupCard>
                     <RowItem
-                        icon={Trash2}
+                        icon={TrashBinMinimalistic}
                         label={t("account.deleteAccount")}
                         sub={t("account.deleteDesc")}
                         onPress={() => setDeleteOpen(true)}
@@ -367,7 +363,7 @@ function AccountPage() {
                 </DialogHeader>
                 <DialogBody>
                     <div className="flex items-start gap-3 p-3 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-100 dark:border-red-500/20 mb-3">
-                        <AlertTriangle className="w-4 h-4 text-danger shrink-0 mt-0.5" />
+                        <DangerTriangle size={16} className="text-danger shrink-0" />
                         <p className="text-xs text-danger leading-relaxed">{t("account.deleteWarning")}</p>
                     </div>
                     <p className="text-sm text-text-secondary">{t("account.deleteConfirmDesc")}</p>
@@ -375,7 +371,7 @@ function AccountPage() {
                 <DialogFooter>
                     <Button variant="ghost" onClick={() => setDeleteOpen(false)}>{t("common.cancel")}</Button>
                     <Button variant="danger" loading={deleteAccount.isPending} onClick={onDeleteAccount}>
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <TrashBinMinimalistic size={14} weight="BoldDuotone" />
                         {t("account.confirmDelete")}
                     </Button>
                 </DialogFooter>

@@ -1,9 +1,6 @@
 import { useState } from "react";
+import { AltArrowRight, Card2, CheckCircle, Cloud, CrownStar, Global, Logout2, Smartphone, Sun2 } from "@solar-icons/react";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import {
-    Sun, Moon, Monitor, Check, LogOut, ChevronRight,
-    Crown, Globe, CreditCard,
-} from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogHeader, DialogTitle, DialogBody, DialogFooter } from "@/components/ui/dialog";
@@ -26,9 +23,9 @@ const THEME_OPTIONS: {
     icon: React.ElementType;
     preview: "light" | "dark" | "split";
 }[] = [
-    { value: "light",  labelKey: "profile.theme.light",  descKey: "profile.theme.lightDesc",        icon: Sun,     preview: "light" },
-    { value: "dark",   labelKey: "profile.theme.dark",   descKey: "profile.theme.darkDesc",  icon: Moon,    preview: "dark" },
-    { value: "system", labelKey: "profile.theme.system", descKey: "profile.theme.systemDesc",        icon: Monitor, preview: "split" },
+    { value: "light",  labelKey: "profile.theme.light",  descKey: "profile.theme.lightDesc", icon: () => <Sun2 size={16} />,     preview: "light" },
+    { value: "dark",   labelKey: "profile.theme.dark",   descKey: "profile.theme.darkDesc", icon: () => <Cloud size={16} />,    preview: "dark" },
+    { value: "system", labelKey: "profile.theme.system", descKey: "profile.theme.systemDesc", icon: () => <Smartphone size={16} />, preview: "split" },
 ];
 
 const LOCALE_OPTIONS: { value: string; label: string; native: string }[] = [
@@ -116,17 +113,16 @@ function ThemeSection({ theme, onSelect }: { theme: Theme; onSelect: (v: Theme) 
                     return (
                         <button key={opt.value} onClick={() => onSelect(opt.value)}
                                 className={cn(
-                                    "flex-1 flex flex-col items-center gap-1.5 py-3 rounded-2xl border-2 transition-all active:scale-[0.97]",
+                                    "flex-1 flex flex-col items-center justify-center gap-1.5 py-3 rounded-2xl border-2 transition-all active:scale-[0.97]",
                                     active
                                         ? "border-primary-400 bg-primary-50 dark:bg-primary-500/10"
                                         : "border-transparent bg-black/[0.03] dark:bg-white/[0.04]",
                                 )}
                         >
-                            <opt.icon className={cn("w-4 h-4", active ? "text-primary-500" : "text-text-tertiary")} />
+                            <opt.icon size={16} className={cn(active ? "text-primary-500" : "text-text-tertiary")} />
                             <span className={cn("text-[11px] font-semibold", active ? "text-primary-700 dark:text-primary-400" : "text-text-secondary")}>
                 {t(opt.labelKey)}
               </span>
-                            {active && <div className="w-1 h-1 rounded-full bg-primary-500" />}
                         </button>
                     );
                 })}
@@ -147,7 +143,7 @@ function ThemeSection({ theme, onSelect }: { theme: Theme; onSelect: (v: Theme) 
                         >
                             {active && (
                                 <div className="absolute top-3 right-3 w-5 h-5 rounded-full bg-primary-500 flex items-center justify-center">
-                                    <Check className="w-3 h-3 text-white" />
+                                    <CheckCircle size={12} className="text-white" />
                                 </div>
                             )}
                             <div className="flex flex-col items-center gap-3 p-5">
@@ -189,7 +185,7 @@ function LocaleSection({ locale, loading, onSelect }: { locale: string; loading:
                                 <div className={cn("w-7 h-7 rounded-xl flex items-center justify-center",
                                     active ? "bg-primary-500 text-white" : "bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary",
                                 )}>
-                                    <Globe className="w-3.5 h-3.5" />
+                                    <Global size={14} />
                                 </div>
                                 <div className="text-left">
                                     <p className={cn("text-sm font-medium leading-tight", active ? "text-primary-700 dark:text-primary-400" : "text-text-primary")}>
@@ -198,7 +194,7 @@ function LocaleSection({ locale, loading, onSelect }: { locale: string; loading:
                                     <p className="text-[11px] text-text-tertiary leading-tight">{opt.label}</p>
                                 </div>
                             </div>
-                            {active && <Check className="w-4 h-4 text-primary-500" />}
+                            {active && <CheckCircle size={16} className="text-primary-500" />}
                         </button>
                     );
                 })}
@@ -249,7 +245,7 @@ function ProfilePage() {
                         {/* Plan badge */}
                         {!subLoading && (
                             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-50 dark:bg-primary-500/15 mb-4">
-                                <Crown className="w-3 h-3 text-primary-500" />
+                                <CrownStar size={12} className="text-primary-500" />
                                 <span className="text-xs font-semibold text-primary-600 dark:text-primary-400">{planName} {t("profile.planSuffix")}</span>
                             </div>
                         )}
@@ -259,7 +255,7 @@ function ProfilePage() {
                         <button onClick={() => setLogoutOpen(true)}
                                 className="flex items-center justify-center gap-2 w-full py-2 rounded-xl text-sm text-danger hover:bg-danger-light dark:hover:bg-danger/10 transition-colors"
                         >
-                            <LogOut className="w-3.5 h-3.5" />
+                            <Logout2 size={14} weight="BoldDuotone" />
                             {t("profile.signOut")}
                         </button>
                     </div>
@@ -278,10 +274,6 @@ function ProfilePage() {
                     <div>
                         <SectionLabel label={t("profile.language")} />
                         <LocaleSection locale={locale} loading={localeLoading} onSelect={handleLocale} />
-                    </div>
-                    <div>
-                        <SectionLabel label={t("profile.billing")} />
-                        <BillingNavCard planName={planName} subLoading={subLoading} />
                     </div>
                 </div>
             </div>
@@ -306,7 +298,7 @@ function ProfilePage() {
                     onClick={() => setLogoutOpen(true)}
                     className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-danger/10 dark:bg-danger/15 text-danger text-sm font-semibold active:scale-[0.98] transition-all hover:bg-danger/15 dark:hover:bg-danger/20"
                 >
-                    <LogOut className="w-4 h-4" />
+                    <Logout2 size={16} weight="BoldDuotone" />
                     {t("profile.signOut")}
                 </button>
                 <p className="text-center text-[11px] text-text-tertiary pt-2 pb-2">{t("profile.version")}</p>
@@ -337,64 +329,13 @@ function AccountNavCard() {
                       className="flex items-center gap-3 w-full px-4 py-3 rounded-2xl hover:bg-black/[0.025] dark:hover:bg-white/[0.04] active:scale-[0.98] transition-all"
                 >
                     <div className="w-8 h-8 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] flex items-center justify-center shrink-0">
-                        <CreditCard className="w-4 h-4 text-text-secondary" />
+                        <Card2 size={16} className="text-text-secondary" />
                     </div>
                     <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-text-primary leading-tight">{t("account.title")}</p>
                         <p className="text-[11px] text-text-tertiary">{t("account.profileDesc")}</p>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-text-tertiary shrink-0" />
-                </Link>
-            </div>
-        </Card>
-    );
-}
-
-function BillingNavCard({ planName, subLoading }: { planName: string; subLoading: boolean }) {
-    const { t } = useTranslation();
-    return (
-        <Card padding="none">
-            <div className="px-2 py-1.5 space-y-0.5">
-                {/* Current plan summary row */}
-                <div className="flex items-center gap-3 px-4 py-3">
-                    <div className="w-8 h-8 rounded-xl bg-primary-50 dark:bg-primary-500/15 flex items-center justify-center shrink-0">
-                        <Crown className="w-4 h-4 text-primary-500" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-text-primary leading-tight">{t("profile.currentPlan")}</p>
-                        {subLoading
-                            ? <div className="h-3 w-16 rounded-md bg-black/[0.06] dark:bg-white/[0.08] animate-pulse mt-1" />
-                            : <p className="text-[11px] text-text-tertiary">{planName} {t("profile.planSuffix")} · {t("profile.active")}</p>
-                        }
-                    </div>
-                </div>
-
-                {/* Nav to Plans page */}
-                <Link to={"/plans" as any}
-                      className="flex items-center gap-3 w-full px-4 py-3 rounded-2xl hover:bg-black/[0.025] dark:hover:bg-white/[0.04] active:scale-[0.98] transition-all"
-                >
-                    <div className="w-8 h-8 rounded-xl bg-warning-light dark:bg-warning/15 flex items-center justify-center shrink-0">
-                        <Crown className="w-4 h-4 text-warning" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-text-primary leading-tight">{t("profile.viewPlans")}</p>
-                        <p className="text-[11px] text-text-tertiary">{t("plans.subtitle")}</p>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-text-tertiary shrink-0" />
-                </Link>
-
-                {/* Nav to billing history */}
-                <Link to={"/subscription-history" as any}
-                      className="flex items-center gap-3 w-full px-4 py-3 rounded-2xl hover:bg-black/[0.025] dark:hover:bg-white/[0.04] active:scale-[0.98] transition-all"
-                >
-                    <div className="w-8 h-8 rounded-xl bg-info-light dark:bg-info/15 flex items-center justify-center shrink-0">
-                        <CreditCard className="w-4 h-4 text-info" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-text-primary leading-tight">{t("profile.billingHistory")}</p>
-                        <p className="text-[11px] text-text-tertiary">{t("profile.planHistoryDesc")}</p>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-text-tertiary shrink-0" />
+                    <AltArrowRight size={16} className="text-text-tertiary" />
                 </Link>
             </div>
         </Card>

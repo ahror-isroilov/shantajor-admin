@@ -1,6 +1,6 @@
 import { Link, useMatchRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { HomeIcon, Users2, Image, Bot, Shield, Settings } from "lucide-react";
+import { HomeSmile, UsersGroupRounded, Gallery, SmileSquare, ShieldUser, SettingsMinimalistic } from "@solar-icons/react";
 import { useAuth } from "@/lib/auth";
 import { useMySubscription } from "@/hooks";
 import { cn } from "@/lib/utils";
@@ -13,12 +13,12 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-    { to: "/",        labelKey: "nav.dashboard", icon: HomeIcon },
-    { to: "/groups",  labelKey: "nav.groups",    icon: Users2 },
-    { to: "/media",   labelKey: "nav.media",     icon: Image,   superOnly: true },
-    { to: "/bots",    labelKey: "nav.bots",      icon: Bot },
-    { to: "/users",   labelKey: "nav.users",     icon: Shield,  superOnly: true },
-    { to: "/profile", labelKey: "nav.settings",  icon: Settings },
+    { to: "/",        labelKey: "nav.dashboard", icon: HomeSmile },
+    { to: "/groups",  labelKey: "nav.groups",    icon: UsersGroupRounded },
+    { to: "/media",   labelKey: "nav.media",     icon: Gallery,   superOnly: true },
+    { to: "/bots",    labelKey: "nav.bots",      icon: SmileSquare },
+    { to: "/users",   labelKey: "nav.users",     icon: ShieldUser,  superOnly: true },
+    { to: "/profile", labelKey: "nav.settings",  icon: SettingsMinimalistic },
 ];
 
 export function Sidebar() {
@@ -32,34 +32,19 @@ export function Sidebar() {
     const initials = displayName.slice(0, 1).toUpperCase();
     const planName = sub?.plan ? sub.plan.charAt(0) + sub.plan.slice(1).toLowerCase() : "Free";
 
-    // Corner size in px — increase for more rounded outward corners
-    const C = 64;
-
     return (
         <aside
             className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 z-30"
-            style={{ filter: "drop-shadow(12px 0 24px rgba(0,0,0,0.02))" }}
+            style={{ filter: "drop-shadow(6px 0 32px rgba(0,0,0,0.3))" }}
         >
             <div className="relative flex flex-col h-full bg-white dark:bg-[#1C1C1E] py-5 gap-4">
 
-                {/* Top-right outward corner */}
-                <svg
-                    className="absolute top-0 text-white dark:text-[#1C1C1E] pointer-events-none"
-                    style={{ right: -C + 1, width: C, height: C }}
-                    viewBox={`0 0 ${C} ${C}`}
-                    fill="currentColor"
-                >
-                    <path d={`M0 0 H${C} A${C} ${C} 0 0 0 0 ${C} Z`} />
+                {/* Inverse Outward Corners (Pixel-perfect concave curves) */}
+                <svg className="absolute top-0 -right-[31px] w-8 h-8 text-white dark:text-[#1C1C1E] pointer-events-none" viewBox="0 0 32 32" fill="currentColor">
+                    <path d="M0 0 H32 A32 32 0 0 0 0 32 Z" />
                 </svg>
-
-                {/* Bottom-right outward corner */}
-                <svg
-                    className="absolute bottom-0 text-white dark:text-[#1C1C1E] pointer-events-none"
-                    style={{ right: -C + 1, width: C, height: C }}
-                    viewBox={`0 0 ${C} ${C}`}
-                    fill="currentColor"
-                >
-                    <path d={`M0 ${C} H${C} A${C} ${C} 0 0 1 0 0 Z`} />
+                <svg className="absolute bottom-0 -right-[31px] w-8 h-8 text-white dark:text-[#1C1C1E] pointer-events-none" viewBox="0 0 32 32" fill="currentColor">
+                    <path d="M0 32 H32 A32 32 0 0 1 0 0 Z" />
                 </svg>
 
                 {/* Logo — outside panels */}
@@ -95,7 +80,7 @@ export function Sidebar() {
                     </div>
                 </div>
 
-                {/* Nav panel */}
+                {/* Nav panel — wraps content, does NOT fill remaining height */}
                 <div className="mx-5 rounded-[24px] bg-[#FFF7F0] dark:bg-[#111113]">
                     <nav className="px-3 py-3 space-y-0.5">
                         {visibleItems.map((item) => {
@@ -116,10 +101,7 @@ export function Sidebar() {
                                     {isActive && (
                                         <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-primary-500" />
                                     )}
-                                    <item.icon className={cn(
-                                        "w-[18px] h-[18px] shrink-0",
-                                        isActive ? "text-primary-500" : "text-text-tertiary",
-                                    )} />
+                                    <item.icon size={18} weight={isActive ? "BoldDuotone" : "LineDuotone"} className={cn(isActive ? "text-primary-500" : "text-text-tertiary")} />
                                     {t(item.labelKey)}
                                 </Link>
                             );

@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { AltArrowLeft } from "@solar-icons/react";
 import { Link } from "@tanstack/react-router";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
@@ -34,7 +34,7 @@ function NewBotPage() {
             <div className="mb-4">
                 <Link to="/bots">
                     <Button variant="ghost" size="sm">
-                        <ArrowLeft className="w-4 h-4" />
+                        <AltArrowLeft size={16} />
                         {t("bots_new.backToBots")}
                     </Button>
                 </Link>

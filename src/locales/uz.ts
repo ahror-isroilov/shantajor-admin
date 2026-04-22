@@ -2,6 +2,7 @@ const uz = {
     common: {
         save: "Saqlash",
         cancel: "Bekor qilish",
+        seeAll: "Barchasini ko'rish",
         close: "Yopish",
         loading: "Yuklanmoqda...",
         signOut: "Chiqish",

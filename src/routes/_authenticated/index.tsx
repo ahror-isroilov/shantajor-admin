@@ -1,12 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from "react";
+import { AltArrowRight, Bolt, Chart, Chart2, ChartSquare, ChatRound, ChatRoundUnread, CheckCircle, ClockCircle, CloseCircle, DangerCircle, DocumentText, ForbiddenCircle, Gallery, Graph, Layers, PhoneCalling, Pulse, Restart, ShieldUser, UserPlusRounded, UsersGroupRounded } from "@solar-icons/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-    Users2, Zap, Bot, Scroll, Radio, Network,
-    TrendingUp, MessageCircleQuestion, PhoneForwarded, BarChart2,
-    AlertCircle, Layers, Loader2, MessagesSquare, X,
-    CheckCircle2, Circle, ArrowRight, Shield, GalleryVerticalEndIcon,
-    UserPlus, Activity, TrendingDown, AlertOctagon, Clock,
-} from "lucide-react";
 import { Card, CardTitle } from "@/components/ui/card";
 import {
     AreaChart, Area, XAxis, YAxis, CartesianGrid,
@@ -67,7 +61,7 @@ function WelcomeBanner({ onDismiss }: { onDismiss: () => void }) {
     return (
         <div className="relative flex items-start gap-3 px-4 py-3.5 rounded-2xl bg-primary-50 dark:bg-primary-500/10 border border-primary-100 dark:border-primary-500/20 mb-4 animate-in">
             <div className="w-8 h-8 rounded-xl bg-primary-500 flex items-center justify-center shrink-0 mt-0.5">
-                <Bot className="w-4 h-4 text-white" />
+                <Restart size={16} className="text-white" />
             </div>
             <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-text-primary mb-0.5">
@@ -79,7 +73,7 @@ function WelcomeBanner({ onDismiss }: { onDismiss: () => void }) {
                 <Link to="/bots/new">
                     <button className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">
                         {t("hints.dashboardWelcomeCta")}
-                        <ArrowRight className="w-3 h-3" />
+                        <AltArrowRight size={12} />
                     </button>
                 </Link>
             </div>
@@ -87,7 +81,7 @@ function WelcomeBanner({ onDismiss }: { onDismiss: () => void }) {
                 onClick={onDismiss}
                 className="shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-text-tertiary hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition-colors"
             >
-                <X className="w-3.5 h-3.5" />
+                <CloseCircle size={14} />
             </button>
         </div>
     );
@@ -121,8 +115,8 @@ function OnboardingChecklist({ bot }: { bot: RegisteredBot | null }) {
                 {steps.map((step, i) => (
                     <div key={i} className="flex items-center gap-2.5">
                         {step.done
-                            ? <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
-                            : <Circle className="w-4 h-4 text-text-tertiary shrink-0" />
+                            ? <CheckCircle size={16} className="text-success" />
+                            : <CheckCircle size={16} className="text-text-tertiary" />
                         }
                         <span className={cn(
                             "text-xs",
@@ -205,10 +199,10 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
     const chartFetch = lsen || fsen;
 
     const summaryStats = [
-        { label: t("dashboard.insights.totalChats"),     value: summary?.totalInteractions ?? 0,    icon: <TrendingUp className="w-4 h-4" />,            color: "text-primary-500", bg: "bg-primary-50 dark:bg-primary-500/15" },
-        { label: t("dashboard.insights.notAnswered"),    value: summary?.unansweredCount ?? 0,       icon: <MessageCircleQuestion className="w-4 h-4" />, color: "text-warning",    bg: "bg-warning-light dark:bg-warning/15" },
-        { label: t("dashboard.insights.needsPerson"),    value: summary?.pendingHandoffCount ?? 0,   icon: <PhoneForwarded className="w-4 h-4" />,        color: "text-danger",     bg: "bg-danger-light dark:bg-danger/15" },
-        { label: t("dashboard.insights.happyCustomers"), value: summary ? `${summary.positiveRatePct.toFixed(0)}%` : "-", icon: <BarChart2 className="w-4 h-4" />, color: "text-success", bg: "bg-success-light dark:bg-success/15" },
+        { label: t("dashboard.insights.totalChats"),     value: summary?.totalInteractions ?? 0,    icon: <ChartSquare size={16} />,            color: "text-primary-500", bg: "bg-primary-50 dark:bg-primary-500/15" },
+        { label: t("dashboard.insights.notAnswered"),    value: summary?.unansweredCount ?? 0,       icon: <ChatRoundUnread size={16} />, color: "text-warning",    bg: "bg-warning-light dark:bg-warning/15" },
+        { label: t("dashboard.insights.needsPerson"),    value: summary?.pendingHandoffCount ?? 0,   icon: <PhoneCalling size={16} />,        color: "text-danger",     bg: "bg-danger-light dark:bg-danger/15" },
+        { label: t("dashboard.insights.happyCustomers"), value: summary ? `${summary.positiveRatePct.toFixed(0)}%` : "-", icon: <Chart2 size={16} />, color: "text-success", bg: "bg-success-light dark:bg-success/15" },
     ];
 
     const COLORS = {
@@ -349,7 +343,7 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
                         <Link to="/media">
                             <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-white dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.07] active:scale-[0.97] transition-all">
                                 <div className="w-8 h-8 rounded-xl bg-purple-50 dark:bg-purple-500/15 flex items-center justify-center shrink-0">
-                                    <GalleryVerticalEndIcon className="w-4 h-4 text-purple-500" />
+                                    <Gallery size={16} className="text-purple-500" />
                                 </div>
                                 <span className="text-xs font-medium text-text-primary truncate">{t("nav.media")}</span>
                             </div>
@@ -357,7 +351,7 @@ function BotInsightsPanel({ bot, days, onDaysChange }: {
                         <Link to="/users">
                             <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-white dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.07] active:scale-[0.97] transition-all">
                                 <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-500/15 flex items-center justify-center shrink-0">
-                                    <Shield className="w-4 h-4 text-blue-500" />
+                                    <ShieldUser size={16} className="text-blue-500" />
                                 </div>
                                 <span className="text-xs font-medium text-text-primary truncate">{t("nav.users")}</span>
                             </div>
@@ -473,7 +467,7 @@ function MessagesPanel({ bot, days, onDaysChange }: {
         );
         if (items.length === 0) return (
             <div className="flex items-center justify-center gap-2 py-10 text-sm text-success">
-                <AlertCircle className="w-4 h-4" />
+                <DangerCircle size={16} />
                 <span>{variant === "unanswered" ? t("dashboard.messages.allAnswered") : t("dashboard.messages.noEscalations")}</span>
             </div>
         );
@@ -484,7 +478,7 @@ function MessagesPanel({ bot, days, onDaysChange }: {
                                 occurredAt={msg.occurredAt} messageLink={msg.messageLink} variant={variant}
                                 onTap={() => impact("light")} />
                 ))}
-                {loadingNext && <div className="flex justify-center py-3"><Loader2 className="w-4 h-4 text-primary-400 animate-spin" /></div>}
+                {loadingNext && <div className="flex justify-center py-3"><Restart size={16} className="text-primary-400" /></div>}
             </div>
         );
     };
@@ -524,9 +518,9 @@ function MessagesPanel({ bot, days, onDaysChange }: {
     };
 
     const sections: Array<{ id: MsgSection; label: string; icon: React.ElementType; count?: number; activeColor: string; badgeColor: string }> = [
-        { id: "handoff",    label: t("dashboard.insights.needsPerson"), icon: PhoneForwarded,       count: handoffTotal,    activeColor: "border-danger text-danger",    badgeColor: "bg-danger/15 text-danger" },
-        { id: "unanswered", label: t("dashboard.insights.notAnswered"),  icon: MessageCircleQuestion, count: unansweredTotal, activeColor: "border-warning text-warning",  badgeColor: "bg-warning/15 text-warning" },
-        { id: "questions",  label: t("dashboard.messages.topQuestions"), icon: BarChart2,                                     activeColor: "border-primary-400 text-primary-500", badgeColor: "bg-primary-50 text-primary-500" },
+        { id: "handoff",    label: t("dashboard.insights.needsPerson"), icon: () => <PhoneCalling size={16} />,       count: handoffTotal,    activeColor: "border-danger text-danger",    badgeColor: "bg-danger/15 text-danger" },
+        { id: "unanswered", label: t("dashboard.insights.notAnswered"), icon: () => <ChatRoundUnread size={16} />, count: unansweredTotal, activeColor: "border-warning text-warning",  badgeColor: "bg-warning/15 text-warning" },
+        { id: "questions",  label: t("dashboard.messages.topQuestions"), icon: () => <Chart2 size={16} />,                                     activeColor: "border-primary-400 text-primary-500", badgeColor: "bg-primary-50 text-primary-500" },
     ];
 
     return (
@@ -758,19 +752,19 @@ function SuperAdminDashboard() {
             {hasAlerts && (
                 <div className="space-y-2">
                     {data.blockedGroups > 0 && (
-                        <AlertRow icon={<AlertOctagon className="w-4 h-4 shrink-0" />}
+                        <AlertRow icon={<ForbiddenCircle size={16} />}
                                   message={`${data.blockedGroups} ta guruh bloklangan — bot xabarlarni ololmaydi`} variant="danger" />
                     )}
                     {data.blockedBots > 0 && (
-                        <AlertRow icon={<AlertOctagon className="w-4 h-4 shrink-0" />}
+                        <AlertRow icon={<ForbiddenCircle size={16} />}
                                   message={`${data.blockedBots} ta bot bloklangan`} variant="danger" />
                     )}
                     {data.expiringNext7d > 0 && (
-                        <AlertRow icon={<Clock className="w-4 h-4 shrink-0" />}
+                        <AlertRow icon={<ClockCircle size={16} />}
                                   message={`${data.expiringNext7d} ta obuna 7 kun ichida tugaydi`} variant="warning" />
                     )}
                     {data.answeredRatePct7d < 70 && (
-                        <AlertRow icon={<TrendingDown className="w-4 h-4 shrink-0" />}
+                        <AlertRow icon={<Chart size={16} />}
                                   message={`Javob darajasi past: ${data.answeredRatePct7d.toFixed(1)}%`} variant="warning" />
                     )}
                 </div>
@@ -780,16 +774,16 @@ function SuperAdminDashboard() {
             <div>
                 <SectionHead label={t("dashboard.superAdmin.userGrowth")} />
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-                    <StatCard icon={<UserPlus className="w-4 h-4" />} label={t("dashboard.superAdmin.totalOwners")}
+                    <StatCard icon={<UserPlusRounded size={16} />} label={t("dashboard.superAdmin.totalOwners")}
                               value={data.totalOwners} sub={`+${data.newOwnersLast7d} so'nggi 7k`}
                               color="text-primary-500" bg="bg-primary-50 dark:bg-primary-500/15" />
-                    <StatCard icon={<TrendingUp className="w-4 h-4" />} label={t("dashboard.superAdmin.newOwners30d")}
+                    <StatCard icon={<ChartSquare size={16} />} label={t("dashboard.superAdmin.newOwners30d")}
                               value={data.newOwnersLast30d} sub={`${data.telegramLoginCount} Telegram`}
                               color="text-success" bg="bg-success-light dark:bg-success/15" />
-                    <StatCard icon={<Users2 className="w-4 h-4" />} label={t("dashboard.superAdmin.activeGroups")}
+                    <StatCard icon={<UsersGroupRounded size={16} />} label={t("dashboard.superAdmin.activeGroups")}
                               value={`${data.activeGroups}/${data.totalGroups}`} sub={`+${data.groupsAddedLast7d} so'nggi 7k`}
                               color="text-primary-400" bg="bg-primary-50 dark:bg-primary-500/15" />
-                    <StatCard icon={<Activity className="w-4 h-4" />} label={t("dashboard.superAdmin.activeToday")}
+                    <StatCard icon={<Pulse size={16} />} label={t("dashboard.superAdmin.activeToday")}
                               value={data.groupsLastActiveLast24h} sub={`${data.groupsLastActiveLast7d} so'nggi 7k`}
                               color="text-warning" bg="bg-warning-light dark:bg-warning/15"
                               alert={data.blockedGroups > 0} />
@@ -812,33 +806,65 @@ function SuperAdminDashboard() {
                 </Card>
             </div>
 
-            {/* Bot health */}
+            {/* Bot health — unified compact panel */}
             <div>
                 <SectionHead label={t("dashboard.superAdmin.botHealth")} />
-                <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5">
-                    <StatCard icon={<Bot className="w-4 h-4" />} label={t("dashboard.superAdmin.totalBots")}
-                              value={data.totalRegisteredBots} sub={`${data.assignedBots} biriktirilgan`}
-                              color="text-primary-500" bg="bg-primary-50 dark:bg-primary-500/15" />
-                    <StatCard icon={<CheckCircle2 className="w-4 h-4" />} label={t("dashboard.superAdmin.healthyBots")}
-                              value={data.healthyBots} sub={`+${data.botsAddedLast7d} so'nggi 7k`}
-                              color="text-success" bg="bg-success-light dark:bg-success/15" />
-                    <StatCard icon={<AlertOctagon className="w-4 h-4" />} label={t("dashboard.superAdmin.problemBots")}
-                              value={data.warningBots + data.blockedBots}
-                              sub={`${data.warningBots} ogohlantirish · ${data.blockedBots} bloklangan`}
-                              color={data.blockedBots > 0 ? "text-danger" : "text-warning"}
-                              bg={data.blockedBots > 0 ? "bg-danger-light dark:bg-danger/15" : "bg-warning-light dark:bg-warning/15"}
-                              alert={data.blockedBots > 0} />
-                </div>
+                <Card>
+                    <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center gap-2.5">
+                            <div className="w-8 h-8 rounded-xl bg-primary-50 dark:bg-primary-500/15 flex items-center justify-center">
+                                <Restart size={16} className="text-primary-500" weight="BoldDuotone" />
+                            </div>
+                            <div>
+                                <p className="text-sm font-bold text-text-primary">{data.totalRegisteredBots} <span className="font-normal text-text-tertiary text-xs">bot</span></p>
+                                <p className="text-[11px] text-text-tertiary">{data.assignedBots} biriktirilgan · +{data.botsAddedLast7d} so'nggi 7k</p>
+                            </div>
+                        </div>
+                        {data.blockedBots > 0 && (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-danger/10 text-danger">{data.blockedBots} bloklangan</span>
+                        )}
+                    </div>
+                    {/* Health bar */}
+                    <div className="flex gap-1 h-2 rounded-full overflow-hidden mb-3">
+                        {data.healthyBots > 0 && (
+                            <div className="bg-success rounded-full" style={{ width: `${(data.healthyBots / data.totalRegisteredBots) * 100}%` }} />
+                        )}
+                        {data.warningBots > 0 && (
+                            <div className="bg-warning rounded-full" style={{ width: `${(data.warningBots / data.totalRegisteredBots) * 100}%` }} />
+                        )}
+                        {data.blockedBots > 0 && (
+                            <div className="bg-danger rounded-full" style={{ width: `${(data.blockedBots / data.totalRegisteredBots) * 100}%` }} />
+                        )}
+                        {data.totalRegisteredBots === 0 && (
+                            <div className="bg-black/[0.06] dark:bg-white/[0.08] rounded-full w-full" />
+                        )}
+                    </div>
+                    {/* Legend row */}
+                    <div className="flex gap-4">
+                        <div className="flex items-center gap-1.5">
+                            <div className="w-2 h-2 rounded-full bg-success" />
+                            <span className="text-[11px] text-text-tertiary">Sog'lom <span className="font-semibold text-text-primary">{data.healthyBots}</span></span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                            <div className="w-2 h-2 rounded-full bg-warning" />
+                            <span className="text-[11px] text-text-tertiary">Ogohlantirish <span className="font-semibold text-text-primary">{data.warningBots}</span></span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                            <div className="w-2 h-2 rounded-full bg-danger" />
+                            <span className="text-[11px] text-text-tertiary">Bloklangan <span className="font-semibold text-text-primary">{data.blockedBots}</span></span>
+                        </div>
+                    </div>
+                </Card>
             </div>
 
             {/* Interaction stats */}
             <div>
                 <SectionHead label={t("dashboard.superAdmin.interactions7d")} />
                 <div className="grid grid-cols-2 gap-2.5 mb-3">
-                    <StatCard icon={<MessagesSquare className="w-4 h-4" />} label={t("dashboard.superAdmin.totalInteractions")}
+                    <StatCard icon={<ChatRound size={16} />} label={t("dashboard.superAdmin.totalInteractions")}
                               value={data.totalInteractions7d.toLocaleString()}
                               color="text-primary-500" bg="bg-primary-50 dark:bg-primary-500/15" />
-                    <StatCard icon={<BarChart2 className="w-4 h-4" />} label={t("dashboard.superAdmin.answeredRate")}
+                    <StatCard icon={<Chart2 size={16} />} label={t("dashboard.superAdmin.answeredRate")}
                               value={`${data.answeredRatePct7d.toFixed(1)}%`}
                               sub={`${data.handoffRatePct7d.toFixed(1)}% topshirildi`}
                               color={data.answeredRatePct7d >= 70 ? "text-success" : "text-warning"}
@@ -856,11 +882,17 @@ function SuperAdminDashboard() {
             {/* Top owners */}
             {data.topOwners.length > 0 && (
                 <div>
-                    <SectionHead label={t("dashboard.superAdmin.topOwners")} />
+                    <div className="flex items-center justify-between mb-2">
+                        <SectionHead label={t("dashboard.superAdmin.topOwners")} />
+                        <Link to="/users" className="flex items-center gap-1 text-[11px] font-semibold text-primary-500 active:opacity-70 transition-opacity">
+                            {t("common.seeAll")}
+                            <AltArrowRight size={12} />
+                        </Link>
+                    </div>
                     <div className="space-y-2">
                         {data.topOwners.map((owner, i) => (
                             <div key={owner.ownerId}
-                                 className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-white dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.08]"
+                                 className="flex items-center gap-3 px-4 py-3 rounded-3xl bg-white dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.08]"
                             >
                                 <div className="w-8 h-8 rounded-full bg-primary-100 dark:bg-primary-500/20 flex items-center justify-center text-xs font-bold text-primary-600 shrink-0">
                                     {i + 1}
@@ -881,6 +913,13 @@ function SuperAdminDashboard() {
                     </div>
                 </div>
             )}
+
+            {/* Quick nav to Media */}
+            <Link to="/media" className="flex items-center gap-2.5 px-1 py-2 active:opacity-60 transition-opacity">
+                <Gallery size={18} weight="BoldDuotone" className="text-purple-500 shrink-0" />
+                <span className="text-sm font-medium text-text-primary flex-1">{t("nav.media")}</span>
+                <AltArrowRight size={16} className="text-text-tertiary" />
+            </Link>
         </div>
     );
 }
@@ -894,12 +933,12 @@ function PlatformPanel({ data, isLoading, isFetching }: {
     const limits = data?.planLimits;
 
     const platformStats = data ? [
-        { label: t("dashboard.platform.totalGroups"),      value: data.totalGroups,      used: data.activeGroups,   max: limits?.maxGroups ?? null,  icon: <Users2 className="w-4 h-4" />,   color: "text-primary-400",  bg: "bg-primary-50 dark:bg-primary-500/15" },
-        { label: t("dashboard.platform.activeGroups"),     value: data.activeGroups,     used: data.activeGroups,   max: limits?.maxGroups ?? null,  icon: <Radio className="w-4 h-4" />,    color: "text-success",      bg: "bg-success-light dark:bg-success/15" },
-        { label: t("dashboard.platform.totalMembers"),     value: data.totalMembers,     used: null,                max: null,                       icon: <Zap className="w-4 h-4" />,      color: "text-warning",      bg: "bg-warning-light dark:bg-warning/15" },
-        { label: t("dashboard.platform.activeDirectives"), value: data.activeDirectives, used: null,                max: null,                       icon: <Scroll className="w-4 h-4" />,   color: "text-info",         bg: "bg-info-light dark:bg-info/15" },
-        { label: t("dashboard.platform.registeredBots"),   value: data.registeredBots,   used: data.registeredBots, max: limits?.maxBots ?? null,    icon: <Bot className="w-4 h-4" />,      color: "text-primary-500",  bg: "bg-primary-50 dark:bg-primary-500/15" },
-        { label: t("dashboard.platform.assignedBots"),     value: data.assignedBots,     used: data.assignedBots,   max: limits?.maxBots ?? null,    icon: <Network className="w-4 h-4" />,  color: "text-primary-300",  bg: "bg-primary-50/70 dark:bg-primary-500/10" },
+        { label: t("dashboard.platform.totalGroups"),      value: data.totalGroups,      used: data.activeGroups,   max: limits?.maxGroups ?? null,  icon: <UsersGroupRounded size={16} />,   color: "text-primary-400",  bg: "bg-primary-50 dark:bg-primary-500/15" },
+        { label: t("dashboard.platform.activeGroups"),     value: data.activeGroups,     used: data.activeGroups,   max: limits?.maxGroups ?? null,  icon: <Pulse size={16} />,    color: "text-success",      bg: "bg-success-light dark:bg-success/15" },
+        { label: t("dashboard.platform.totalMembers"),     value: data.totalMembers,     used: null,                max: null,                       icon: <Bolt size={16} />,      color: "text-warning",      bg: "bg-warning-light dark:bg-warning/15" },
+        { label: t("dashboard.platform.activeDirectives"), value: data.activeDirectives, used: null,                max: null,                       icon: <DocumentText size={16} />,   color: "text-info",         bg: "bg-info-light dark:bg-info/15" },
+        { label: t("dashboard.platform.registeredBots"),   value: data.registeredBots,   used: data.registeredBots, max: limits?.maxBots ?? null,    icon: <Restart size={16} />,      color: "text-primary-500",  bg: "bg-primary-50 dark:bg-primary-500/15" },
+        { label: t("dashboard.platform.assignedBots"),     value: data.assignedBots,     used: data.assignedBots,   max: limits?.maxBots ?? null,    icon: <Graph size={16} />,  color: "text-primary-300",  bg: "bg-primary-50/70 dark:bg-primary-500/10" },
     ] : [];
 
     const atGroupLimit = limits && data ? data.activeGroups >= limits.maxGroups : false;
@@ -913,7 +952,7 @@ function PlatformPanel({ data, isLoading, isFetching }: {
                     {atGroupLimit && (
                         <div className="flex items-center justify-between px-4 py-3 rounded-2xl bg-warning-light dark:bg-warning/10 border border-warning/25">
                             <div className="flex items-center gap-2.5">
-                                <Users2 className="w-4 h-4 text-warning shrink-0" />
+                                <UsersGroupRounded size={16} className="text-warning" />
                                 <p className="text-xs font-medium text-text-primary">
                                     {t("dashboard.platform.groupLimitReached")} <span className="text-text-tertiary">({data.activeGroups}/{limits!.maxGroups})</span>
                                 </p>
@@ -924,7 +963,7 @@ function PlatformPanel({ data, isLoading, isFetching }: {
                     {atBotLimit && (
                         <div className="flex items-center justify-between px-4 py-3 rounded-2xl bg-warning-light dark:bg-warning/10 border border-warning/25">
                             <div className="flex items-center gap-2.5">
-                                <Bot className="w-4 h-4 text-warning shrink-0" />
+                                <Restart size={16} className="text-warning" />
                                 <p className="text-xs font-medium text-text-primary">
                                     {t("dashboard.platform.botLimitReached")} <span className="text-text-tertiary">({data.registeredBots}/{limits!.maxBots})</span>
                                 </p>
@@ -934,7 +973,7 @@ function PlatformPanel({ data, isLoading, isFetching }: {
                     )}
                     {hasCap && (
                         <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04]">
-                            <Zap className="w-4 h-4 text-text-tertiary shrink-0" />
+                            <Bolt size={16} className="text-text-tertiary" />
                             <p className="text-xs text-text-secondary">
                                 {t("dashboard.platform.responseCapNote", { cap: limits!.responseRateCap })}
                             </p>
@@ -1103,7 +1142,7 @@ function DashboardPage() {
                                 className={cn("flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200",
                                     activeTab === "insights" ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary" : "text-text-tertiary hover:text-text-secondary")}
                         >
-                            <BarChart2 className="w-3.5 h-3.5" />
+                            <Chart2 size={14} />
                             {t("dashboard.tabs.insights")}
                         </button>
                     )}
@@ -1112,7 +1151,7 @@ function DashboardPage() {
                                 className={cn("flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200",
                                     activeTab === "messages" ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary" : "text-text-tertiary hover:text-text-secondary")}
                         >
-                            <MessagesSquare className="w-3.5 h-3.5" />
+                            <ChatRound size={14} />
                             {t("dashboard.tabs.messages")}
                         </button>
                     )}
@@ -1123,7 +1162,7 @@ function DashboardPage() {
                                 activeTab === "platform" ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary" : "text-text-tertiary hover:text-text-secondary")}
                     >
                         <div className="flex items-center gap-1.5">
-                            <Layers className="w-3.5 h-3.5" />
+                            <Layers size={14} />
                             {t("dashboard.tabs.platform")}
                         </div>
                         <HintChip text={t("hints.platformPanel")} />
@@ -1141,7 +1180,7 @@ function DashboardPage() {
             ) : (
                 <Card>
                     <div className="py-10 text-center">
-                        <Bot className="w-10 h-10 text-text-tertiary mx-auto mb-3" />
+                        <Restart size={40} className="text-text-tertiary" />
                         <p className="text-sm font-semibold text-text-primary mb-1">{t("dashboard.noBots")}</p>
                         <p className="text-xs text-text-secondary mb-4">{t("dashboard.noBotsDesc")}</p>
                         <Link to="/bots/new" className="text-xs font-semibold text-primary-500">{t("dashboard.registerBot")}</Link>

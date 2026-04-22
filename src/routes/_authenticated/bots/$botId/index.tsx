@@ -1,11 +1,12 @@
 import { useState } from "react";
+import { NotebookMinimalistic, SettingsMinimalistic, SmileSquare, TrashBinMinimalistic, UsersGroupRounded } from "@solar-icons/react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-    ArrowLeft, Bot, Trash2, Settings,
+    ArrowLeft, Bot,
     Users2, Save, RefreshCw,
-    CheckCircle2, Circle, BookOpen, ArrowRight, X, Pencil,
+    CheckCircle2, Circle, ArrowRight, X, Pencil,
 } from "lucide-react";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -42,9 +43,9 @@ export const Route = createFileRoute("/_authenticated/bots/$botId/")({
 type TabId = "persona" | "config" | "group";
 
 const TABS: { id: TabId; labelKey: string; icon: React.ElementType; hintKey: string }[] = [
-    { id: "persona", labelKey: "bots.detail.tabs.persona", icon: Bot,      hintKey: "hints.personaTab" },
-    { id: "config",  labelKey: "bots.detail.tabs.config",  icon: Settings, hintKey: "hints.configTab"  },
-    { id: "group",   labelKey: "bots.detail.tabs.group",   icon: Users2,   hintKey: "hints.groupTab"   },
+    { id: "persona", labelKey: "bots.detail.tabs.persona", icon: SmileSquare,      hintKey: "hints.personaTab" },
+    { id: "config",  labelKey: "bots.detail.tabs.config",  icon: SettingsMinimalistic, hintKey: "hints.configTab"  },
+    { id: "group",   labelKey: "bots.detail.tabs.group",   icon: UsersGroupRounded,   hintKey: "hints.groupTab"   },
 ];
 
 // Session-scoped hint key: dismissed per user login session
@@ -406,7 +407,7 @@ function BotDetailPage() {
                         <div className="text-base font-bold text-text-primary truncate leading-tight">@{bot.botUsername}</div>
                     </div>
                     <Button variant="danger" size="sm" onClick={() => setDeleteOpen(true)}>
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <TrashBinMinimalistic size={14} weight="BoldDuotone" />
                         {t("common.deactivate")}
                     </Button>
                 </div>
@@ -432,7 +433,7 @@ function BotDetailPage() {
                     description={bot.botName}
                     action={
                         <Button variant="danger" size="sm" onClick={() => setDeleteOpen(true)}>
-                            <Trash2 className="w-4 h-4" /> {t("common.deactivate")}
+                            <TrashBinMinimalistic size={16} weight="BoldDuotone" /> {t("common.deactivate")}
                         </Button>
                     }
                 />
@@ -475,7 +476,7 @@ function BotDetailPage() {
                                     : "text-text-tertiary hover:text-text-secondary",
                             )}
                         >
-                            <tabItem.icon className="w-4 h-4 shrink-0" strokeWidth={tab === tabItem.id ? 2.2 : 1.8} />
+                            <tabItem.icon size={16} weight={tab === tabItem.id ? "BoldDuotone" : "LineDuotone"} className="shrink-0" />
                             {t(tabItem.labelKey)}
                         </button>
                     ))}
@@ -486,7 +487,7 @@ function BotDetailPage() {
                         from="/bots/$botId/"
                         className="flex items-center gap-1.5 py-1.5 px-4 rounded-full text-sm font-medium transition-all duration-200 shrink-0 whitespace-nowrap text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-500/10 active:scale-95"
                     >
-                        <BookOpen className="w-4 h-4 shrink-0" strokeWidth={1.8} />
+                        <NotebookMinimalistic size={16} weight="BoldDuotone" className="shrink-0" />
                         {t("knowledgeSources.pageTitle")}
                         <ArrowRight className="w-3.5 h-3.5 shrink-0 opacity-70" />
                     </Link>
@@ -515,7 +516,7 @@ function BotDetailPage() {
                                         : "text-text-tertiary hover:text-text-secondary",
                                 )}
                             >
-                                <tabItem.icon className="w-4 h-4" strokeWidth={tab === tabItem.id ? 2.2 : 1.8} />
+                                <tabItem.icon size={16} weight={tab === tabItem.id ? "BoldDuotone" : "LineDuotone"} />
                                 {t(tabItem.labelKey)}
                                 {tab === tabItem.id && (
                                     <HintChip text={t(tabItem.hintKey)} />
@@ -580,7 +581,7 @@ function BotDetailPage() {
                         <Link to="/bots/$botId/knowledge" params={{ botId: String(bot.id) }} from="/bots/$botId/">
                             <button className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-primary-50 dark:bg-primary-500/10 text-primary-700 dark:text-primary-400 hover:bg-primary-100 dark:hover:bg-primary-500/15 transition-colors">
                                 <div className="flex items-center gap-2 text-sm font-semibold">
-                                    <BookOpen className="w-4 h-4" />
+                                    <NotebookMinimalistic size={16} weight="BoldDuotone" />
                                     {t("knowledgeSources.manageBtn")}
                                 </div>
                                 <ArrowRight className="w-4 h-4" />
@@ -603,7 +604,7 @@ function BotDetailPage() {
                                 onClick={() => setDeleteOpen(true)}
                                 className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-danger hover:bg-danger-light transition-colors"
                             >
-                                <Trash2 className="w-4 h-4" />
+                                <TrashBinMinimalistic size={16} weight="BoldDuotone" />
                                 {t("bots.detail.actions.deactivateBot")}
                             </button>
                         </div>

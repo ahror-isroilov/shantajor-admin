@@ -1,6 +1,6 @@
 import {createFileRoute, useNavigate} from "@tanstack/react-router";
+import { AltArrowLeft, Bolt, Buildings, CheckCircle, CrownStar, Stars } from "@solar-icons/react";
 import {useState} from "react";
-import {Check, Crown, Zap, Building2, Sparkles, ArrowLeft} from "lucide-react";
 import {useMySubscription} from "@/hooks";
 import {useTranslation} from "react-i18next";
 import {useHaptics} from "@/hooks/use-haptics";
@@ -28,8 +28,7 @@ const PLAN_CONFIGS: {
         key: "FREE",
         price: "0",
         periodKey: "plans.forever",
-        featuresKey: "plans.features.free",
-        icon: Zap,
+        featuresKey: "plans.features.free", icon: () => <Bolt size={16} />,
         iconBg: "bg-black/[0.04] dark:bg-white/[0.06]",
         iconColor: "text-text-secondary",
         highlight: false,
@@ -39,8 +38,7 @@ const PLAN_CONFIGS: {
         key: "PRO",
         price: "29",
         periodKey: "plans.perMonth",
-        featuresKey: "plans.features.pro",
-        icon: Crown,
+        featuresKey: "plans.features.pro", icon: () => <CrownStar size={16} />,
         iconBg: "bg-primary-50 dark:bg-primary-500/15",
         iconColor: "text-primary-500",
         highlight: true,
@@ -50,8 +48,7 @@ const PLAN_CONFIGS: {
         key: "BUSINESS",
         price: "79",
         periodKey: "plans.perMonth",
-        featuresKey: "plans.features.business",
-        icon: Building2,
+        featuresKey: "plans.features.business", icon: () => <Buildings size={16} />,
         iconBg: "bg-info-light dark:bg-info/15",
         iconColor: "text-info",
         highlight: false,
@@ -61,8 +58,7 @@ const PLAN_CONFIGS: {
         key: "ENTERPRISE",
         price: "199",
         periodKey: "plans.perMonth",
-        featuresKey: "plans.features.enterprise",
-        icon: Sparkles,
+        featuresKey: "plans.features.enterprise", icon: () => <Stars size={16} />,
         iconBg: "bg-warning-light dark:bg-warning/15",
         iconColor: "text-warning",
         highlight: false,
@@ -148,8 +144,7 @@ function PlanCard({plan, current}: { plan: typeof PLAN_CONFIGS[0]; current: bool
                 <div className="space-y-2 mb-5">
                     {Array.isArray(features) && features.map((f) => (
                         <div key={f} className="flex items-center gap-2">
-                            <Check
-                                className={cn("w-3.5 h-3.5 shrink-0", plan.highlight ? "text-primary-500" : "text-success")}/>
+                            <CheckCircle size={14} className="text-primary-500" />
                             <span className="text-xs text-text-secondary">{f}</span>
                         </div>
                     ))}
@@ -197,7 +192,7 @@ function PlansPage() {
     const handleBack = () => {
         impact("light");
         setExiting(true);
-        setTimeout(() => navigate({ to: "/profile" as any }), 180);
+        setTimeout(() => navigate({ to: "/account" as any }), 220);
     };
 
     return (
@@ -207,7 +202,7 @@ function PlansPage() {
                 <button onClick={handleBack}
                         className="w-8 h-8 rounded-full flex items-center justify-center bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary hover:text-text-primary active:scale-90 transition-all shrink-0"
                 >
-                    <ArrowLeft className="w-4 h-4" />
+                    <AltArrowLeft size={16} />
                 </button>
                 <div>
                     <h1 className="text-xl font-bold text-text-primary font-display">{t("plans.title")}</h1>

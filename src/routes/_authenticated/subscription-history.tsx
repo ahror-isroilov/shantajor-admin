@@ -1,6 +1,6 @@
 import { useState } from "react";
+import { AltArrowLeft, ClockCircle, CrownStar } from "@solar-icons/react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Crown, Clock } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { useMySubscription, useSubscriptionHistory } from "@/hooks";
 import { useTranslation } from "react-i18next";
@@ -30,7 +30,7 @@ function SubscriptionHistoryPage() {
     const handleBack = () => {
         impact("light");
         setExiting(true);
-        setTimeout(() => navigate({ to: "/profile" as any }), 170);
+        setTimeout(() => navigate({ to: "/account" as any }), 220);
     };
 
     return (
@@ -48,7 +48,7 @@ function SubscriptionHistoryPage() {
                 <button onClick={handleBack}
                         className="w-8 h-8 rounded-full flex items-center justify-center bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary hover:text-text-primary active:scale-90 transition-all shrink-0"
                 >
-                    <ArrowLeft className="w-4 h-4" />
+                    <AltArrowLeft size={16} />
                 </button>
                 <div>
                     <h1 className="text-lg font-bold text-text-primary font-display leading-tight">{t("subscriptionHistory.title")}</h1>
@@ -76,7 +76,7 @@ function SubscriptionHistoryPage() {
                             <div className="absolute -top-4 -right-4 w-20 h-20 rounded-full bg-primary-400/10" />
                             <div className="relative flex items-center gap-3">
                                 <div className="w-10 h-10 rounded-2xl bg-primary-50 dark:bg-primary-500/15 flex items-center justify-center shrink-0">
-                                    <Crown className="w-5 h-5 text-primary-500" />
+                                    <CrownStar size={20} className="text-primary-500" />
                                 </div>
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-2">
@@ -152,7 +152,7 @@ function SubscriptionHistoryPage() {
                                                 ? "bg-success-light dark:bg-success/15"
                                                 : "bg-black/[0.04] dark:bg-white/[0.06]",
                                         )}>
-                                            <Crown className={cn("w-4 h-4", entry.status === "active" ? "text-success" : "text-text-tertiary")} />
+                                            <CrownStar size={16} className="text-success" />
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <p className="text-sm font-semibold text-text-primary leading-tight">
@@ -180,7 +180,7 @@ function SubscriptionHistoryPage() {
                     <div className="flex-1 flex items-center justify-center">
                         <div className="flex flex-col items-center text-center py-8">
                             <div className="w-12 h-12 rounded-2xl bg-black/[0.04] dark:bg-white/[0.06] flex items-center justify-center mb-3">
-                                <Clock className="w-5 h-5 text-text-tertiary" />
+                                <ClockCircle size={20} className="text-text-tertiary" />
                             </div>
                             <p className="text-sm font-semibold text-text-primary mb-0.5">{t("subscriptionHistory.noHistory")}</p>
                             <p className="text-xs text-text-tertiary">{t("subscriptionHistory.noHistoryDesc")}</p>

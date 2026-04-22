@@ -121,24 +121,26 @@ function UsersPage() {
                 </button>
                 <h1 className="text-lg font-bold text-text-primary">{t("users.title")}</h1>
             </div>
-            <PageHeader
-                title={t("users.title")}
-                description={totalElements > 0
-                    ? t("users_page.accounts", { count: totalElements })
-                    : t("users.description")}
-                action={
-                    <div className="flex items-center gap-2">
-                        <PageSizeSelect
-                            value={params.size ?? 10}
-                            onChange={(size) => setParams((p) => ({ ...p, size, page: 0 }))}
-                        />
-                        <Button size="sm" onClick={() => setCreateOpen(true)}>
-                            <UserPlus className="w-4 h-4" />
-                            {t("users.addUser")}
-                        </Button>
-                    </div>
-                }
-            />
+            <div className="hidden lg:block">
+                <PageHeader
+                    title={t("users.title")}
+                    description={totalElements > 0
+                        ? t("users_page.accounts", { count: totalElements })
+                        : t("users.description")}
+                    action={
+                        <div className="flex items-center gap-2">
+                            <PageSizeSelect
+                                value={params.size ?? 10}
+                                onChange={(size) => setParams((p) => ({ ...p, size, page: 0 }))}
+                            />
+                            <Button size="sm" onClick={() => setCreateOpen(true)}>
+                                <UserPlus className="w-4 h-4" />
+                                {t("users.addUser")}
+                            </Button>
+                        </div>
+                    }
+                />
+            </div>
 
             {/* Search + filter */}
             <div className="flex gap-2 mb-5">

@@ -2,6 +2,7 @@ const ru = {
     common: {
         save: "Сохранить",
         cancel: "Отмена",
+        seeAll: "Посмотреть все",
         close: "Закрыть",
         loading: "Загрузка...",
         signOut: "Выйти",

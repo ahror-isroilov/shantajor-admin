@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
+import {AddCircle, AltArrowRight, DangerTriangle, Restart, SmileSquare, TrashBinMinimalistic} from "@solar-icons/react";
 import { formatDistanceToNow } from "date-fns";
-import { Bot, AlertTriangle, ChevronRight, PlusCircle, RotateCcw, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -36,7 +36,7 @@ export function BotCard({ bot, onAddToGroup, onPermanentDeleteConfirm }: BotCard
                     <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
                             <div className="w-10 h-10 rounded-xl bg-black/5 dark:bg-white/[0.06] flex items-center justify-center shrink-0">
-                                <Bot className="w-5 h-5 text-text-tertiary" />
+                                <SmileSquare size={20} className="text-text-tertiary" />
                             </div>
                             <div className="min-w-0">
                                 <div className="text-sm font-semibold text-text-secondary truncate">
@@ -62,7 +62,7 @@ export function BotCard({ bot, onAddToGroup, onPermanentDeleteConfirm }: BotCard
                         loading={reactivate.isPending}
                         onClick={() => reactivate.mutate(bot.id)}
                     >
-                        {!reactivate.isPending && <RotateCcw className="w-3.5 h-3.5" />}
+                        {!reactivate.isPending && <Restart size={14} />}
                         Reactivate
                     </Button>
                     <Button
@@ -70,7 +70,7 @@ export function BotCard({ bot, onAddToGroup, onPermanentDeleteConfirm }: BotCard
                         variant="danger"
                         onClick={() => onPermanentDeleteConfirm?.(bot)}
                     >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <TrashBinMinimalistic size={14} />
                         Delete permanently
                     </Button>
                 </div>
@@ -85,7 +85,7 @@ export function BotCard({ bot, onAddToGroup, onPermanentDeleteConfirm }: BotCard
                     <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
                             <div className="w-10 h-10 rounded-xl bg-primary-50 dark:bg-primary-500/15 flex items-center justify-center shrink-0">
-                                <Bot className="w-5 h-5 text-primary-500" />
+                                <SmileSquare size={20} className="text-primary-500" />
                             </div>
                             <div className="min-w-0">
                                 <div className="text-sm font-semibold text-text-primary truncate">
@@ -97,11 +97,11 @@ export function BotCard({ bot, onAddToGroup, onPermanentDeleteConfirm }: BotCard
                             </div>
                         </div>
                         {/* Mobile: chevron only */}
-                        <ChevronRight className="w-4 h-4 text-text-tertiary shrink-0 mt-1 lg:hidden" />
+                        <AltArrowRight size={16} className="text-text-tertiary" />
                         {/* Desktop: labeled button */}
                         <span className="hidden lg:inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary group-hover:bg-primary-50 group-hover:text-primary-600 dark:group-hover:bg-primary-500/15 dark:group-hover:text-primary-400 transition-colors shrink-0 whitespace-nowrap">
                             {t("botCard.open")}
-                            <ChevronRight className="w-3.5 h-3.5" />
+                            <AltArrowRight size={14} />
                         </span>
                     </div>
 
@@ -116,7 +116,7 @@ export function BotCard({ bot, onAddToGroup, onPermanentDeleteConfirm }: BotCard
                         )}
                         {needsAttention && (
                             <Badge variant="warning">
-                                <AlertTriangle className="w-3 h-3" />
+                                <DangerTriangle size={12} />
                                 Needs attention
                             </Badge>
                         )}
@@ -139,7 +139,7 @@ export function BotCard({ bot, onAddToGroup, onPermanentDeleteConfirm }: BotCard
                                 }}
                                 className="text-primary-500 hover:bg-primary-50 dark:hover:bg-primary-500/15 -ml-1"
                             >
-                                <PlusCircle className="w-3.5 h-3.5" />
+                                <AddCircle size={14} />
                                 Add to Group
                             </Button>
                         </div>

@@ -1,10 +1,8 @@
 import { Link, useMatchRoute } from "@tanstack/react-router";
+import { HomeSmile, UserRounded, UsersGroupRounded, SmileSquare } from "@solar-icons/react";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { motion, LayoutGroup, AnimatePresence } from "framer-motion";
-import {
-    HomeIcon, BotIcon, Users2Icon, UserCircle,
-} from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { useHaptics } from "@/hooks/use-haptics";
@@ -18,10 +16,10 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-    { to: "/",        labelKey: "nav.dashboard",   icon: HomeIcon },
-    { to: "/groups",  labelKey: "nav.groups",       icon: Users2Icon },
-    { to: "/bots",    labelKey: "nav.bots",         icon: BotIcon },
-    { to: "/profile", labelKey: "nav.profileLabel", icon: UserCircle, isProfile: true },
+    { to: "/",        labelKey: "nav.dashboard", icon: HomeSmile },
+    { to: "/groups",  labelKey: "nav.groups", icon: UsersGroupRounded },
+    { to: "/bots",    labelKey: "nav.bots", icon: SmileSquare },
+    { to: "/profile", labelKey: "nav.profileLabel", icon: UserRounded, isProfile: true },
 ];
 
 function useKeyboardOpen() {
@@ -94,12 +92,12 @@ function NavItem({ item, isActive, user, t, selection, compact }: {
                         </div>
                     ) : (
                         <item.icon
+                            size={24}
+                            weight={isActive ? "BoldDuotone" : "LineDuotone"}
                             className={cn(
-                                "w-6 h-6 transition-colors duration-200",
+                                "transition-colors duration-200",
                                 isActive ? "text-primary-600 dark:text-primary-400" : "text-text-tertiary",
                             )}
-                            // Locked stroke width to prevent "popping" during transition
-                            strokeWidth={2}
                         />
                     )}
                 </div>
