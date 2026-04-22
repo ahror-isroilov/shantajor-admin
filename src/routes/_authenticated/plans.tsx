@@ -7,7 +7,7 @@ import {useHaptics} from "@/hooks/use-haptics";
 import {cn} from "@/lib/utils";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const Route = createFileRoute("/_authenticated/plans" as any)({
+export const Route = createFileRoute("/_authenticated/plans")({
     component: PlansPage,
 });
 

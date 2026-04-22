@@ -77,8 +77,8 @@ function NavItem({ item, isActive, user, t, selection, compact }: {
                 />
             )}
 
-            {/* Icon */}
-            <div className="relative z-10">
+            {/* Icon Wrapper - layout={false} prevents the "morphing" glitch */}
+            <motion.div layout={false} className="relative z-10">
                 {item.isProfile ? (
                     <div className={cn(
                         "w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold uppercase transition-all duration-200",
@@ -91,22 +91,25 @@ function NavItem({ item, isActive, user, t, selection, compact }: {
                 ) : (
                     <item.icon
                         className={cn(
-                            "w-6 h-6 transition-all duration-200",
+                            "w-6 h-6 transition-colors duration-200",
                             isActive ? "text-primary-600 dark:text-primary-400" : "text-text-tertiary",
                         )}
                         strokeWidth={isActive ? 2.2 : 1.8}
                     />
                 )}
-            </div>
+            </motion.div>
 
-            {/* Label */}
+            {/* Label Wrapper - layout={false} keeps text stable during transition */}
             {!compact && (
-                <span className={cn(
-                    "text-[10px] leading-none relative z-10 transition-colors duration-200 mt-1",
-                    isActive ? "font-semibold text-primary-600 dark:text-primary-400" : "font-medium text-text-tertiary",
-                )}>
+                <motion.span
+                    layout={false}
+                    className={cn(
+                        "text-[10px] leading-none relative z-10 transition-colors duration-200 mt-1",
+                        isActive ? "font-semibold text-primary-600 dark:text-primary-400" : "font-medium text-text-tertiary",
+                    )}
+                >
                     {t(item.labelKey)}
-                </span>
+                </motion.span>
             )}
         </Link>
     );
@@ -129,7 +132,6 @@ export function BottomNav() {
     return (
         <div className={cn(
             "lg:hidden fixed bottom-0 inset-x-0 z-40 transition-transform duration-300",
-            // Uniform side padding and smart bottom padding to fix the safe area gap
             "px-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))]",
             keyboardOpen && "translate-y-full",
         )}>

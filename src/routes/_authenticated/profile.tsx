@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const Route = createFileRoute("/_authenticated/profile" as any)({
+export const Route = createFileRoute("/_authenticated/profile")({
     component: ProfilePage,
 });
 

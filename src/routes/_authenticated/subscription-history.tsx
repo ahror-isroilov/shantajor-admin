@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import i18n from "@/lib/i18n.ts";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const Route = createFileRoute("/_authenticated/subscription-history" as any)({
+export const Route = createFileRoute("/_authenticated/subscription-history")({
     component: SubscriptionHistoryPage,
 });
 
