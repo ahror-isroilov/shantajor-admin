@@ -50,7 +50,7 @@ function RowItem({ icon: Icon, label, sub, onPress, danger, chevron = true }: {
                     ? "bg-danger/10 text-danger"
                     : "bg-black/[0.05] dark:bg-white/[0.08] text-text-secondary",
             )}>
-                <Icon className="w-4 h-4" />
+                <Icon className="w-4 h-4" {...(danger ? { weight: "BoldDuotone" } : {})} />
             </div>
             <div className="flex-1 min-w-0">
                 <p className={cn("text-sm font-medium leading-tight", danger ? "text-danger" : "text-text-primary")}>
@@ -69,7 +69,7 @@ function Divider() {
 
 function GroupCard({ children }: { children: React.ReactNode }) {
     return (
-        <div className="rounded-3xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] overflow-hidden">
+        <div className="glass-card rounded-3xl overflow-hidden">
             {children}
         </div>
     );

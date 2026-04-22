@@ -4,7 +4,7 @@ import {
     Dialog, DialogHeader, DialogTitle, DialogBody, DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { useAssignSubscription, useCancelSubscription, useOwnerSubscription } from "@/hooks";
+import { useAssignSubscription, useOwnerSubscription } from "@/hooks";
 import { cn } from "@/lib/utils";
 import type { AdminUser } from "@/lib/types";
 import { useTranslation } from "react-i18next";
@@ -37,10 +37,8 @@ export function ManageSubscriptionDialog({ user, open, onClose }: ManageSubscrip
     const [selectedPlan, setSelectedPlan] = useState<PlanValue>("FREE");
     const [expiresAt, setExpiresAt] = useState("");
     const [notes, setNotes] = useState("");
-    const [showCancel, setShowCancel] = useState(false);
 
     const assign = useAssignSubscription(ownerId);
-    const cancel = useCancelSubscription(ownerId);
 
     const handleAssign = () => {
         assign.mutate(
@@ -53,11 +51,6 @@ export function ManageSubscriptionDialog({ user, open, onClose }: ManageSubscrip
         );
     };
 
-    const handleCancel = () => {
-        cancel.mutate(undefined, {
-            onSuccess: () => { setShowCancel(false); onClose(); },
-        });
-    };
 
     return (
         <Dialog open={open} onClose={onClose}>
@@ -149,21 +142,7 @@ export function ManageSubscriptionDialog({ user, open, onClose }: ManageSubscrip
                         </div>
                     </div>
 
-                    {/* Cancel danger zone */}
-                    {!showCancel ? (
-                        <button onClick={() => setShowCancel(true)} className="text-xs text-danger hover:underline">
-                            Cancel current subscription
-                        </button>
-                    ) : (
-                        <div className="px-4 py-3 rounded-2xl bg-danger-light dark:bg-danger/10 border border-danger/25 space-y-2">
-                            <p className="text-sm font-semibold text-danger">Cancel subscription?</p>
-                            <p className="text-xs text-text-secondary">This will immediately revert the user to the Free plan.</p>
-                            <div className="flex gap-2">
-                                <Button size="sm" variant="ghost" onClick={() => setShowCancel(false)}>Keep plan</Button>
-                                <Button size="sm" variant="danger" loading={cancel.isPending} onClick={handleCancel}>Confirm cancel</Button>
-                            </div>
-                        </div>
-                    )}
+
                 </div>
             </DialogBody>
 

@@ -578,7 +578,7 @@ function MessagesPanel({ bot, days, onDaysChange }: {
                 <div className="grid grid-cols-[1fr_1.4fr] gap-5 items-start">
                     <Card>
                         <CardTitle className="mb-1">{t("dashboard.messages.mostAsked")}</CardTitle>
-                        <p className="text-xs text-text-tertiary mb-3">What customers ask most</p>
+                        <p className="text-xs text-text-tertiary mb-3">{t("dashboard.superAdmin.mostAskedDesc")}</p>
                         {renderTopQuestions()}
                     </Card>
 
@@ -688,10 +688,11 @@ function PlanBar({ distribution }: { distribution: Record<string, number> }) {
 }
 
 function IntentBar({ distribution }: { distribution: Record<string, number> }) {
+    const { t } = useTranslation();
     const keys = ["QUESTION", "BUY_INTENT", "COMPLAINT", "CHIT_CHAT", "OTHER"];
     const labels: Record<string, string> = {
-        QUESTION: "Savol", BUY_INTENT: "Xarid", COMPLAINT: "Shikoyat",
-        CHIT_CHAT: "Suhbat", OTHER: "Boshqa",
+        QUESTION: t("dashboard.superAdmin.intentQuestion"), BUY_INTENT: t("dashboard.superAdmin.intentBuy"), COMPLAINT: t("dashboard.superAdmin.intentComplaint"),
+        CHIT_CHAT: t("dashboard.superAdmin.intentChitChat"), OTHER: t("dashboard.superAdmin.intentOther"),
     };
     const colors: Record<string, string> = {
         QUESTION: "bg-primary-400", BUY_INTENT: "bg-success",
@@ -755,19 +756,19 @@ function SuperAdminDashboard() {
                 <div className="space-y-2">
                     {data.blockedGroups > 0 && (
                         <AlertRow icon={<ForbiddenCircle size={16} />}
-                                  message={`${data.blockedGroups} ta guruh bloklangan — bot xabarlarni ololmaydi`} variant="danger" />
+                                  message={t("dashboard.superAdmin.alertBlockedGroups", { n: data.blockedGroups })} variant="danger" />
                     )}
                     {data.blockedBots > 0 && (
                         <AlertRow icon={<ForbiddenCircle size={16} />}
-                                  message={`${data.blockedBots} ta bot bloklangan`} variant="danger" />
+                                  message={t("dashboard.superAdmin.alertBlockedBots", { n: data.blockedBots })} variant="danger" />
                     )}
                     {data.expiringNext7d > 0 && (
                         <AlertRow icon={<ClockCircle size={16} />}
-                                  message={`${data.expiringNext7d} ta obuna 7 kun ichida tugaydi`} variant="warning" />
+                                  message={t("dashboard.superAdmin.alertExpiring", { n: data.expiringNext7d })} variant="warning" />
                     )}
                     {data.answeredRatePct7d < 70 && (
                         <AlertRow icon={<Chart size={16} />}
-                                  message={`Javob darajasi past: ${data.answeredRatePct7d.toFixed(1)}%`} variant="warning" />
+                                  message={t("dashboard.superAdmin.alertLowRate", { rate: data.answeredRatePct7d.toFixed(1) })} variant="warning" />
                     )}
                 </div>
             )}
@@ -777,16 +778,16 @@ function SuperAdminDashboard() {
                 <SectionHead label={t("dashboard.superAdmin.userGrowth")} />
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
                     <StatCard icon={<UserPlusRounded size={16} />} label={t("dashboard.superAdmin.totalOwners")}
-                              value={data.totalOwners} sub={`+${data.newOwnersLast7d} so'nggi 7k`}
+                              value={data.totalOwners} sub={t("dashboard.superAdmin.subLast7d", { n: data.newOwnersLast7d })}
                               color="text-primary-500" bg="bg-primary-50 dark:bg-primary-500/15" />
                     <StatCard icon={<ChartSquare size={16} />} label={t("dashboard.superAdmin.newOwners30d")}
                               value={data.newOwnersLast30d} sub={`${data.telegramLoginCount} Telegram`}
                               color="text-success" bg="bg-success-light dark:bg-success/15" />
                     <StatCard icon={<UsersGroupRounded size={16} />} label={t("dashboard.superAdmin.activeGroups")}
-                              value={`${data.activeGroups}/${data.totalGroups}`} sub={`+${data.groupsAddedLast7d} so'nggi 7k`}
+                              value={`${data.activeGroups}/${data.totalGroups}`} sub={t("dashboard.superAdmin.subLast7d", { n: data.groupsAddedLast7d })}
                               color="text-primary-400" bg="bg-primary-50 dark:bg-primary-500/15" />
                     <StatCard icon={<Pulse size={16} />} label={t("dashboard.superAdmin.activeToday")}
-                              value={data.groupsLastActiveLast24h} sub={`${data.groupsLastActiveLast7d} so'nggi 7k`}
+                              value={data.groupsLastActiveLast24h} sub={`${data.groupsLastActiveLast7d} ${t("dashboard.superAdmin.last7d")}`}
                               color="text-warning" bg="bg-warning-light dark:bg-warning/15"
                               alert={data.blockedGroups > 0} />
                 </div>
@@ -800,7 +801,7 @@ function SuperAdminDashboard() {
                         <p className="text-sm font-semibold text-text-primary">{t("dashboard.superAdmin.planDistribution")}</p>
                         {data.expiringNext7d > 0 && (
                             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-warning/15 text-warning">
-                                {data.expiringNext7d} tugaydi
+                                {t("dashboard.superAdmin.expiringBadge", { n: data.expiringNext7d })}
                             </span>
                         )}
                     </div>
@@ -819,11 +820,11 @@ function SuperAdminDashboard() {
                             </div>
                             <div>
                                 <p className="text-sm font-bold text-text-primary">{data.totalRegisteredBots} <span className="font-normal text-text-tertiary text-xs">bot</span></p>
-                                <p className="text-[11px] text-text-tertiary">{data.assignedBots} biriktirilgan · +{data.botsAddedLast7d} so'nggi 7k</p>
+                                <p className="text-[11px] text-text-tertiary">{t("dashboard.superAdmin.botsInfo", { assigned: data.assignedBots, added: data.botsAddedLast7d })}</p>
                             </div>
                         </div>
                         {data.blockedBots > 0 && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-danger/10 text-danger">{data.blockedBots} bloklangan</span>
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-danger/10 text-danger">{t("dashboard.superAdmin.blockedBadge", { n: data.blockedBots })}</span>
                         )}
                     </div>
                     {/* Health bar */}
@@ -845,15 +846,15 @@ function SuperAdminDashboard() {
                     <div className="flex gap-4">
                         <div className="flex items-center gap-1.5">
                             <div className="w-2 h-2 rounded-full bg-success" />
-                            <span className="text-[11px] text-text-tertiary">Sog'lom <span className="font-semibold text-text-primary">{data.healthyBots}</span></span>
+                            <span className="text-[11px] text-text-tertiary">{t("dashboard.superAdmin.healthy")} <span className="font-semibold text-text-primary">{data.healthyBots}</span></span>
                         </div>
                         <div className="flex items-center gap-1.5">
                             <div className="w-2 h-2 rounded-full bg-warning" />
-                            <span className="text-[11px] text-text-tertiary">Ogohlantirish <span className="font-semibold text-text-primary">{data.warningBots}</span></span>
+                            <span className="text-[11px] text-text-tertiary">{t("dashboard.superAdmin.warning")} <span className="font-semibold text-text-primary">{data.warningBots}</span></span>
                         </div>
                         <div className="flex items-center gap-1.5">
                             <div className="w-2 h-2 rounded-full bg-danger" />
-                            <span className="text-[11px] text-text-tertiary">Bloklangan <span className="font-semibold text-text-primary">{data.blockedBots}</span></span>
+                            <span className="text-[11px] text-text-tertiary">{t("dashboard.superAdmin.blocked")} <span className="font-semibold text-text-primary">{data.blockedBots}</span></span>
                         </div>
                     </div>
                 </Card>
@@ -868,7 +869,7 @@ function SuperAdminDashboard() {
                               color="text-primary-500" bg="bg-primary-50 dark:bg-primary-500/15" />
                     <StatCard icon={<Chart2 size={16} />} label={t("dashboard.superAdmin.answeredRate")}
                               value={`${data.answeredRatePct7d.toFixed(1)}%`}
-                              sub={`${data.handoffRatePct7d.toFixed(1)}% topshirildi`}
+                              sub={t("dashboard.superAdmin.handoffSub", { rate: data.handoffRatePct7d.toFixed(1) })}
                               color={data.answeredRatePct7d >= 70 ? "text-success" : "text-warning"}
                               bg={data.answeredRatePct7d >= 70 ? "bg-success-light dark:bg-success/15" : "bg-warning-light dark:bg-warning/15"}
                               alert={data.answeredRatePct7d < 70} />
@@ -891,23 +892,31 @@ function SuperAdminDashboard() {
                             <AltArrowRight size={12} />
                         </Link>
                     </div>
-                    <div className="space-y-2">
+                    <div className="flex gap-3 overflow-x-auto scrollbar-none -mx-4 px-4 pb-1">
                         {data.topOwners.map((owner, i) => (
                             <div key={owner.ownerId}
-                                 className="flex items-center gap-3 px-4 py-3 rounded-3xl bg-white dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.08]"
+                                 className="flex flex-col gap-2 p-3.5 rounded-3xl glass-card shrink-0 w-36"
                             >
-                                <div className="w-8 h-8 rounded-full bg-primary-100 dark:bg-primary-500/20 flex items-center justify-center text-xs font-bold text-primary-600 shrink-0">
-                                    {i + 1}
+                                <div className="flex items-center justify-between">
+                                    <div className="w-9 h-9 rounded-2xl bg-primary-100 dark:bg-primary-500/20 flex items-center justify-center text-sm font-bold text-primary-600 dark:text-primary-400 shrink-0">
+                                        {owner.displayName?.charAt(0).toUpperCase() ?? "?"}
+                                    </div>
+                                    <span className="text-[10px] font-bold text-text-tertiary bg-black/[0.04] dark:bg-white/[0.06] px-1.5 py-0.5 rounded-full">
+                                        #{i + 1}
+                                    </span>
                                 </div>
-                                <div className="flex-1 min-w-0">
-                                    <p className="text-sm font-medium text-text-primary truncate">{owner.displayName}</p>
-                                    <p className="text-[11px] text-text-tertiary">
-                                        {owner.groupCount} guruh · {owner.memberCount} a'zo
+                                <div className="min-w-0">
+                                    <p className="text-xs font-semibold text-text-primary truncate">{owner.displayName}</p>
+                                    <p className="text-[10px] text-text-tertiary mt-0.5">
+                                        {owner.groupCount} {t("dashboard.superAdmin.groups")}
+                                    </p>
+                                    <p className="text-[10px] text-text-tertiary">
+                                        {owner.memberCount} {t("dashboard.superAdmin.members")}
                                     </p>
                                 </div>
                                 {owner.lastActivity && (
-                                    <p className="text-[10px] text-text-tertiary shrink-0">
-                                        {new Date(owner.lastActivity).toLocaleDateString("uz", { month: "short", day: "numeric" })}
+                                    <p className="text-[9px] text-text-tertiary/70">
+                                        {new Date(owner.lastActivity).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
                                     </p>
                                 )}
                             </div>

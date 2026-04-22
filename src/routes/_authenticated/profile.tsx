@@ -21,11 +21,12 @@ const THEME_OPTIONS: {
     labelKey: string;
     descKey: string;
     icon: React.ElementType;
+    iconName: "Sun2" | "Cloud" | "Smartphone";
     preview: "light" | "dark" | "split";
 }[] = [
-    { value: "light",  labelKey: "profile.theme.light",  descKey: "profile.theme.lightDesc", icon: () => <Sun2 size={16} />,     preview: "light" },
-    { value: "dark",   labelKey: "profile.theme.dark",   descKey: "profile.theme.darkDesc", icon: () => <Cloud size={16} />,    preview: "dark" },
-    { value: "system", labelKey: "profile.theme.system", descKey: "profile.theme.systemDesc", icon: () => <Smartphone size={16} />, preview: "split" },
+    { value: "light",  labelKey: "profile.theme.light",  descKey: "profile.theme.lightDesc", icon: Sun2,       iconName: "Sun2",        preview: "light" },
+    { value: "dark",   labelKey: "profile.theme.dark",   descKey: "profile.theme.darkDesc",  icon: Cloud,      iconName: "Cloud",       preview: "dark" },
+    { value: "system", labelKey: "profile.theme.system", descKey: "profile.theme.systemDesc", icon: Smartphone, iconName: "Smartphone",  preview: "split" },
 ];
 
 const LOCALE_OPTIONS: { value: string; label: string; native: string }[] = [
@@ -119,7 +120,7 @@ function ThemeSection({ theme, onSelect }: { theme: Theme; onSelect: (v: Theme) 
                                         : "border-transparent bg-black/[0.03] dark:bg-white/[0.04]",
                                 )}
                         >
-                            <opt.icon size={16} className={cn(active ? "text-primary-500" : "text-text-tertiary")} />
+                            <opt.icon size={16} weight={active ? "BoldDuotone" : "LineDuotone"} className={cn(active ? "text-primary-500" : "text-text-tertiary")} />
                             <span className={cn("text-[11px] font-semibold", active ? "text-primary-700 dark:text-primary-400" : "text-text-secondary")}>
                 {t(opt.labelKey)}
               </span>
@@ -150,7 +151,7 @@ function ThemeSection({ theme, onSelect }: { theme: Theme; onSelect: (v: Theme) 
                                 <PhonePreview mode={opt.preview} />
                                 <div className="text-center">
                                     <div className="flex items-center justify-center gap-1.5 mb-0.5">
-                                        <opt.icon className={cn("w-4 h-4", active ? "text-primary-500" : "text-text-tertiary")} />
+                                        <opt.icon size={16} weight={active ? "BoldDuotone" : "LineDuotone"} className={cn("w-4 h-4", active ? "text-primary-500" : "text-text-tertiary")} />
                                         <span className={cn("text-sm font-bold", active ? "text-primary-700 dark:text-primary-400" : "text-text-primary")}>
                       {t(opt.labelKey)}
                     </span>

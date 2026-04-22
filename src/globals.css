@@ -116,6 +116,7 @@ html.dark .glass-card,
 html.dark .glass-card-hover {
     background: rgba(14, 14, 20, 0.97);
     border-color: rgba(255, 255, 255, 0.07);
+    box-shadow: var(--shadow-glass);
 }
 
 html.dark .glass-nav {
@@ -187,24 +188,20 @@ input[type="password"]::placeholder {
 /* ── Utility classes ─────────────────────────────── */
 
 @utility glass-card {
-    background: var(--color-surface-raised);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid var(--color-border-glass);
-    box-shadow: var(--shadow-glass);
+    background: #FFFFFF;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.04);
     border-radius: var(--radius-card);
 }
 
 @utility glass-card-hover {
-    background: var(--color-surface-raised);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid var(--color-border-glass);
-    box-shadow: var(--shadow-glass);
+    background: #FFFFFF;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.04);
     border-radius: var(--radius-card);
     transition: box-shadow 0.25s var(--ease-smooth), transform 0.25s var(--ease-spring);
     &:hover {
-        box-shadow: var(--shadow-glass-hover);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.10), 0 8px 32px rgba(0, 0, 0, 0.06);
         transform: translateY(-2px);
     }
 }

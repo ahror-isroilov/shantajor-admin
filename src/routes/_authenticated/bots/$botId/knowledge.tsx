@@ -114,7 +114,7 @@ function KnowledgeFormDialog({
                                     </option>
                                 ))}
                             </select>
-                            <AltArrowDown size={16} className="text-text-tertiary" />
+                            <AltArrowDown size={16} className="text-text-tertiary absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                         </div>
                     </div>
                     <Input
@@ -133,7 +133,7 @@ function KnowledgeFormDialog({
                 />
                 {/* Expiry picker */}
                 <div className="space-y-1.5">
-                    <label className="block text-xs font-medium text-text-secondary">
+                    <label className="flex items-center gap-1 text-xs font-medium text-text-secondary">
                         <ClockCircle size={14} />
                         {t("bots.detail.knowledge.expiry.label")}
                     </label>
@@ -319,7 +319,7 @@ function DataSourcesSection({ botId }: { botId: number }) {
                                             <option key={c} value={c}>{c}</option>
                                         ))}
                                     </select>
-                                    <AltArrowDown size={12} className="text-text-tertiary" />
+                                    <AltArrowDown size={12} className="text-text-tertiary absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                                 </div>
                             </div>
                         </>
@@ -540,7 +540,7 @@ function ManualEntriesSection({ botId }: { botId: number }) {
                                     ? "bg-red-50 dark:bg-red-500/15 text-red-500"
                                     : "bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400",
                             )}>
-                            <ClockCircle size={16} />
+                            <ClockCircle size={14} />
                                 {expiryLabel}
                         </span>
                         )}

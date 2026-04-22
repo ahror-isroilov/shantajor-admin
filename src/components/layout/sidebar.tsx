@@ -35,7 +35,7 @@ export function Sidebar() {
     return (
         <aside
             className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 z-30"
-            style={{ filter: "drop-shadow(6px 0 32px rgba(0,0,0,0.3))" }}
+            style={{ filter: "drop-shadow(6px 0 32px rgba(0,0,0,0.09))" }}
         >
             <div className="relative flex flex-col h-full bg-white dark:bg-[#1C1C1E] py-5 gap-4">
 

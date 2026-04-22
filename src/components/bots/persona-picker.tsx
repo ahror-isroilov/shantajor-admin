@@ -31,16 +31,16 @@ export const PERSONAS: PersonaConfig[] = [
         description:
             "Opinionated, sarcastic, with a Tashkent soul. Knows everyone's business, roasts with love, never boring.",
         badge: "Community",
-        bg: "bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 dark:from-orange-950/40 dark:via-amber-950/30 dark:to-yellow-950/20",
-        border: "border-orange-100 dark:border-orange-800/30",
-        selectedBorder: "border-orange-400 dark:border-orange-500",
-        selectedRing: "ring-orange-300 dark:ring-orange-700",
-        iconBg: "bg-gradient-to-br from-orange-400 to-amber-500",
+        bg: "bg-gradient-to-br from-primary-50 via-blue-50 to-indigo-50 dark:from-primary-950/40 dark:via-blue-950/30 dark:to-indigo-950/20",
+        border: "border-primary-100 dark:border-primary-800/30",
+        selectedBorder: "border-primary-400 dark:border-primary-500",
+        selectedRing: "ring-primary-200 dark:ring-primary-700",
+        iconBg: "bg-gradient-to-br from-primary-500 to-blue-600",
         iconColor: "text-white",
-        badgeBg: "bg-orange-100 dark:bg-orange-500/20",
-        badgeText: "text-orange-700 dark:text-orange-400",
-        accentDot: "bg-orange-400",
-        glowClass: "shadow-orange-200 dark:shadow-orange-900/50",
+        badgeBg: "bg-primary-100 dark:bg-primary-500/20",
+        badgeText: "text-primary-700 dark:text-primary-400",
+        accentDot: "bg-primary-400",
+        glowClass: "shadow-primary-200 dark:shadow-primary-900/50",
     },
     {
         value: "BUSINESS_ASSISTANT",
@@ -173,9 +173,9 @@ const ICON_MAP: Record<PersonaTemplate, React.FC<{ className?: string }>> = {
 function ZyrakPattern() {
     return (
         <svg className="absolute inset-0 w-full h-full opacity-[0.08] pointer-events-none" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice">
-            <circle cx="240" cy="30" r="90" fill="#F97316"/>
-            <circle cx="20" cy="160" r="55" fill="#FB923C"/>
-            <circle cx="140" cy="190" r="40" fill="#FDBA74"/>
+            <circle cx="240" cy="30" r="90" fill="#2563EB"/>
+            <circle cx="20" cy="160" r="55" fill="#3B82F6"/>
+            <circle cx="140" cy="190" r="40" fill="#60A5FA"/>
         </svg>
     );
 }

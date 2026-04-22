@@ -1,8 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AltArrowLeft } from "@solar-icons/react";
 import { Link } from "@tanstack/react-router";
-import { PageHeader } from "@/components/ui/page-header";
-import { Button } from "@/components/ui/button";
 import { PlanLimitDialog } from "@/components/ui/plan-limit-dialog";
 import { RegisterBotForm } from "@/components/bots";
 import { useRegisterBot, usePlanLimit } from "@/hooks";
@@ -31,19 +29,17 @@ function NewBotPage() {
 
     return (
         <div className="animate-in">
-            <div className="mb-4">
+            <div className="flex items-center gap-3 mb-6">
                 <Link to="/bots">
-                    <Button variant="ghost" size="sm">
+                    <button className="w-8 h-8 rounded-full flex items-center justify-center bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary hover:text-text-primary active:scale-90 transition-all shrink-0">
                         <AltArrowLeft size={16} />
-                        {t("bots_new.backToBots")}
-                    </Button>
+                    </button>
                 </Link>
+                <div>
+                    <h1 className="text-xl font-bold text-text-primary font-display">{t("bots_new.title")}</h1>
+                    <p className="text-sm text-text-secondary mt-0.5">{t("bots_new.description")}</p>
+                </div>
             </div>
-
-            <PageHeader
-                title={t("bots_new.title")}
-                description={t("bots_new.description")}
-            />
 
             <RegisterBotForm
                 onSubmit={handleSubmit}
