@@ -23,7 +23,7 @@ function NewBotPage() {
     const handleSubmit = async (data: RegisterBot) => {
         try {
             const result = await registerBot.mutateAsync(data);
-            navigate({ to: "/bots/$botId/", params: { botId: String(result.id) } });
+            navigate({ to: "/bots/$botId", params: { botId: String(result.id) } });
         } catch (e) {
             if (!handleError(e)) throw e;
         }
