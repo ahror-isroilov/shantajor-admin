@@ -12,7 +12,7 @@ import {
     useAnalyticsSummary, usePlatformAnalytics, useBots,
     useInsightsSummary, useInsightsUnanswered,
     useInsightsTopQuestions, useInsightsHandoff,
-    useInsightsSentiment,
+    useInsightsSentiment, useTabTransition,
 } from "@/hooks";
 import { useAuth } from "@/lib/auth";
 import { useTranslation } from "react-i18next";
@@ -59,7 +59,7 @@ function DayPills({ days, onDaysChange }: { days: 7 | 14 | 30; onDaysChange: (d:
 function WelcomeBanner({ onDismiss }: { onDismiss: () => void }) {
     const { t } = useTranslation();
     return (
-        <div className="relative flex items-start gap-3 px-4 py-3.5 rounded-2xl bg-primary-50 dark:bg-primary-500/10 border border-primary-100 dark:border-primary-500/20 mb-4 animate-in">
+        <div className="relative flex items-start gap-3 px-4 py-3.5 rounded-2xl bg-primary-50 dark:bg-primary-500/10 border border-primary-100 dark:border-primary-500/20 mb-4">
             <div className="w-8 h-8 rounded-xl bg-primary-500 flex items-center justify-center shrink-0 mt-0.5">
                 <Restart size={16} className="text-white" />
             </div>
@@ -101,7 +101,7 @@ function OnboardingChecklist({ bot }: { bot: RegisteredBot | null }) {
     ];
 
     return (
-        <Card className="mb-4 animate-in">
+        <Card className="mb-4">
             <div className="flex items-center justify-between mb-3">
                 <CardTitle>{t("hints.setupBannerTitle")}</CardTitle>
                 {step3Done && (
@@ -729,7 +729,7 @@ function SuperAdminDashboard() {
     );
 
     if (isLoading) return (
-        <div className="space-y-4 animate-in">
+        <div className="space-y-4">
             {[1,2,3,4].map(i => (
                 <div key={i} className="grid grid-cols-2 gap-2.5">
                     {[1,2].map(j => (
@@ -749,7 +749,7 @@ function SuperAdminDashboard() {
     const isRefreshing = isFetching && !isLoading;
 
     return (
-        <div className={cn("space-y-5 animate-in", isRefreshing && "opacity-80 transition-opacity")}>
+        <div className={cn("space-y-5", isRefreshing && "opacity-80 transition-opacity")}>
 
             {/* Alerts */}
             {hasAlerts && (
@@ -1050,6 +1050,7 @@ function DashboardPage() {
     const greeting = useGreeting();
     const { user } = useAuth();
     const { impact, selection } = useHaptics();
+    const enterClass = useTabTransition(0);
     const { data, isLoading, isFetching: platformFetching } = useAnalyticsSummary();
     const { data: botsData, isSuccess: botsLoaded } = useBots({ page: 0, size: 50, includeInactive: false });
     const activeBots = botsData?.content ?? [];
@@ -1088,7 +1089,7 @@ function DashboardPage() {
     // SUPER_ADMIN sees platform dashboard
     if (user?.role === "SUPER_ADMIN") {
         return (
-            <div className="animate-in">
+            <div className={enterClass}>
                 <div className="mb-5">
                     <h1 className="text-xl font-bold text-text-primary font-display">
                         {greeting}, {user?.username ?? "Admin"}
@@ -1101,7 +1102,7 @@ function DashboardPage() {
     }
 
     return (
-        <div className="animate-in">
+        <div className={enterClass}>
             <div className="flex items-start justify-between mb-4">
                 <div>
                     <h1 className="text-xl font-bold text-text-primary font-display">

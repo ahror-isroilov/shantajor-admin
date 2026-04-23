@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { SkeletonCard } from "@/components/ui/skeleton";
 import { Pagination } from "@/components/ui/pagination";
 import { GroupCard } from "@/components/groups";
-import { useGroups, type GroupListParams } from "@/hooks";
+import { useGroups, useTabTransition, type GroupListParams } from "@/hooks";
 import { ListControls } from "@/components/ui/list-controls.tsx";
 
 export const Route = createFileRoute("/_authenticated/groups/")({
@@ -56,21 +56,22 @@ function GroupsPage() {
     const { t } = useTranslation();
     const [params, setParams] = useState<GroupListParams>({ page: 0, size: 10 });
     const { data, isLoading } = useGroups(params);
+    const enterClass = useTabTransition(1);
 
     const groups = data?.content ?? [];
     const totalPages = data?.totalPages ?? 0;
     const totalElements = data?.totalElements ?? 0;
 
     return (
-        <div className="animate-in">
+        <div className={enterClass}>
             <PageHeader
                 title={t("groups.title")}
                 description={
                     totalElements > 1
                         ? t("groups.description_plural", { count: totalElements })
                         : totalElements === 1
-                        ? t("groups.description_single")
-                        : t("groups.description_empty")
+                            ? t("groups.description_single")
+                            : t("groups.description_empty")
                 }
                 action={
                     <ListControls
@@ -95,10 +96,8 @@ function GroupsPage() {
 
             {!isLoading && groups.length > 0 && (
                 <div className="space-y-3">
-                    {groups.map((group, i) => (
-                        <div key={group.groupId} className={`animate-in stagger-${Math.min(i + 1, 6)}`}>
-                            <GroupCard group={group} />
-                        </div>
+                    {groups.map((group) => (
+                        <GroupCard key={group.groupId} group={group} />
                     ))}
                 </div>
             )}

@@ -7,7 +7,7 @@ import { Dialog, DialogHeader, DialogTitle, DialogBody, DialogFooter } from "@/c
 import { useTheme, type Theme } from "@/lib/theme";
 import { useAuth } from "@/lib/auth";
 import { useHaptics } from "@/hooks/use-haptics";
-import { useMySubscription } from "@/hooks";
+import { useMySubscription, useTabTransition } from "@/hooks";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
@@ -229,11 +229,7 @@ function ProfilePage() {
     const locale    = user?.locale ?? "uz";
     const planName  = sub?.plan ? sub.plan.charAt(0) + sub.plan.slice(1).toLowerCase() : t("common.noPlan");
 
-    const [enterClass] = useState(() => {
-        const dir = sessionStorage.getItem("nav_dir");
-        if (dir) sessionStorage.removeItem("nav_dir");
-        return dir === "back" ? "animate-slide-in-left" : "animate-in";
-    });
+    const enterClass = useTabTransition(3);
 
     return (
         <div className={enterClass}>

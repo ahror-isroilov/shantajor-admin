@@ -79,7 +79,7 @@ export function BotCard({ bot, onAddToGroup, onPermanentDeleteConfirm }: BotCard
     }
 
     return (
-        <Link to="/bots/$botId" params={{ botId: String(bot.id) }} className="group">
+        <Link to="/bots/$botId" params={{ botId: String(bot.id) }} className="group block">
             <Card hoverable padding="none">
                 <div className="p-5">
                     <div className="flex items-start justify-between gap-3">

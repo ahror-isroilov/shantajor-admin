@@ -41,6 +41,7 @@ export function GroupCard({group}: GroupCardProps) {
             to="/groups/$groupId"
             onClick={() => selection()}
             params={{groupId: String(group.groupId)}}
+            className="block"
         >
             <Card hoverable padding="none">
                 <div className="p-5">

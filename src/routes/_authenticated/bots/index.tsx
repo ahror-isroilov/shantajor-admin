@@ -8,7 +8,7 @@ import {
     Dialog, DialogHeader, DialogTitle, DialogBody, DialogFooter,
 } from "@/components/ui/dialog";
 import {BotCard} from "@/components/bots";
-import {useBots, usePermanentDeleteBot, useMySubscription} from "@/hooks";
+import {useBots, usePermanentDeleteBot, useMySubscription, useTabTransition} from "@/hooks";
 import {useTranslation} from "react-i18next";
 import type {RegisteredBot} from "@/lib/types";
 
@@ -123,6 +123,7 @@ function BotEmptyState({plan}: { plan: string }) {
 function BotsPage() {
     const {t} = useTranslation();
     const [confirmDelete, setConfirmDelete] = useState<RegisteredBot | null>(null);
+    const enterClass = useTabTransition(2);
 
     const {data, isLoading} = useBots({page: 0, size: 50, includeInactive: true});
     const {data: sub} = useMySubscription();
@@ -141,15 +142,15 @@ function BotsPage() {
     };
 
     return (
-        <div className="animate-in">
+        <div className={enterClass}>
             <PageHeader
                 title={t("bots.title")}
                 description={
                     bots.length > 1
                         ? t("bots.description_plural", { count: bots.length })
                         : bots.length === 1
-                        ? t("bots.description_single")
-                        : t("bots.description_empty")
+                            ? t("bots.description_single")
+                            : t("bots.description_empty")
                 }
                 action={
                     bots.length > 0 ? (
@@ -177,10 +178,8 @@ function BotsPage() {
             {!isLoading && bots.length > 0 && (
                 <>
                     <div className="space-y-3">
-                        {activeBots.map((bot, i) => (
-                            <div key={bot.id} className={`animate-in stagger-${Math.min(i + 1, 6)}`}>
-                                <BotCard bot={bot}/>
-                            </div>
+                        {activeBots.map((bot) => (
+                            <BotCard key={bot.id} bot={bot}/>
                         ))}
                     </div>
 

@@ -13,13 +13,14 @@ interface NavItem {
     icon: React.ElementType;
     superOnly?: boolean;
     isProfile?: boolean;
+    index: number;
 }
 
 const navItems: NavItem[] = [
-    { to: "/",        labelKey: "nav.dashboard", icon: HomeSmile },
-    { to: "/groups",  labelKey: "nav.groups", icon: UsersGroupRounded },
-    { to: "/bots",    labelKey: "nav.bots", icon: SmileSquare },
-    { to: "/profile", labelKey: "nav.profileLabel", icon: UserRounded, isProfile: true },
+    { to: "/",        labelKey: "nav.dashboard",    icon: HomeSmile,        index: 0 },
+    { to: "/groups",  labelKey: "nav.groups",       icon: UsersGroupRounded, index: 1 },
+    { to: "/bots",    labelKey: "nav.bots",         icon: SmileSquare,      index: 2 },
+    { to: "/profile", labelKey: "nav.profileLabel", icon: UserRounded,      isProfile: true, index: 3 },
 ];
 
 function useKeyboardOpen() {
@@ -45,18 +46,27 @@ function useKeyboardOpen() {
     return keyboardOpen;
 }
 
-function NavItem({ item, isActive, user, t, selection, compact }: {
+function NavItem({ item, isActive, activeIndex, user, t, selection, compact }: {
     item: NavItem;
     isActive: boolean;
+    activeIndex: number;
     user: any;
     t: (key: string) => string;
     selection: () => void;
     compact: boolean;
 }) {
+    const handleClick = () => {
+        selection();
+        if (!isActive) {
+            // Store where we're coming FROM so the destination can slide correctly.
+            sessionStorage.setItem("tab_from_index", String(activeIndex));
+        }
+    };
+
     return (
         <Link
             to={item.to as any}
-            onClick={() => selection()}
+            onClick={handleClick}
             className={cn(
                 "flex-1 flex flex-col items-center justify-center min-w-0 relative rounded-full transition-transform active:scale-95",
                 compact ? "py-4 px-2" : "py-3 px-2"
@@ -131,6 +141,8 @@ export function BottomNav() {
             ? matchRoute({ to: "/", fuzzy: false })
             : matchRoute({ to: item.to, fuzzy: true });
 
+    const activeIndex = visibleItems.find((item) => getIsActive(item))?.index ?? 0;
+
     return (
         <div className={cn(
             "lg:hidden fixed bottom-0 inset-x-0 z-40 transition-transform duration-300",
@@ -152,6 +164,7 @@ export function BottomNav() {
                             key={item.to}
                             item={item}
                             isActive={!!getIsActive(item)}
+                            activeIndex={activeIndex}
                             user={user}
                             t={t}
                             selection={selection}

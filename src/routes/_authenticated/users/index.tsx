@@ -195,10 +195,8 @@ function UsersPage() {
             {!isLoading && users.length > 0 && (
                 <>
                     <div className="space-y-2">
-                        {users.map((user, i) => (
-                            <div key={user.id} className={`animate-in stagger-${Math.min(i + 1, 6)}`}>
-                                <UserRowCard user={user} onClick={() => openUser(user)} />
-                            </div>
+                        {users.map((user) => (
+                            <UserRowCard key={user.id} user={user} onClick={() => openUser(user)} />
                         ))}
                     </div>
                     <Pagination

@@ -79,3 +79,4 @@ export {
 } from "./use-subscription";
 
 export { usePlanLimit } from "./use-plan-limit";
+export { useTabTransition } from "./use-tab-transition";
