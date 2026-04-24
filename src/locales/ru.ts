@@ -272,6 +272,12 @@ const ru = {
                 customInstructionsNote: "Необязательные инструкции, добавляемые к системному промпту",
                 customInstructionsPlaceholder: "Всегда упоминайте нашу программу лояльности при случае...",
                 saveChanges: "Сохранить",
+                chatMode: "Режим общения",
+                chitChatMode: "Режим свободного общения",
+                chitChatModeOnDesc: "Вероятностный движок как Zyrak — настроение, активность, проактивные сообщения",
+                chitChatModeOffDesc: "Бизнес-режим — отвечает только на вопросы, жалобы и покупки",
+                responseRate: "Вероятность ответа",
+                responseRateDesc: "Процент сообщений, на которые бот отвечает",
             },
             knowledge: {
                 title: "База знаний",
@@ -877,6 +883,12 @@ const ru = {
         tapToEdit: "Нажмите для редактирования",
         done: "Готово",
         generating: "Создаётся...",
+        tapDescriptionToEdit: "Нажмите на описание для редактирования",
+        chitChatMode: "Режим болтовни",
+        chitChatModeDesc: "Когда включён, бот работает как Zyrak — система настроения, проактивные сообщения. Когда выключен — отвечает только на релевантные вопросы.",
+        responseRateLabel: "Частота ответов",
+        modeDetected: "Определено AI",
+        modeOverride: "Изменить вручную",
     },
 } as const;
 

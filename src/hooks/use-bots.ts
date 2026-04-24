@@ -108,8 +108,12 @@ export function useUpdateBot(botId: number) {
                 return handleApiError(error);
             }
         },
-        onSuccess: () => {
-            qc.invalidateQueries({ queryKey: queryKeys.bots.detail(botId) });
+        onSuccess: (updatedBot) => {
+            // Use the fresh response directly — this clears personaIcon/personaColor/chitChatMode
+            // when switching away from CUSTOM, as per the Bug 1 fix in api-changes doc
+            if (updatedBot) {
+                qc.setQueryData(queryKeys.bots.detail(botId), updatedBot);
+            }
             qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
             toast.success(i18n.t("toast.botUpdated"));
         },
@@ -476,6 +480,22 @@ export function useInsightsSentiment(botId: number, days = 30) {
         enabled: !!botId,
     });
 }
+export function useUpdatePersonaConfig(botId: number) {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: async (data: Partial<{ chitChatMode: boolean | null; responseRate: number | null }>): Promise<import("@/lib/types").RegisteredBotDetail> => {
+            try {
+                return await api.put(`admin/bots/${botId}/persona`, { json: data }).json();
+            } catch (error) { return handleApiError(error); }
+        },
+        onSuccess: (updatedBot) => {
+            qc.setQueryData(queryKeys.bots.detail(botId), updatedBot);
+            toast.success(i18n.t("toast.saved"));
+        },
+        onError: () => toast.error(i18n.t("toast.error")),
+    });
+}
+
 export function useOptimizePersonaDescription(botId: number) {
     return useMutation({
         mutationFn: async (description: string): Promise<import("@/lib/types").OptimizePersonaDescriptionResponse> => {
@@ -501,5 +521,23 @@ export function useGeneratePersona(botId: number) {
         onSuccess: (updatedBot) => {
             qc.setQueryData(queryKeys.bots.detail(botId), updatedBot);
         },
+    });
+}
+
+export function useUpdateChitChatMode(botId: number) {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: async (data: { chitChatMode: boolean; responseRate?: number }): Promise<RegisteredBotDetail> => {
+            try {
+                return await api
+                    .put(`admin/bots/${botId}/persona`, { json: data })
+                    .json<RegisteredBotDetail>();
+            } catch (error) { return handleApiError(error); }
+        },
+        onSuccess: (updatedBot) => {
+            if (updatedBot) qc.setQueryData(queryKeys.bots.detail(botId), updatedBot);
+            toast.success(i18n.t("toast.configSaved"));
+        },
+        onError: () => toast.error(i18n.t("toast.error")),
     });
 }

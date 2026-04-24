@@ -272,6 +272,12 @@ const uz = {
                 customInstructionsNote: "Tizim promptiga qo'shiluvchi ixtiyoriy ko'rsatmalar",
                 customInstructionsPlaceholder: "Mavzu bo'yicha bo'lganda sodiqlik kartamizni aytib o'ting...",
                 saveChanges: "Saqlash",
+                chatMode: "Suhbat Rejimi",
+                chitChatMode: "Erkin suhbat rejimi",
+                chitChatModeOnDesc: "Zyrak kabi probabilistik dvigatel — kayfiyat, faollik, proaktiv xabarlar",
+                chitChatModeOffDesc: "Biznes rejimi — faqat tegishli savol, shikoyat va xaridlarga javob beradi",
+                responseRate: "Javob berish ehtimoli",
+                responseRateDesc: "Bot qancha foiz xabarlarga javob beradi",
             },
             knowledge: {
                 title: "Bilim bazasi",
@@ -877,6 +883,12 @@ const uz = {
         tapToEdit: "Tahrirlash uchun bosing",
         done: "Tayyor",
         generating: "Yaratilmoqda...",
+        tapDescriptionToEdit: "Tavsifni bosib tahrirlang",
+        chitChatMode: "Suhbat rejimi",
+        chitChatModeDesc: "Yoqilganda bot Zyrak kabi ishlaydi — kayfiyat tizimi, proaktiv xabarlar. O'chirilganda faqat tegishli savollarga javob beradi.",
+        responseRateLabel: "Javob darajasi",
+        modeDetected: "AI tomonidan aniqlandi",
+        modeOverride: "Qo'lda o'zgartirish",
     },
 } as const;
 

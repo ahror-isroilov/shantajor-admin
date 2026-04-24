@@ -786,11 +786,12 @@ function KnowledgePage() {
     if (!bot) return null;
 
     return (
-        <div className="animate-in pb-20 lg:pb-6">
+        <div className="animate-slide-in-right pb-20 lg:pb-6">
             {/* Mobile header */}
             <div className="lg:hidden mb-4">
                 <div className="flex items-center gap-2 mb-3">
-                    <Link to="/bots/$botId" params={{ botId: botIdStr }} from="/bots/$botId/knowledge">
+                    <Link to="/bots/$botId" params={{ botId: botIdStr }} from="/bots/$botId/knowledge"
+                          onClick={() => sessionStorage.setItem("nav_dir", "back")}>
                         <button className="p-1.5 -ml-1.5 rounded-xl text-text-tertiary hover:text-text-primary hover:bg-black/5 dark:hover:bg-white/6 transition-colors">
                             <AltArrowLeft size={16} />
                         </button>
@@ -806,7 +807,8 @@ function KnowledgePage() {
 
             {/* Desktop header */}
             <div className="hidden lg:block mb-6">
-                <Link to="/bots/$botId" params={{ botId: botIdStr }} from="/bots/$botId/knowledge">
+                <Link to="/bots/$botId" params={{ botId: botIdStr }} from="/bots/$botId/knowledge"
+                      onClick={() => sessionStorage.setItem("nav_dir", "back")}>
                     <Button variant="ghost" size="sm">
                         <AltArrowLeft size={16} />
                         @{bot.botUsername}

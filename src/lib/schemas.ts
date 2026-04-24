@@ -334,6 +334,9 @@ export const BotConfigSchema = z.object({
     businessDescription: z.string().optional(),
     escalationContact: z.string().optional(),
     customInstructions: z.string().optional(),
+    // CUSTOM persona chit-chat settings
+    chitChatMode: z.boolean().nullable().optional(),
+    responseRate: z.number().min(0).max(100).nullable().optional(),
 });
 
 export const RegisteredBotSchema = z.object({
@@ -349,6 +352,7 @@ export const RegisteredBotSchema = z.object({
     // Custom persona visual fields — null for non-CUSTOM or before first generation
     personaIcon: z.string().nullable().optional(),
     personaColor: z.string().nullable().optional(),
+    personaDescription: z.string().nullable().optional(),
 });
 
 export const RegisteredBotDetailSchema = z.object({
@@ -374,6 +378,9 @@ export const RegisteredBotDetailSchema = z.object({
     personaDescription: z.string().nullable().optional(),
     personaIcon: z.string().nullable().optional(),
     personaColor: z.string().nullable().optional(),
+    // Chit-chat mode fields (only meaningful for CUSTOM persona)
+    chitChatMode: z.boolean().optional().default(false),
+    responseRate: z.number().min(0).max(100).optional().default(50),
 });
 
 export const OptimizePersonaDescriptionSchema = z.object({

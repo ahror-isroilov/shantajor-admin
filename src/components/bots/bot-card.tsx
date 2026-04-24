@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { cn } from "@/lib/utils";
 import {AddCircle, AltArrowRight, DangerTriangle, Restart, SmileSquare, TrashBinMinimalistic} from "@solar-icons/react";
 import { formatDistanceToNow } from "date-fns";
 import { useTranslation } from "react-i18next";
@@ -8,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { OnboardingStatusBadge } from "./onboarding-status-badge";
 import { useReactivateBot } from "@/hooks";
 import type { RegisteredBot } from "@/lib/types";
-import {cn} from "@/lib/utils.ts";
 
 
 
@@ -26,6 +26,15 @@ export function BotCard({ bot, onAddToGroup, onPermanentDeleteConfirm }: BotCard
         COMMUNITY_MANAGER: t("botCard.personas.COMMUNITY_MANAGER"),
         CUSTOM: t("botCard.personas.CUSTOM"),
     };
+    const isCustom = bot.personaTemplate === "CUSTOM";
+    const customIcon = isCustom && bot.personaIcon ? bot.personaIcon : null;
+    const customColor = isCustom && bot.personaColor ? bot.personaColor : null;
+    const customPersonaLabel = isCustom && bot.personaDescription
+        ? (() => {
+            const first = bot.personaDescription.split(/[.!?]/)[0]?.trim() ?? "";
+            return first.length <= 32 ? first : first.slice(0, 28).trimEnd() + "…";
+        })()
+        : null;
     const needsAttention =
         bot.onboardingStatus === "warning" || bot.onboardingStatus === "blocked";
     const reactivate = useReactivateBot();
@@ -51,7 +60,7 @@ export function BotCard({ bot, onAddToGroup, onPermanentDeleteConfirm }: BotCard
                         <Badge variant="neutral" dot>Deactivated</Badge>
                     </div>
                     <div className="text-[11px] text-text-tertiary mt-3">
-                        {PERSONA_LABELS[bot.personaTemplate] ?? bot.personaTemplate}
+                        {customPersonaLabel ?? (PERSONA_LABELS[bot.personaTemplate] ?? bot.personaTemplate)}
                     </div>
                 </div>
 
@@ -78,10 +87,6 @@ export function BotCard({ bot, onAddToGroup, onPermanentDeleteConfirm }: BotCard
             </Card>
         );
     }
-
-    const isCustom = bot.personaTemplate === "CUSTOM";
-    const customIcon = isCustom && bot.personaIcon ? bot.personaIcon : null;
-    const customColor = isCustom && bot.personaColor ? bot.personaColor : null;
 
     return (
         <Link to="/bots/$botId" params={{ botId: String(bot.id) }} className="group block">
@@ -112,7 +117,7 @@ export function BotCard({ bot, onAddToGroup, onPermanentDeleteConfirm }: BotCard
                             </div>
                         </div>
                         {/* Mobile: chevron only */}
-                        <AltArrowRight size={16} className="text-text-tertiary" />
+                        <AltArrowRight size={16} className="text-text-tertiary lg:hidden" />
                         {/* Desktop: labeled button */}
                         <span className="hidden lg:inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary group-hover:bg-primary-50 group-hover:text-primary-600 dark:group-hover:bg-primary-500/15 dark:group-hover:text-primary-400 transition-colors shrink-0 whitespace-nowrap">
                             {t("botCard.open")}
@@ -122,7 +127,7 @@ export function BotCard({ bot, onAddToGroup, onPermanentDeleteConfirm }: BotCard
 
                     <div className="flex items-center gap-2 mt-3 flex-wrap">
                         <Badge variant="default">
-                            {PERSONA_LABELS[bot.personaTemplate] ?? bot.personaTemplate}
+                            {customPersonaLabel ?? (PERSONA_LABELS[bot.personaTemplate] ?? bot.personaTemplate)}
                         </Badge>
                         {bot.groupId != null ? (
                             <OnboardingStatusBadge status={bot.onboardingStatus} />
