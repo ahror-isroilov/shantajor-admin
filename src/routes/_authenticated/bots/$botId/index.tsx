@@ -685,6 +685,12 @@ function BotDetailPage() {
         try { return !!sessionStorage.getItem(hintKey); } catch { return false; }
     });
 
+    const [enterClass] = useState(() => {
+        const dir = sessionStorage.getItem("nav_dir");
+        if (dir) sessionStorage.removeItem("nav_dir");
+        return dir === "back" ? "animate-slide-in-left" : "animate-in";
+    });
+
     const dismissHint = () => {
         setHintDismissed(true);
         if (hintKey) { try { sessionStorage.setItem(hintKey, "1"); } catch {} }
@@ -712,12 +718,6 @@ function BotDetailPage() {
     }
 
     const needsAttention = bot.onboardingStatus === "warning" || bot.onboardingStatus === "blocked";
-
-    const [enterClass] = useState(() => {
-        const dir = sessionStorage.getItem("nav_dir");
-        if (dir) sessionStorage.removeItem("nav_dir");
-        return dir === "back" ? "animate-slide-in-left" : "animate-in";
-    });
 
     return (
         <div className={enterClass}>
@@ -798,7 +798,7 @@ function BotDetailPage() {
 
             {/* Desktop two-column */}
             <div className="hidden lg:grid lg:grid-cols-[1fr_360px] lg:gap-6">
-                <div>
+                <div className="min-w-0 overflow-hidden">
                     <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] mb-6 w-fit">
                         {TABS.map((tabItem) => (
                             <button
