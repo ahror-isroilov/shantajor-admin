@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { OnboardingStatusBadge } from "./onboarding-status-badge";
 import { useReactivateBot } from "@/hooks";
 import type { RegisteredBot } from "@/lib/types";
+import {cn} from "@/lib/utils.ts";
 
 
 
@@ -78,14 +79,28 @@ export function BotCard({ bot, onAddToGroup, onPermanentDeleteConfirm }: BotCard
         );
     }
 
+    const isCustom = bot.personaTemplate === "CUSTOM";
+    const customIcon = isCustom && bot.personaIcon ? bot.personaIcon : null;
+    const customColor = isCustom && bot.personaColor ? bot.personaColor : null;
+
     return (
         <Link to="/bots/$botId" params={{ botId: String(bot.id) }} className="group block">
             <Card hoverable padding="none">
                 <div className="p-5">
                     <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-10 h-10 rounded-xl bg-primary-50 dark:bg-primary-500/15 flex items-center justify-center shrink-0">
-                                <SmileSquare size={20} className="text-primary-500" />
+                            <div
+                                className={cn(
+                                    "w-10 h-10 rounded-xl flex items-center justify-center shrink-0",
+                                    customIcon ? "text-xl" : "",
+                                    !customColor && "bg-primary-50 dark:bg-primary-500/15",
+                                )}
+                                style={customColor ? { backgroundColor: `${customColor}20` } : undefined}
+                            >
+                                {customIcon
+                                    ? customIcon
+                                    : <SmileSquare size={20} className="text-primary-500" />
+                                }
                             </div>
                             <div className="min-w-0">
                                 <div className="text-sm font-semibold text-text-primary truncate">

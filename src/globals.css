@@ -521,3 +521,35 @@ select {
         scroll-behavior: auto !important;
     }
 }
+
+/* ── Custom Persona Magic Effect ─────────────────────────────────────────── */
+
+@keyframes magic-shimmer {
+    0%   { background-position: -200% center; opacity: 0.7; }
+    50%  { opacity: 1; }
+    100% { background-position: 200% center; opacity: 0.7; }
+}
+
+@keyframes magic-pulse-border {
+    0%, 100% { opacity: 0.6; }
+    50%       { opacity: 1; }
+}
+
+@keyframes magic-float-particle {
+    0%   { transform: translateY(0) scale(1);   opacity: 0; }
+    20%  { opacity: 1; }
+    100% { transform: translateY(-60px) scale(0.3); opacity: 0; }
+}
+
+@utility animate-magic-shimmer {
+    background: linear-gradient(
+            90deg,
+            transparent 0%,
+            rgba(139, 92, 246, 0.15) 25%,
+            rgba(217, 70, 239, 0.20) 50%,
+            rgba(139, 92, 246, 0.15) 75%,
+            transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: magic-shimmer 1.6s var(--ease-linear) infinite;
+}

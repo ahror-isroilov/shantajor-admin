@@ -38,6 +38,8 @@ export {
     useVerifyBot,
     useBotStyles,
     useUpdateBotConfig,
+    useOptimizePersonaDescription,
+    useGeneratePersona,
     useBotKnowledgeSummary,
     useInfiniteKnowledge,
     useUpsertKnowledge,

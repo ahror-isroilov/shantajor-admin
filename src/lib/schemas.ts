@@ -346,6 +346,9 @@ export const RegisteredBotSchema = z.object({
     groupTitle: z.string().nullable(),
     onboardingStatus: OnboardingStatus,
     registeredAt: z.string(),
+    // Custom persona visual fields — null for non-CUSTOM or before first generation
+    personaIcon: z.string().nullable().optional(),
+    personaColor: z.string().nullable().optional(),
 });
 
 export const RegisteredBotDetailSchema = z.object({
@@ -362,12 +365,27 @@ export const RegisteredBotDetailSchema = z.object({
     fixSteps: z.array(z.string()),
     lastVerifiedAt: z.string().nullable(),
     registeredAt: z.string(),
-    // New config fields
     communicationStyle: CommunicationStyle.nullable().optional(),
     businessName: z.string().nullable().optional(),
     businessDescription: z.string().nullable().optional(),
     escalationContact: z.string().nullable().optional(),
     customInstructions: z.string().nullable().optional(),
+    // Custom persona fields (null for non-CUSTOM personas)
+    personaDescription: z.string().nullable().optional(),
+    personaIcon: z.string().nullable().optional(),
+    personaColor: z.string().nullable().optional(),
+});
+
+export const OptimizePersonaDescriptionSchema = z.object({
+    description: z.string().min(1),
+});
+
+export const OptimizePersonaDescriptionResponseSchema = z.object({
+    optimizedDescription: z.string(),
+});
+
+export const GeneratePersonaSchema = z.object({
+    description: z.string().min(1),
 });
 
 export const RegisterBotSchema = z.object({

@@ -46,6 +46,9 @@ import {
     UpdateBotSchema,
     SetupInstructionsSchema,
     VerifyBotResponseSchema,
+    OptimizePersonaDescriptionSchema,
+    OptimizePersonaDescriptionResponseSchema,
+    GeneratePersonaSchema,
     InsightsSummarySchema,
     UnansweredMessageSchema,
     TopQuestionSchema,
@@ -117,6 +120,9 @@ export type MediaPage = z.infer<typeof MediaPageSchema>;
 // Bots
 export type RegisteredBot = z.infer<typeof RegisteredBotSchema>;
 export type RegisteredBotDetail = z.infer<typeof RegisteredBotDetailSchema>;
+export type OptimizePersonaDescription = z.infer<typeof OptimizePersonaDescriptionSchema>;
+export type OptimizePersonaDescriptionResponse = z.infer<typeof OptimizePersonaDescriptionResponseSchema>;
+export type GeneratePersona = z.infer<typeof GeneratePersonaSchema>;
 export type RegisterBot = z.infer<typeof RegisterBotSchema>;
 export type UpdateBot = z.infer<typeof UpdateBotSchema>;
 export type SetupInstructions = z.infer<typeof SetupInstructionsSchema>;

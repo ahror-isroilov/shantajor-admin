@@ -476,3 +476,30 @@ export function useInsightsSentiment(botId: number, days = 30) {
         enabled: !!botId,
     });
 }
+export function useOptimizePersonaDescription(botId: number) {
+    return useMutation({
+        mutationFn: async (description: string): Promise<import("@/lib/types").OptimizePersonaDescriptionResponse> => {
+            try {
+                return await api
+                    .post(`admin/bots/${botId}/persona/optimize-description`, { json: { description } })
+                    .json();
+            } catch (error) { return handleApiError(error); }
+        },
+    });
+}
+
+export function useGeneratePersona(botId: number) {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: async (description: string): Promise<import("@/lib/types").RegisteredBotDetail> => {
+            try {
+                return await api
+                    .post(`admin/bots/${botId}/persona/generate`, { json: { description } })
+                    .json();
+            } catch (error) { return handleApiError(error); }
+        },
+        onSuccess: (updatedBot) => {
+            qc.setQueryData(queryKeys.bots.detail(botId), updatedBot);
+        },
+    });
+}

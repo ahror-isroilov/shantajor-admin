@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { NotebookMinimalistic, SettingsMinimalistic, SmileSquare, TrashBinMinimalistic } from "@solar-icons/react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useForm, Controller } from "react-hook-form";
@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
     ArrowLeft, Bot,
     Users2, Save, RefreshCw,
-    CheckCircle2, Circle, ArrowRight, X, Pencil,
+    CheckCircle2, Circle, ArrowRight, X, Pencil, Sparkles,
 } from "lucide-react";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -21,11 +21,11 @@ import {
 } from "@/components/ui/dialog";
 import {
     AddGroupDialog, FixStepsAccordion, OnboardingStatusBadge,
-    PersonaDisplay, PersonaPicker,
+    PersonaDisplay, PersonaPicker, PERSONAS, PATTERN_MAP,
 } from "@/components/bots";
 import {
     useBotDetail, useUpdateBot, useDeleteBot, useVerifyBot,
-    useBotStyles, useUpdateBotConfig,
+    useBotStyles, useUpdateBotConfig, useOptimizePersonaDescription, useGeneratePersona,
 } from "@/hooks";
 import { useAuth } from "@/lib/auth";
 import { UpdateBotSchema, BotConfigSchema } from "@/lib/schemas";
@@ -129,6 +129,272 @@ function BotSetupBanner({
     );
 }
 
+function MagicParticle({ style }: { style: React.CSSProperties }) {
+    return (
+        <div
+            className="absolute w-1.5 h-1.5 rounded-full pointer-events-none"
+            style={{
+                background: "radial-gradient(circle, #d946ef, #7c3aed)",
+                animation: `magic-float-particle ${0.8 + Math.random() * 0.6}s ease-out forwards`,
+                ...style,
+            }}
+        />
+    );
+}
+
+function CustomPersonaEditor({
+                                 bot,
+                                 onMagick,
+                             }: {
+    bot: NonNullable<ReturnType<typeof useBotDetail>["data"]>;
+    onMagick?: (active: boolean) => void;
+}) {
+    const { t } = useTranslation();
+    const { user } = useAuth();
+    const { impact } = useHaptics();
+    const isEnterprise = user?.plan === "ENTERPRISE";
+
+    const [description, setDescription] = useState(bot.personaDescription ?? "");
+    const [isEditing, setIsEditing] = useState(false);
+    const [isMagicking, setIsMagicking] = useState(false);
+    const [particles, setParticles] = useState<{ id: number; x: number; y: number }[]>([]);
+    const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const panelRef = useRef<HTMLDivElement>(null);
+    const particleIdRef = useRef(0);
+
+    const optimize = useOptimizePersonaDescription(bot.id);
+    const generate = useGeneratePersona(bot.id);
+
+    const hasGenerated = !!(bot.personaIcon && bot.personaColor);
+    const savedDescription = bot.personaDescription ?? "";
+    const isDirty = description.trim() !== savedDescription.trim();
+    // For first-time generation allow submit even if not dirty (nothing was saved yet)
+    const canSubmit = description.trim().length > 0 && isEnterprise && (!hasGenerated || isDirty);
+
+    // Keep description in sync when bot updates after generation
+    useEffect(() => {
+        if (bot.personaDescription && !isEditing) {
+            setDescription(bot.personaDescription);
+        }
+    }, [bot.personaDescription, isEditing]);
+
+    const handleTapReadonly = () => {
+        setIsEditing(true);
+        setTimeout(() => textareaRef.current?.focus(), 50);
+    };
+
+    const handleOptimize = () => {
+        if (!canSubmit || optimize.isPending || generate.isPending) return;
+        impact("medium");
+        optimize.mutate(description, {
+            onSuccess: (res) => setDescription(res.optimizedDescription),
+        });
+    };
+
+    const spawnParticles = () => {
+        const panel = panelRef.current;
+        if (!panel) return;
+        const rect = panel.getBoundingClientRect();
+        const newParticles = Array.from({ length: 12 }, () => ({
+            id: particleIdRef.current++,
+            x: Math.random() * rect.width,
+            y: Math.random() * rect.height,
+        }));
+        setParticles((p) => [...p, ...newParticles]);
+        setTimeout(() => {
+            setParticles((p) => p.filter((pp) => !newParticles.find((np) => np.id === pp.id)));
+        }, 1500);
+    };
+
+    const handleGenerate = () => {
+        if (!canSubmit || generate.isPending) return;
+        impact("heavy");
+        setIsMagicking(true);
+        onMagick?.(true);
+        spawnParticles();
+        generate.mutate(description, {
+            onSettled: () => {
+                setTimeout(() => { setIsMagicking(false); onMagick?.(false); }, 800);
+                setIsEditing(false);
+            },
+        });
+    };
+
+    if (!isEnterprise) {
+        return (
+            <div className="rounded-3xl bg-violet-50 dark:bg-violet-500/10 border border-violet-100 dark:border-violet-500/20 p-5 space-y-2">
+                <div className="flex items-center gap-2">
+                    <span className="text-lg">✨</span>
+                    <p className="text-sm font-semibold text-violet-700 dark:text-violet-400">
+                        {t("customPersona.enterpriseOnly")}
+                    </p>
+                </div>
+                <p className="text-xs text-text-secondary leading-relaxed">
+                    {t("customPersona.enterpriseOnlyDesc")}
+                </p>
+            </div>
+        );
+    }
+
+    return (
+        <div ref={panelRef} className="relative space-y-3 overflow-hidden">
+            {/* Floating magic particles */}
+            {particles.map((p) => (
+                <MagicParticle key={p.id} style={{ left: p.x, top: p.y }} />
+            ))}
+
+            {/* Magic overlay shimmer when generating */}
+            {isMagicking && (
+                <div className="absolute inset-0 z-20 rounded-3xl pointer-events-none animate-magic-shimmer" />
+            )}
+
+            {/* Generated persona card — looks like real persona card */}
+            {hasGenerated && (() => {
+                const personaCfg = PERSONAS.find((p) => p.value === "CUSTOM")!;
+                const Pattern = PATTERN_MAP["CUSTOM"];
+                return (
+                    <div
+                        className="relative overflow-hidden rounded-2xl border-2 px-3.5 py-3 transition-all"
+                        style={{
+                            background: isMagicking
+                                ? `linear-gradient(135deg, ${bot.personaColor}30 0%, ${bot.personaColor}15 100%)`
+                                : `linear-gradient(135deg, ${bot.personaColor}18 0%, ${bot.personaColor}08 100%)`,
+                            borderColor: isMagicking ? bot.personaColor! : `${bot.personaColor}60`,
+                            transition: "all 0.4s ease",
+                        }}
+                    >
+                        {/* Subtle pattern overlay */}
+                        <div className="absolute inset-0 opacity-[0.06] pointer-events-none">
+                            <Pattern />
+                        </div>
+
+                        <div className="relative z-10 flex items-center gap-3">
+                            <div
+                                className="w-9 h-9 rounded-xl flex items-center justify-center text-xl shrink-0"
+                                style={{ background: `${bot.personaColor}22` }}
+                            >
+                                {isMagicking ? "✨" : bot.personaIcon}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                    <span className="text-sm font-bold text-text-primary leading-tight">
+                                        {isMagicking ? t("customPersona.generating") : t("customPersona.generatedLabel")}
+                                    </span>
+                                    <span
+                                        className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full"
+                                        style={{ backgroundColor: `${bot.personaColor}20`, color: bot.personaColor! }}
+                                    >
+                                        {personaCfg.badge}
+                                    </span>
+                                </div>
+                                <p className="text-[11px] text-text-tertiary mt-0.5 truncate">
+                                    {isMagicking ? "…" : t("customPersona.regenerateHint")}
+                                </p>
+                            </div>
+                            {isMagicking
+                                ? <RefreshCw className="w-4 h-4 text-violet-400 animate-spin shrink-0" />
+                                : <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: bot.personaColor! }} />
+                            }
+                        </div>
+                    </div>
+                );
+            })()}
+
+            {!hasGenerated && !isMagicking && (
+                <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-violet-50 dark:bg-violet-500/10 border border-violet-100 dark:border-violet-500/20">
+                    <span className="text-xl">✨</span>
+                    <div>
+                        <p className="text-sm font-semibold text-violet-700 dark:text-violet-400">
+                            {t("customPersona.notGeneratedTitle")}
+                        </p>
+                        <p className="text-xs text-text-secondary">{t("customPersona.notGeneratedDesc")}</p>
+                    </div>
+                </div>
+            )}
+
+            {/* Text panel — read-only pill OR expanded editor */}
+            <div className="relative">
+                {!isEditing ? (
+                    // Collapsed read-only — tap to edit
+                    <button
+                        type="button"
+                        onClick={handleTapReadonly}
+                        className="w-full text-left px-4 py-3.5 rounded-2xl border border-border-subtle bg-black/[0.02] dark:bg-white/[0.03] active:bg-black/[0.05] dark:active:bg-white/[0.06] transition-colors"
+                    >
+                        <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest mb-1">
+                            {t("customPersona.descriptionLabel")}
+                        </p>
+                        {description ? (
+                            <p className="text-sm text-text-primary leading-relaxed line-clamp-2">
+                                {description}
+                            </p>
+                        ) : (
+                            <p className="text-sm text-text-tertiary">{t("customPersona.descriptionPlaceholder")}</p>
+                        )}
+                        <p className="text-[10px] text-text-tertiary/70 mt-2">
+                            {t("customPersona.tapToEdit")}
+                        </p>
+                    </button>
+                ) : (
+                    // Expanded editor
+                    <div className="relative rounded-2xl border border-primary-300 dark:border-primary-600 bg-white dark:bg-white/[0.04] overflow-hidden shadow-sm shadow-primary-100 dark:shadow-none">
+                        <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest pt-3.5 px-4 mb-1">
+                            {t("customPersona.descriptionLabel")}
+                        </p>
+                        <textarea
+                            ref={textareaRef}
+                            value={description}
+                            onChange={(e) => setDescription(e.target.value)}
+                            placeholder={t("customPersona.descriptionPlaceholder")}
+                            rows={6}
+                            onBlur={() => setTimeout(() => setIsEditing(false), 150)}
+                            className="w-full px-4 pb-12 pt-1 text-sm text-text-primary placeholder:text-text-tertiary bg-transparent resize-none outline-none"
+                        />
+
+                        {/* Minimalist optimize button — bottom right of editor */}
+                        <div className="absolute bottom-2 right-2">
+                            <button
+                                type="button"
+                                onMouseDown={(e) => e.preventDefault()}
+                                onClick={handleOptimize}
+                                disabled={!description.trim() || optimize.isPending || generate.isPending}
+                                title={t("customPersona.optimizeBtn")}
+                                className="w-7 h-7 rounded-full flex items-center justify-center border border-black/[0.08] dark:border-white/[0.10] bg-white/70 dark:bg-black/30 backdrop-blur-sm disabled:opacity-30 transition-all active:scale-90"
+                            >
+                                {optimize.isPending
+                                    ? <RefreshCw className="w-3 h-3 text-violet-500 animate-spin" />
+                                    : <Sparkles className="w-3 h-3" style={{ color: "#a855f7" }} />
+                                }
+                            </button>
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            {/* Generate button */}
+            <Button
+                type="button"
+                onClick={handleGenerate}
+                loading={generate.isPending}
+                disabled={!canSubmit || optimize.isPending || isMagicking}
+                className="w-full"
+                style={isMagicking ? {
+                    background: "linear-gradient(90deg, #7c3aed, #d946ef, #7c3aed)",
+                    backgroundSize: "200% 100%",
+                    animation: "magic-shimmer 1s linear infinite",
+                } : undefined}
+            >
+                <span>{isMagicking ? "🪄" : "✨"}</span>
+                {hasGenerated ? t("customPersona.regenerateBtn") : t("customPersona.generateBtn")}
+            </Button>
+
+            {generate.isError && !isMagicking && (
+                <p className="text-xs text-danger px-1">{t("customPersona.generateError")}</p>
+            )}
+        </div>
+    );
+}
+
 function PersonaTab({
                         bot,
                     }: {
@@ -151,6 +417,9 @@ function PersonaTab({
     const handleSave = (data: UpdateBot) => {
         updateBot.mutate(data, { onSuccess: () => setEditing(false) });
     };
+
+    const isCustom = bot.personaTemplate === "CUSTOM";
+    const [isMagicking, setIsMagicking] = useState(false);
 
     return (
         <div className="space-y-4 animate-in">
@@ -195,11 +464,29 @@ function PersonaTab({
                         />
                     </form>
                 ) : (
-                    <PersonaDisplay persona={bot.personaTemplate} />
+                    <PersonaDisplay
+                        persona={bot.personaTemplate}
+                        personaIcon={bot.personaIcon}
+                        personaColor={bot.personaColor}
+                        personaDescription={bot.personaDescription}
+                    />
                 )}
             </Card>
 
-            {styles.length > 0 && (
+            {isCustom && !editing && (
+                <div className="relative overflow-hidden rounded-[calc(var(--radius-card)+4px)]">
+                    {/* Magical shimmer overlay on the whole card */}
+                    {isMagicking && (
+                        <div className="absolute inset-0 z-10 pointer-events-none animate-magic-shimmer rounded-[calc(var(--radius-card)+4px)]" />
+                    )}
+                    <Card>
+                        <CardTitle className="mb-4">{t("customPersona.editorTitle")}</CardTitle>
+                        <CustomPersonaEditor bot={bot} onMagick={setIsMagicking} />
+                    </Card>
+                </div>
+            )}
+
+            {!isCustom && styles.length > 0 && (
                 <form onSubmit={handleStyleSubmit((d) => updateConfig.mutate(d))}>
                     <Card>
                         <div className="flex items-center justify-between mb-4">
