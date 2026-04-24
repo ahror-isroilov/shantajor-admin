@@ -180,7 +180,11 @@ function CustomPersonaEditor({
 
     const handleTapReadonly = () => {
         setIsEditing(true);
-        setTimeout(() => textareaRef.current?.focus(), 50);
+        setTimeout(() => {
+            textareaRef.current?.focus();
+            // Scroll panel into view so keyboard doesn't obscure it on mobile
+            panelRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 50);
     };
 
     const handleOptimize = () => {
@@ -254,12 +258,12 @@ function CustomPersonaEditor({
                 const Pattern = PATTERN_MAP["CUSTOM"];
                 return (
                     <div
-                        className="relative overflow-hidden rounded-2xl border-2 px-3.5 py-3 transition-all"
+                        className="relative overflow-hidden rounded-2xl border px-3.5 py-3 transition-all"
                         style={{
                             background: isMagicking
-                                ? `linear-gradient(135deg, ${bot.personaColor}30 0%, ${bot.personaColor}15 100%)`
-                                : `linear-gradient(135deg, ${bot.personaColor}18 0%, ${bot.personaColor}08 100%)`,
-                            borderColor: isMagicking ? bot.personaColor! : `${bot.personaColor}60`,
+                                ? `linear-gradient(135deg, ${bot.personaColor}20 0%, ${bot.personaColor}10 100%)`
+                                : `linear-gradient(135deg, ${bot.personaColor}12 0%, ${bot.personaColor}06 100%)`,
+                            borderColor: isMagicking ? `${bot.personaColor}80` : `${bot.personaColor}35`,
                             transition: "all 0.4s ease",
                         }}
                     >
@@ -312,63 +316,75 @@ function CustomPersonaEditor({
                 </div>
             )}
 
-            {/* Text panel — read-only pill OR expanded editor */}
-            <div className="relative">
-                {!isEditing ? (
-                    // Collapsed read-only — tap to edit
+            {/* Text panel — unified element that morphs between read and edit states */}
+            <div
+                className={cn(
+                    "relative rounded-2xl border overflow-hidden transition-all duration-300",
+                    isEditing
+                        ? "border-primary-300 dark:border-primary-600 bg-white dark:bg-white/[0.04] shadow-sm shadow-primary-100/50 dark:shadow-none"
+                        : "border-border-subtle bg-black/[0.02] dark:bg-white/[0.03]",
+                )}
+            >
+                <p className="text-[11px] font-semibold text-text-secondary uppercase tracking-widest pt-3.5 px-4 mb-1 select-none">
+                    {t("customPersona.descriptionLabel")}
+                </p>
+
+                {/* Read-only collapsed view — fades out when editing */}
+                <div
+                    className={cn(
+                        "px-4 pb-3 transition-all duration-300",
+                        isEditing ? "opacity-0 max-h-0 pb-0 pointer-events-none overflow-hidden" : "opacity-100 max-h-40",
+                    )}
+                    onClick={handleTapReadonly}
+                    style={{ cursor: "text" }}
+                >
+                    {description ? (
+                        <p className="text-sm text-text-primary leading-relaxed line-clamp-2">{description}</p>
+                    ) : (
+                        <p className="text-sm text-text-secondary">{t("customPersona.descriptionPlaceholder")}</p>
+                    )}
+                    <p className="text-[10px] text-text-tertiary mt-2">{t("customPersona.tapToEdit")}</p>
+                </div>
+
+                {/* Editable textarea — fades in when editing */}
+                <div
+                    className={cn(
+                        "transition-all duration-300",
+                        isEditing ? "opacity-100 max-h-64" : "opacity-0 max-h-0 pointer-events-none overflow-hidden",
+                    )}
+                >
+                    <textarea
+                        ref={textareaRef}
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                        placeholder={t("customPersona.descriptionPlaceholder")}
+                        rows={6}
+                        onBlur={() => setTimeout(() => setIsEditing(false), 150)}
+                        className="w-full px-4 pb-12 pt-1 text-sm text-text-primary placeholder:text-text-tertiary bg-transparent resize-none outline-none"
+                    />
+                </div>
+
+                {/* Optimize button — only visible when editing */}
+                <div
+                    className={cn(
+                        "absolute bottom-2 right-2 transition-all duration-300",
+                        isEditing ? "opacity-100 scale-100" : "opacity-0 scale-75 pointer-events-none",
+                    )}
+                >
                     <button
                         type="button"
-                        onClick={handleTapReadonly}
-                        className="w-full text-left px-4 py-3.5 rounded-2xl border border-border-subtle bg-black/[0.02] dark:bg-white/[0.03] active:bg-black/[0.05] dark:active:bg-white/[0.06] transition-colors"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={handleOptimize}
+                        disabled={!description.trim() || optimize.isPending || generate.isPending}
+                        title={t("customPersona.optimizeBtn")}
+                        className="w-7 h-7 rounded-full flex items-center justify-center border border-black/[0.08] dark:border-white/[0.10] bg-white/70 dark:bg-black/30 backdrop-blur-sm disabled:opacity-30 transition-all active:scale-90"
                     >
-                        <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest mb-1">
-                            {t("customPersona.descriptionLabel")}
-                        </p>
-                        {description ? (
-                            <p className="text-sm text-text-primary leading-relaxed line-clamp-2">
-                                {description}
-                            </p>
-                        ) : (
-                            <p className="text-sm text-text-tertiary">{t("customPersona.descriptionPlaceholder")}</p>
-                        )}
-                        <p className="text-[10px] text-text-tertiary/70 mt-2">
-                            {t("customPersona.tapToEdit")}
-                        </p>
+                        {optimize.isPending
+                            ? <RefreshCw className="w-3 h-3 text-violet-500 animate-spin" />
+                            : <Sparkles className="w-3 h-3" style={{ color: "#a855f7" }} />
+                        }
                     </button>
-                ) : (
-                    // Expanded editor
-                    <div className="relative rounded-2xl border border-primary-300 dark:border-primary-600 bg-white dark:bg-white/[0.04] overflow-hidden shadow-sm shadow-primary-100 dark:shadow-none">
-                        <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest pt-3.5 px-4 mb-1">
-                            {t("customPersona.descriptionLabel")}
-                        </p>
-                        <textarea
-                            ref={textareaRef}
-                            value={description}
-                            onChange={(e) => setDescription(e.target.value)}
-                            placeholder={t("customPersona.descriptionPlaceholder")}
-                            rows={6}
-                            onBlur={() => setTimeout(() => setIsEditing(false), 150)}
-                            className="w-full px-4 pb-12 pt-1 text-sm text-text-primary placeholder:text-text-tertiary bg-transparent resize-none outline-none"
-                        />
-
-                        {/* Minimalist optimize button — bottom right of editor */}
-                        <div className="absolute bottom-2 right-2">
-                            <button
-                                type="button"
-                                onMouseDown={(e) => e.preventDefault()}
-                                onClick={handleOptimize}
-                                disabled={!description.trim() || optimize.isPending || generate.isPending}
-                                title={t("customPersona.optimizeBtn")}
-                                className="w-7 h-7 rounded-full flex items-center justify-center border border-black/[0.08] dark:border-white/[0.10] bg-white/70 dark:bg-black/30 backdrop-blur-sm disabled:opacity-30 transition-all active:scale-90"
-                            >
-                                {optimize.isPending
-                                    ? <RefreshCw className="w-3 h-3 text-violet-500 animate-spin" />
-                                    : <Sparkles className="w-3 h-3" style={{ color: "#a855f7" }} />
-                                }
-                            </button>
-                        </div>
-                    </div>
-                )}
+                </div>
             </div>
 
             {/* Generate button */}

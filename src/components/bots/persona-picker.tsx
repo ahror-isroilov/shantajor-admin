@@ -487,12 +487,12 @@ export function PersonaDisplay({
     return (
         <div
             className={cn(
-                "relative overflow-hidden rounded-2xl border-2 px-3.5 py-3",
+                "relative overflow-hidden rounded-2xl border px-3.5 py-3",
                 isCustomWithVisual ? "" : `${p.bg} ${p.selectedBorder}`,
             )}
             style={isCustomWithVisual ? {
-                background: `linear-gradient(135deg, ${personaColor}18 0%, ${personaColor}08 100%)`,
-                borderColor: personaColor,
+                background: `linear-gradient(135deg, ${personaColor}12 0%, ${personaColor}06 100%)`,
+                borderColor: `${personaColor}40`,
             } : undefined}
         >
             {!isCustomWithVisual && <Pattern />}
