@@ -17,3 +17,17 @@ export function usePlatformAnalytics() {
         refetchInterval: 1000 * 60 * 5,
     });
 }
+export function useGeminiKeys() {
+    return useQuery({
+        queryKey: ["analytics", "gemini-keys"],
+        queryFn: async (): Promise<import("@/lib/types").KeyStat[]> => {
+            try {
+                return await api.get("admin/analytics/gemini-keys").json();
+            } catch (error) {
+                return handleApiError(error);
+            }
+        },
+        staleTime: 0,
+        refetchInterval: 10_000,
+    });
+}

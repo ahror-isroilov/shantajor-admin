@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { TokenUsageBar } from "@/components/ui/token-usage-bar";
 import { cn } from "@/lib/utils";
 import {AddCircle, AltArrowRight, DangerTriangle, Restart, SmileSquare, TrashBinMinimalistic} from "@solar-icons/react";
 import { formatDistanceToNow } from "date-fns";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { OnboardingStatusBadge } from "./onboarding-status-badge";
 import { useReactivateBot } from "@/hooks";
 import type { RegisteredBot } from "@/lib/types";
+import {Link} from "@tanstack/react-router";
 
 
 
@@ -168,6 +169,7 @@ export function BotCard({ bot, onAddToGroup, onPermanentDeleteConfirm }: BotCard
                     <div className="text-[11px] text-text-tertiary mt-3">
                         {t("botCard.registered", { date: formatDistanceToNow(new Date(bot.registeredAt), { addSuffix: true }) })}
                     </div>
+                    <TokenUsageBar tokenUsage={bot.tokenUsage} compact />
                 </div>
             </Card>
         </Link>

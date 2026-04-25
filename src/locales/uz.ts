@@ -97,6 +97,15 @@ const uz = {
             intentChitChat: "Suhbat",
             intentOther: "Boshqa",
             handoffSub: "{{rate}}% topshirildi",
+            geminiKeys: "Gemini API kalitlari",
+            inFlight: "so'rov",
+            tokens24h: "token/24s",
+            keyStatus: {
+                active: "Faol",
+                near: "Chegaraga yaqin",
+                limited: "Cheklangan",
+                cooldown: "Kutish",
+            },
         },
         customerMood: "Mijoz kayfiyati",
         moodSubtitle: "30 kunlik kayfiyat",
@@ -889,6 +898,9 @@ const uz = {
         responseRateLabel: "Javob darajasi",
         modeDetected: "AI tomonidan aniqlandi",
         modeOverride: "Qo'lda o'zgartirish",
+    },
+    tokenUsage: {
+        cooldown: "Sovutish",
     },
 } as const;
 

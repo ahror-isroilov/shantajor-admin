@@ -97,6 +97,15 @@ const ru = {
             intentChitChat: "Болтовня",
             intentOther: "Прочее",
             handoffSub: "{{rate}}% передано",
+            geminiKeys: "Gemini API ключи",
+            inFlight: "запрос",
+            tokens24h: "токенов/24ч",
+            keyStatus: {
+                active: "Активен",
+                near: "Почти предел",
+                limited: "Ограничен",
+                cooldown: "Ожидание",
+            },
         },
         customerMood: "Настроение клиентов",
         moodSubtitle: "Тренд за 30 дней",
@@ -889,6 +898,9 @@ const ru = {
         responseRateLabel: "Частота ответов",
         modeDetected: "Определено AI",
         modeOverride: "Изменить вручную",
+    },
+    tokenUsage: {
+        cooldown: "Охлаждение",
     },
 } as const;
 

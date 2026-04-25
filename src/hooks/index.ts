@@ -1,5 +1,5 @@
 export { useAnalyticsSummary } from "./use-analytics";
-export { usePlatformAnalytics } from "./use-platform-analytics";
+export { usePlatformAnalytics, useGeminiKeys } from "./use-platform-analytics";
 
 export {
     useGroups,

@@ -108,6 +108,25 @@ export const AnalyticsSummarySchema = z.object({
 });
 
 
+export const TokenUsageSchema = z.object({
+    tokensUsed24h: z.number(),
+    tokenBudget24h: z.number(),
+    usagePct: z.number(),
+    inCooldown: z.boolean(),
+    cooldownRemainingMs: z.number(),
+});
+
+export const KeyStatSchema = z.object({
+    keyHash: z.string(),
+    rpm: z.number(),
+    rpmLimit: z.number(),
+    inFlight: z.number(),
+    backingOff: z.boolean(),
+    backOffRemainingMs: z.number(),
+    promptTokens24h: z.number(),
+    outputTokens24h: z.number(),
+});
+
 export const TopOwnerSchema = z.object({
     ownerId: z.number(),
     displayName: z.string(),
@@ -143,6 +162,7 @@ export const PlatformAnalyticsSchema = z.object({
     handoffRatePct7d: z.number(),
     intentDistribution7d: z.record(z.string(), z.number()),
     topOwners: z.array(TopOwnerSchema),
+    geminiKeys: z.array(KeyStatSchema).optional().default([]),
 });
 
 export const SubscriptionSchema = z.object({
@@ -168,6 +188,7 @@ export const GroupSummarySchema = z.object({
     onboardingStatus: OnboardingStatus.optional().default("pending"),
     onboardingNotes: z.string().nullable().optional(),
     lastVerifiedAt: z.string().nullable().optional(),
+    tokenUsage: TokenUsageSchema.nullable().optional(),
 });
 
 export const GroupDetailSchema = GroupSummarySchema.extend({
@@ -353,6 +374,7 @@ export const RegisteredBotSchema = z.object({
     personaIcon: z.string().nullable().optional(),
     personaColor: z.string().nullable().optional(),
     personaDescription: z.string().nullable().optional(),
+    tokenUsage: TokenUsageSchema.nullable().optional(),
 });
 
 export const RegisteredBotDetailSchema = z.object({

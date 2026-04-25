@@ -12,7 +12,7 @@ import {
     useAnalyticsSummary, usePlatformAnalytics, useBots,
     useInsightsSummary, useInsightsUnanswered,
     useInsightsTopQuestions, useInsightsHandoff,
-    useInsightsSentiment, useTabTransition,
+    useInsightsSentiment, useTabTransition, useGeminiKeys,
 } from "@/hooks";
 import { useAuth } from "@/lib/auth";
 import { useTranslation } from "react-i18next";
@@ -722,6 +722,7 @@ function IntentBar({ distribution }: { distribution: Record<string, number> }) {
 function SuperAdminDashboard() {
     const { t } = useTranslation();
     const { data, isLoading, isFetching } = usePlatformAnalytics();
+    const { data: geminiKeys = [] } = useGeminiKeys();
 
     const hasAlerts = data && (
         data.blockedGroups > 0 || data.blockedBots > 0 ||
@@ -921,6 +922,54 @@ function SuperAdminDashboard() {
                                 )}
                             </div>
                         ))}
+                    </div>
+                </div>
+            )}
+
+            {/* Gemini API Keys live table */}
+            {geminiKeys.length > 0 && (
+                <div>
+                    <SectionHead label={t("dashboard.superAdmin.geminiKeys")} />
+                    <div className="rounded-3xl overflow-hidden divide-y divide-black/[0.05] dark:divide-white/[0.06] bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.06]">
+                        {geminiKeys.map((key) => {
+                            const statusLabel = key.backingOff ? "cooldown"
+                                : key.rpm >= key.rpmLimit ? "limited"
+                                    : key.rpm >= key.rpmLimit * 0.8 ? "near"
+                                        : "active";
+                            const statusColor = {
+                                cooldown: "text-warning bg-warning/10",
+                                limited:  "text-danger bg-danger/10",
+                                near:     "text-warning bg-warning/10",
+                                active:   "text-success bg-success/10",
+                            }[statusLabel];
+                            const totalTokens = key.promptTokens24h + key.outputTokens24h;
+                            const formattedTokens = totalTokens >= 1_000_000
+                                ? `${(totalTokens / 1_000_000).toFixed(1)}M`
+                                : `${Math.round(totalTokens / 1_000)}K`;
+                            return (
+                                <div key={key.keyHash} className="px-4 py-3 flex items-center gap-3">
+                                    <div className="flex-1 min-w-0">
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-xs font-mono font-semibold text-text-primary">{key.keyHash}</span>
+                                            <span className={`text-[9px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded-full ${statusColor}`}>
+                                                {t(`dashboard.superAdmin.keyStatus.${statusLabel}`)}
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center gap-3 mt-1">
+                                            <span className="text-[10px] text-text-tertiary">{key.rpm}/{key.rpmLimit} RPM</span>
+                                            <span className="text-[10px] text-text-tertiary">{key.inFlight} {t("dashboard.superAdmin.inFlight")}</span>
+                                            <span className="text-[10px] text-text-tertiary">{formattedTokens} {t("dashboard.superAdmin.tokens24h")}</span>
+                                        </div>
+                                        <div className="h-1 mt-1.5 rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
+                                            <div
+                                                className={`h-full rounded-full transition-all duration-500 ${key.backingOff ? "bg-danger" : key.rpm >= key.rpmLimit ? "bg-danger" : key.rpm >= key.rpmLimit * 0.8 ? "bg-warning" : "bg-success"}`}
+                                                style={{ width: `${Math.min(100, key.rpmLimit > 0 ? (key.rpm / key.rpmLimit) * 100 : 0)}%` }}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
             )}

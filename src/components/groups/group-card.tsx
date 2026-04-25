@@ -4,6 +4,7 @@ import {Users, ChevronRight, Scroll, AlertTriangle} from "lucide-react";
 import {Card} from "@/components/ui/card";
 import {Badge} from "@/components/ui/badge";
 import {MoodBadge} from "./mood-badge";
+import {TokenUsageBar} from "@/components/ui/token-usage-bar";
 import {cn} from "@/lib/utils";
 import type {GroupSummary} from "@/lib/types";
 import {useHaptics} from "@/hooks/use-haptics.ts";
@@ -109,6 +110,7 @@ export function GroupCard({group}: GroupCardProps) {
               </span>
                         )}
                     </div>
+                    <TokenUsageBar tokenUsage={group.tokenUsage} compact />
                 </div>
             </Card>
         </Link>

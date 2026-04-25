@@ -24,6 +24,8 @@ import {
     MiniAppLoginRequestSchema,
     AnalyticsSummarySchema,
     PlatformAnalyticsSchema,
+    TokenUsageSchema,
+    KeyStatSchema,
     TopOwnerSchema,
     PlanLimitsSchema,
     SubscriptionSchema,
@@ -90,6 +92,8 @@ export type Subscription = z.infer<typeof SubscriptionSchema>;
 // Analytics
 export type AnalyticsSummary = z.infer<typeof AnalyticsSummarySchema>;
 export type PlatformAnalytics = z.infer<typeof PlatformAnalyticsSchema>;
+export type TokenUsage = z.infer<typeof TokenUsageSchema>;
+export type KeyStat = z.infer<typeof KeyStatSchema>;
 export type TopOwner = z.infer<typeof TopOwnerSchema>;
 
 // Groups
