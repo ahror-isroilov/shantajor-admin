@@ -926,59 +926,88 @@ function SuperAdminDashboard() {
                 </div>
             )}
 
-            {/* Gemini API Keys live table */}
+            {/* Gemini API Keys live panel */}
             {geminiKeys.length > 0 && (
                 <div>
-                    <SectionHead label={t("dashboard.superAdmin.geminiKeys")} />
-                    <div className="rounded-3xl overflow-hidden divide-y divide-black/[0.05] dark:divide-white/[0.06] bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.06]">
-                        {geminiKeys.map((key) => {
-                            const statusLabel = key.backingOff ? "cooldown"
-                                : key.rpm >= key.rpmLimit ? "limited"
-                                    : key.rpm >= key.rpmLimit * 0.8 ? "near"
-                                        : "active";
-                            const statusColor = {
-                                cooldown: "text-warning bg-warning/10",
-                                limited:  "text-danger bg-danger/10",
-                                near:     "text-warning bg-warning/10",
-                                active:   "text-success bg-success/10",
-                            }[statusLabel];
-                            const totalTokens = key.promptTokens24h + key.outputTokens24h;
-                            const formattedTokens = totalTokens >= 1_000_000
-                                ? `${(totalTokens / 1_000_000).toFixed(1)}M`
-                                : `${Math.round(totalTokens / 1_000)}K`;
-                            return (
-                                <div key={key.keyHash} className="px-4 py-3 flex items-center gap-3">
-                                    <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between mb-2">
+                        <SectionHead label={t("dashboard.superAdmin.geminiKeys")} />
+                        <span className="text-[10px] text-text-tertiary">{t("dashboard.superAdmin.liveRefresh")}</span>
+                    </div>
+                    <Card padding="none">
+                        <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
+                            {geminiKeys.map((key) => {
+                                const statusLabel = key.backingOff ? "cooldown"
+                                    : key.rpm >= key.rpmLimit ? "limited"
+                                        : key.rpm >= key.rpmLimit * 0.8 ? "near"
+                                            : "active";
+                                const statusStyle = {
+                                    cooldown: "text-warning bg-warning/10",
+                                    limited:  "text-danger bg-danger/10",
+                                    near:     "text-warning bg-warning/10",
+                                    active:   "text-success bg-success/10",
+                                }[statusLabel];
+                                const rpmPct = key.rpmLimit > 0 ? Math.min(100, (key.rpm / key.rpmLimit) * 100) : 0;
+                                const rpmBarColor = key.backingOff || key.rpm >= key.rpmLimit ? "bg-danger"
+                                    : key.rpm >= key.rpmLimit * 0.8 ? "bg-warning"
+                                        : "bg-success";
+                                const totalTokens = key.promptTokens24h + key.outputTokens24h;
+                                const fmtTokens = totalTokens >= 1_000_000
+                                    ? `${(totalTokens / 1_000_000).toFixed(1)}M`
+                                    : `${Math.round(totalTokens / 1_000)}K`;
+                                return (
+                                    <div key={key.keyHash} className="px-4 py-3.5 space-y-2">
+                                        {/* Top row: key hash + status + tokens */}
                                         <div className="flex items-center gap-2">
-                                            <span className="text-xs font-mono font-semibold text-text-primary">{key.keyHash}</span>
-                                            <span className={`text-[9px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded-full ${statusColor}`}>
+                                            <span className="text-xs font-mono font-semibold text-text-primary flex-1 truncate">
+                                                {key.keyHash}
+                                            </span>
+                                            <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full shrink-0 ${statusStyle}`}>
                                                 {t(`dashboard.superAdmin.keyStatus.${statusLabel}`)}
                                             </span>
+                                            <span className="text-[11px] text-text-tertiary shrink-0">{fmtTokens}</span>
                                         </div>
-                                        <div className="flex items-center gap-3 mt-1">
-                                            <span className="text-[10px] text-text-tertiary">{key.rpm}/{key.rpmLimit} RPM</span>
-                                            <span className="text-[10px] text-text-tertiary">{key.inFlight} {t("dashboard.superAdmin.inFlight")}</span>
-                                            <span className="text-[10px] text-text-tertiary">{formattedTokens} {t("dashboard.superAdmin.tokens24h")}</span>
+                                        {/* RPM bar */}
+                                        <div className="space-y-1">
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-[10px] text-text-tertiary">
+                                                    {key.rpm} / {key.rpmLimit} RPM
+                                                    {key.inFlight > 0 && (
+                                                        <span className="ml-2 text-primary-500 font-semibold">
+                                                            · {key.inFlight} {t("dashboard.superAdmin.inFlight")}
+                                                        </span>
+                                                    )}
+                                                </span>
+                                                <span className="text-[10px] font-semibold text-text-tertiary">
+                                                    {rpmPct.toFixed(0)}%
+                                                </span>
+                                            </div>
+                                            <div className="h-1 rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
+                                                <div
+                                                    className={`h-full rounded-full transition-all duration-500 ${rpmBarColor}`}
+                                                    style={{ width: `${rpmPct}%` }}
+                                                />
+                                            </div>
                                         </div>
-                                        <div className="h-1 mt-1.5 rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
-                                            <div
-                                                className={`h-full rounded-full transition-all duration-500 ${key.backingOff ? "bg-danger" : key.rpm >= key.rpmLimit ? "bg-danger" : key.rpm >= key.rpmLimit * 0.8 ? "bg-warning" : "bg-success"}`}
-                                                style={{ width: `${Math.min(100, key.rpmLimit > 0 ? (key.rpm / key.rpmLimit) * 100 : 0)}%` }}
-                                            />
-                                        </div>
+                                        {key.backingOff && key.backOffRemainingMs > 0 && (
+                                            <p className="text-[10px] text-warning">
+                                                {t("dashboard.superAdmin.backoffRemaining", {
+                                                    time: Math.ceil(key.backOffRemainingMs / 1000) + "s"
+                                                })}
+                                            </p>
+                                        )}
                                     </div>
-                                </div>
-                            );
-                        })}
-                    </div>
+                                );
+                            })}
+                        </div>
+                    </Card>
                 </div>
             )}
 
             {/* Quick nav to Media */}
-            <Link to="/media" className="flex items-center gap-2.5 px-1 py-2 active:opacity-60 transition-opacity">
-                <Gallery size={18} weight="BoldDuotone" className="text-purple-500 shrink-0" />
-                <span className="text-sm font-medium text-text-primary flex-1">{t("nav.media")}</span>
-                <AltArrowRight size={16} className="text-text-tertiary" />
+            <Link to="/media" className="flex items-center gap-3 px-1 py-2.5 active:opacity-60 transition-opacity">
+                <Gallery size={22} weight="BoldDuotone" className="text-purple-500 shrink-0" />
+                <span className="text-base font-semibold text-text-primary flex-1">{t("nav.media")}</span>
+                <AltArrowRight size={18} className="text-text-tertiary" />
             </Link>
         </div>
     );

@@ -2,7 +2,6 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Users2, MessageSquare, Zap, BotIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { PageHeader } from "@/components/ui/page-header";
 import { SkeletonCard } from "@/components/ui/skeleton";
 import { Pagination } from "@/components/ui/pagination";
 import { GroupCard } from "@/components/groups";
@@ -64,16 +63,9 @@ function GroupsPage() {
 
     return (
         <div className={enterClass}>
-            <PageHeader
-                title={t("groups.title")}
-                description={
-                    totalElements > 1
-                        ? t("groups.description_plural", { count: totalElements })
-                        : totalElements === 1
-                            ? t("groups.description_single")
-                            : t("groups.description_empty")
-                }
-                action={
+            <div className="mb-5">
+                <div className="flex items-center justify-between gap-3">
+                    <h1 className="text-xl font-bold text-text-primary font-display">{t("groups.title")}</h1>
                     <ListControls
                         page={params.page ?? 0}
                         size={params.size ?? 10}
@@ -81,8 +73,15 @@ function GroupsPage() {
                         onPageChange={(page) => setParams((p) => ({ ...p, page }))}
                         onSizeChange={(size) => setParams((p) => ({ ...p, size, page: 0 }))}
                     />
-                }
-            />
+                </div>
+                <p className="text-sm text-text-secondary mt-0.5">
+                    {totalElements > 1
+                        ? t("groups.description_plural", { count: totalElements })
+                        : totalElements === 1
+                            ? t("groups.description_single")
+                            : t("groups.description_empty")}
+                </p>
+            </div>
 
             {isLoading && (
                 <div className="space-y-3">

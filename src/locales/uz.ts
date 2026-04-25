@@ -100,6 +100,8 @@ const uz = {
             geminiKeys: "Gemini API kalitlari",
             inFlight: "so'rov",
             tokens24h: "token/24s",
+            liveRefresh: "har 10s yangilanadi",
+            backoffRemaining: "{{time}} kutish",
             keyStatus: {
                 active: "Faol",
                 near: "Chegaraga yaqin",

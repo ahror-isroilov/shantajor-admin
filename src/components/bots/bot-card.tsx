@@ -63,6 +63,7 @@ export function BotCard({ bot, onAddToGroup, onPermanentDeleteConfirm }: BotCard
                     <div className="text-[11px] text-text-tertiary mt-3">
                         {customPersonaLabel ?? (PERSONA_LABELS[bot.personaTemplate] ?? bot.personaTemplate)}
                     </div>
+                    <TokenUsageBar tokenUsage={bot.tokenUsage} compact />
                 </div>
 
                 {/* Actions row — outside the opacity wrapper */}

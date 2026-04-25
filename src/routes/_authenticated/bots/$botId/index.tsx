@@ -455,10 +455,10 @@ function PersonaTab({ bot }: { bot: NonNullable<ReturnType<typeof useBotDetail>[
                     params={{ botId: String(bot.id) }}
                     from="/bots/$botId/"
                     onClick={() => sessionStorage.setItem("nav_dir", "forward")}
-                    className="lg:hidden flex items-center gap-2.5 px-1 py-2 active:opacity-60 transition-opacity">
-                    <NotebookMinimalistic size={18} weight="BoldDuotone" className="text-primary-500 shrink-0" />
-                    <span className="text-sm font-medium text-text-primary flex-1">{t("knowledgeSources.pageTitle")}</span>
-                    <ArrowRight className="w-4 h-4 text-text-tertiary" />
+                    className="lg:hidden flex items-center gap-3 px-1 py-2.5 active:opacity-60 transition-opacity">
+                    <NotebookMinimalistic size={22} weight="BoldDuotone" className="text-primary-500 shrink-0" />
+                    <span className="text-base font-semibold text-text-primary flex-1">{t("knowledgeSources.pageTitle")}</span>
+                    <ArrowRight className="w-5 h-5 text-text-tertiary" />
                 </Link>
             )}
         </div>

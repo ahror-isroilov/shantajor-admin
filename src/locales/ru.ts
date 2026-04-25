@@ -100,6 +100,8 @@ const ru = {
             geminiKeys: "Gemini API ключи",
             inFlight: "запрос",
             tokens24h: "токенов/24ч",
+            liveRefresh: "обновляется каждые 10с",
+            backoffRemaining: "ожидание {{time}}",
             keyStatus: {
                 active: "Активен",
                 near: "Почти предел",
