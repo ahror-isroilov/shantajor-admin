@@ -128,9 +128,9 @@ function UserDetailPage() {
                         <p className="text-sm font-bold text-text-primary truncate">{displayName}</p>
                         <p className="text-xs text-text-tertiary mb-1.5">@{user.username}</p>
                         <div className="flex items-center gap-1.5 flex-wrap">
-                            {isTelegram && (
+                            {isTelegram && user.username && (
                                 <a
-                                    href={`tg://user?id=${user.telegramId}`}
+                                    href={`https://t.me/${user.username}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#2AABEE]/15 text-[#1D8DC0] active:opacity-70 transition-opacity"
