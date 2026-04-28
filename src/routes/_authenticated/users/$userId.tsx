@@ -129,7 +129,16 @@ function UserDetailPage() {
                         <p className="text-xs text-text-tertiary mb-1.5">@{user.username}</p>
                         <div className="flex items-center gap-1.5 flex-wrap">
                             {isTelegram && (
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#2AABEE]/15 text-[#1D8DC0]">Telegram</span>
+                                <a
+                                    href={`tg://user?id=${user.telegramId}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#2AABEE]/15 text-[#1D8DC0] active:opacity-70 transition-opacity"
+                                    onClick={(e) => e.stopPropagation()}
+                                >
+                                    <Send className="w-2.5 h-2.5" />
+                                    Telegram
+                                </a>
                             )}
                             {!user.active && !isPendingDelete && <Badge variant="neutral" dot>{t("users_page.inactive")}</Badge>}
                             {isPendingDelete && <Badge variant="warning" dot>{t("users_page.pendingDelete")}</Badge>}
