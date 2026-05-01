@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/dialog";
 import {
     AddGroupDialog, FixStepsAccordion, OnboardingStatusBadge,
-    PersonaDisplay, PersonaPicker, PATTERN_MAP,
+    PersonaDisplay, PersonaPicker,
 } from "@/components/bots";
 import {
     useBotDetail, useUpdateBot, useDeleteBot, useVerifyBot,
@@ -212,90 +212,64 @@ function CustomPersonaEditor({ bot, onMagick }: {
     })();
 
     return (
-        // pointer-events-none on everything inside while magicking
         <div ref={panelRef} className={cn("relative space-y-3", isMagicking && "pointer-events-none")}>
             {/* Floating particles */}
             {particles.map((p) => (
                 <MagicParticle key={p.id} style={{ left: p.x, top: p.y }} />
             ))}
 
-            {/* Generated persona card */}
-            {hasGenerated ? (
-                <div
-                    className="relative overflow-hidden rounded-2xl border px-4 py-3.5 transition-all duration-400"
-                    style={{
-                        background: isMagicking
-                            ? `linear-gradient(135deg, ${bot.personaColor}20 0%, ${bot.personaColor}10 100%)`
-                            : `linear-gradient(135deg, ${bot.personaColor}12 0%, ${bot.personaColor}06 100%)`,
-                        borderColor: isMagicking ? `${bot.personaColor}80` : `${bot.personaColor}30`,
-                    }}
-                >
-                    <div className="absolute inset-0 opacity-[0.05] pointer-events-none">
-                        {(() => { const P = PATTERN_MAP["CUSTOM"]; return <P />; })()}
-                    </div>
-                    <div className="relative z-10 flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-2xl flex items-center justify-center text-xl shrink-0 font-medium" style={{ background: `${bot.personaColor}20` }}>
-                            {isMagicking ? "🪄" : bot.personaIcon}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                            <p className="text-sm font-bold text-text-primary leading-tight truncate">
-                                {isMagicking ? t("customPersona.generating") : (personaName ?? t("customPersona.generatedLabel"))}
-                            </p>
-                            <p className="text-[11px] mt-0.5 truncate" style={{ color: bot.personaColor! }}>
-                                {isMagicking ? "…" : t("customPersona.tapDescriptionToEdit")}
-                            </p>
-                        </div>
-                        {isMagicking
-                            ? <RefreshCw className="w-4 h-4 text-violet-400 animate-spin shrink-0" />
-                            : <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: bot.personaColor! }} />
-                        }
-                    </div>
-                </div>
-            ) : (
-                !isMagicking && (
-                    <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-violet-50 dark:bg-violet-500/10 border border-violet-100 dark:border-violet-500/20">
-                        <span className="text-xl">✨</span>
-                        <div>
-                            <p className="text-sm font-semibold text-violet-700 dark:text-violet-400">{t("customPersona.notGeneratedTitle")}</p>
-                            <p className="text-xs text-text-secondary">{t("customPersona.notGeneratedDesc")}</p>
-                        </div>
-                    </div>
-                )
-            )}
-
-            {/* Description text panel — morphs between read and edit */}
+            {/* Description text panel — full width, morphs between read and edit */}
             <div className={cn(
-                "relative rounded-3xl border overflow-hidden",
+                "relative rounded-3xl border overflow-hidden w-full",
                 isEditing
                     ? "border-primary-300 dark:border-primary-600 bg-white dark:bg-white/[0.04]"
                     : "border-border-subtle bg-black/[0.02] dark:bg-white/[0.03]",
+                isMagicking && "border-violet-300 dark:border-violet-600",
             )}>
-                {/* Label row — always visible, compact */}
-                <p className="text-[10px] font-bold text-text-secondary uppercase tracking-widest pt-3 px-4 pb-0 select-none">
-                    {t("customPersona.descriptionLabel")}
-                </p>
+                {/* Label row */}
+                <div className="flex items-center justify-between pt-3 px-4 pb-0">
+                    <p className="text-[10px] font-bold text-text-secondary uppercase tracking-widest select-none">
+                        {t("customPersona.descriptionLabel")}
+                    </p>
+                    {hasGenerated && !isMagicking && !isEditing && (
+                        <div className="flex items-center gap-1.5">
+                            <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: bot.personaColor! }} />
+                            <span className="text-[10px] font-medium truncate max-w-[120px]" style={{ color: bot.personaColor! }}>
+                                {personaName ?? t("customPersona.generatedLabel")}
+                            </span>
+                        </div>
+                    )}
+                    {isMagicking && (
+                        <RefreshCw className="w-3.5 h-3.5 text-violet-400 animate-spin shrink-0" />
+                    )}
+                </div>
 
                 {/* Read-only content */}
                 <div
-                    className={cn("px-4 pt-1 transition-all duration-200 ease-out", isEditing ? "max-h-0 opacity-0 overflow-hidden pb-0" : "max-h-24 opacity-100 pb-3")}
+                    className={cn("px-4 pt-2 transition-all duration-200 ease-out", isEditing ? "max-h-0 opacity-0 overflow-hidden pb-0" : "max-h-40 opacity-100 pb-4")}
                     onClick={handleTapReadonly}
                     style={{ cursor: isMagicking ? "default" : "text" }}
                 >
                     {description
-                        ? <p className="text-sm text-text-primary leading-snug line-clamp-2">{description}</p>
+                        ? <p className="text-sm text-text-primary leading-relaxed">{description}</p>
                         : <p className="text-sm text-text-secondary">{t("customPersona.descriptionPlaceholder")}</p>
                     }
-                    {!isMagicking && <p className="text-[10px] text-text-tertiary mt-1.5">{t("customPersona.tapToEdit")}</p>}
+                    {!isMagicking && (
+                        <p className="text-[10px] text-text-tertiary mt-2 flex items-center gap-1">
+                            <Pencil className="w-2.5 h-2.5" />
+                            {t("customPersona.tapToEdit")}
+                        </p>
+                    )}
                 </div>
 
                 {/* Editable textarea */}
-                <div className={cn("transition-all duration-200 ease-out", isEditing ? "max-h-52 opacity-100 pb-10" : "max-h-0 opacity-0 overflow-hidden pointer-events-none")}>
+                <div className={cn("transition-all duration-200 ease-out", isEditing ? "max-h-64 opacity-100 pb-10" : "max-h-0 opacity-0 overflow-hidden pointer-events-none")}>
                     <textarea
                         ref={textareaRef}
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
                         placeholder={t("customPersona.descriptionPlaceholder")}
-                        rows={5}
+                        rows={6}
                         onBlur={() => setTimeout(() => setIsEditing(false), 150)}
                         className="w-full px-4 pt-1 text-sm text-text-primary placeholder:text-text-tertiary bg-transparent resize-none outline-none"
                     />

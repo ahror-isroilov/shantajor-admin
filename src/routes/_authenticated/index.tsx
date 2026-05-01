@@ -13,6 +13,7 @@ import {
     useInsightsSummary, useInsightsUnanswered,
     useInsightsTopQuestions, useInsightsHandoff,
     useInsightsSentiment, useTabTransition, useGeminiKeys,
+    useGeminiKeysDetail, useCreditUsage,
 } from "@/hooks";
 import { useAuth } from "@/lib/auth";
 import { useTranslation } from "react-i18next";
@@ -719,10 +720,64 @@ function IntentBar({ distribution }: { distribution: Record<string, number> }) {
     );
 }
 
+function fmtUsd(v: number) {
+    return `$${v.toFixed(3)}`;
+}
+
+function fmtTokens(n: number) {
+    if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+    if (n >= 1_000) return `${Math.round(n / 1_000)}K`;
+    return String(n);
+}
+
+function CreditChart({ days }: { days: { date: string; costUsd: number }[] }) {
+    if (!days.length) return null;
+    const isDark = document.documentElement.classList.contains("dark");
+    const data = [...days].reverse().map(d => ({
+        date: new Date(d.date).toLocaleDateString(undefined, { month: "short", day: "numeric" }).toUpperCase(),
+        cost: d.costUsd,
+    }));
+    return (
+        <ResponsiveContainer width="100%" height={120}>
+            <AreaChart data={data} margin={{ top: 8, right: 4, left: -8, bottom: 0 }}>
+                <defs>
+                    <linearGradient id="grad-cost" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%"  stopColor="#6366f1" stopOpacity={0.3} />
+                        <stop offset="95%" stopColor="#6366f1" stopOpacity={0.02} />
+                    </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="4 5" stroke="currentColor"
+                               className="text-black/[0.07] dark:text-white/[0.09]" vertical={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 9, fill: "currentColor", opacity: 0.4 }}
+                       tickLine={false} axisLine={false} interval="preserveStartEnd"
+                       className="fill-text-tertiary" />
+                <YAxis tick={{ fontSize: 9, fill: "currentColor", opacity: 0.4 }}
+                       tickLine={false} axisLine={false} className="fill-text-tertiary"
+                       tickFormatter={(v: number) => `$${v.toFixed(2)}`} width={40} />
+                <Tooltip
+                    contentStyle={{
+                        borderRadius: "12px",
+                        border: isDark ? "1px solid rgba(255,255,255,0.09)" : "1px solid rgba(0,0,0,0.07)",
+                        background: isDark ? "rgba(30,30,34,0.97)" : "rgba(255,255,255,0.97)",
+                        fontSize: "12px",
+                        color: isDark ? "#F2F2F4" : "#1C1917",
+                    }}
+                    formatter={(v: number) => [fmtUsd(v), "Cost"]}
+                />
+                <Area type="monotone" dataKey="cost" stroke="#6366f1" strokeWidth={2}
+                      fill="url(#grad-cost)" dot={false} activeDot={{ r: 3, strokeWidth: 0 }} />
+            </AreaChart>
+        </ResponsiveContainer>
+    );
+}
+
 function SuperAdminDashboard() {
     const { t } = useTranslation();
     const { data, isLoading, isFetching } = usePlatformAnalytics();
     const { data: geminiKeys = [] } = useGeminiKeys();
+    const { data: keyDetails = [] } = useGeminiKeysDetail();
+    const { data: creditUsage } = useCreditUsage(30);
+    const [expandedKey, setExpandedKey] = useState<string | null>(null);
 
     const hasAlerts = data && (
         data.blockedGroups > 0 || data.blockedBots > 0 ||
@@ -810,7 +865,7 @@ function SuperAdminDashboard() {
                 </Card>
             </div>
 
-            {/* Bot health — unified compact panel */}
+            {/* Bot health */}
             <div>
                 <SectionHead label={t("dashboard.superAdmin.botHealth")} />
                 <Card>
@@ -828,7 +883,6 @@ function SuperAdminDashboard() {
                             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-danger/10 text-danger">{t("dashboard.superAdmin.blockedBadge", { n: data.blockedBots })}</span>
                         )}
                     </div>
-                    {/* Health bar */}
                     <div className="flex gap-1 h-2 rounded-full overflow-hidden mb-3">
                         {data.healthyBots > 0 && (
                             <div className="bg-success rounded-full" style={{ width: `${(data.healthyBots / data.totalRegisteredBots) * 100}%` }} />
@@ -843,7 +897,6 @@ function SuperAdminDashboard() {
                             <div className="bg-black/[0.06] dark:bg-white/[0.08] rounded-full w-full" />
                         )}
                     </div>
-                    {/* Legend row */}
                     <div className="flex gap-4">
                         <div className="flex items-center gap-1.5">
                             <div className="w-2 h-2 rounded-full bg-success" />
@@ -926,6 +979,37 @@ function SuperAdminDashboard() {
                 </div>
             )}
 
+            {/* Billing overview */}
+            {creditUsage && (
+                <div>
+                    <SectionHead label={t("dashboard.superAdmin.billing")} />
+                    <Card>
+                        <div className="grid grid-cols-3 gap-3 mb-4">
+                            <div>
+                                <p className="text-[10px] text-text-tertiary mb-0.5">{t("dashboard.superAdmin.billingToday")}</p>
+                                <p className="text-base font-bold text-text-primary tabular-nums">
+                                    {fmtUsd(creditUsage.days[0]?.costUsd ?? 0)}
+                                </p>
+                            </div>
+                            <div>
+                                <p className="text-[10px] text-text-tertiary mb-0.5">{t("dashboard.superAdmin.billingAvgDaily")}</p>
+                                <p className="text-base font-bold text-text-primary tabular-nums">
+                                    {fmtUsd(creditUsage.avgDailyCostUsd)}
+                                </p>
+                            </div>
+                            <div>
+                                <p className="text-[10px] text-text-tertiary mb-0.5">{t("dashboard.superAdmin.billingProjected")}</p>
+                                <p className="text-base font-bold text-indigo-500 tabular-nums">
+                                    {fmtUsd(creditUsage.projectedMonthlyUsd)}
+                                </p>
+                            </div>
+                        </div>
+                        <p className="text-[10px] text-text-tertiary mb-2">{t("dashboard.superAdmin.billingChart")}</p>
+                        <CreditChart days={creditUsage.days.slice(0, 30)} />
+                    </Card>
+                </div>
+            )}
+
             {/* Gemini API Keys live panel */}
             {geminiKeys.length > 0 && (
                 <div>
@@ -936,6 +1020,8 @@ function SuperAdminDashboard() {
                     <Card padding="none">
                         <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
                             {geminiKeys.map((key) => {
+                                const detail = keyDetails.find(d => d.keyHash === key.keyHash);
+                                const isExpanded = expandedKey === key.keyHash;
                                 const statusLabel = key.backingOff ? "cooldown"
                                     : key.rpm >= key.rpmLimit ? "limited"
                                         : key.rpm >= key.rpmLimit * 0.8 ? "near"
@@ -951,49 +1037,104 @@ function SuperAdminDashboard() {
                                     : key.rpm >= key.rpmLimit * 0.8 ? "bg-warning"
                                         : "bg-success";
                                 const totalTokens = key.promptTokens24h + key.outputTokens24h;
-                                const fmtTokens = totalTokens >= 1_000_000
-                                    ? `${(totalTokens / 1_000_000).toFixed(1)}M`
-                                    : `${Math.round(totalTokens / 1_000)}K`;
+
                                 return (
-                                    <div key={key.keyHash} className="px-4 py-3.5 space-y-2">
-                                        {/* Top row: key hash + status + tokens */}
-                                        <div className="flex items-center gap-2">
-                                            <span className="text-xs font-mono font-semibold text-text-primary flex-1 truncate">
-                                                {key.keyHash}
-                                            </span>
-                                            <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full shrink-0 ${statusStyle}`}>
-                                                {t(`dashboard.superAdmin.keyStatus.${statusLabel}`)}
-                                            </span>
-                                            <span className="text-[11px] text-text-tertiary shrink-0">{fmtTokens}</span>
-                                        </div>
-                                        {/* RPM bar */}
-                                        <div className="space-y-1">
-                                            <div className="flex items-center justify-between">
-                                                <span className="text-[10px] text-text-tertiary">
-                                                    {key.rpm} / {key.rpmLimit} RPM
-                                                    {key.inFlight > 0 && (
-                                                        <span className="ml-2 text-primary-500 font-semibold">
-                                                            · {key.inFlight} {t("dashboard.superAdmin.inFlight")}
-                                                        </span>
-                                                    )}
+                                    <div key={key.keyHash}>
+                                        <button
+                                            onClick={() => setExpandedKey(isExpanded ? null : key.keyHash)}
+                                            className="w-full px-4 py-3.5 space-y-2 text-left"
+                                        >
+                                            <div className="flex items-center gap-2">
+                                                <span className="text-xs font-mono font-semibold text-text-primary flex-1 truncate">
+                                                    {key.keyHash}
                                                 </span>
-                                                <span className="text-[10px] font-semibold text-text-tertiary">
-                                                    {rpmPct.toFixed(0)}%
+                                                <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full shrink-0 ${statusStyle}`}>
+                                                    {t(`dashboard.superAdmin.keyStatus.${statusLabel}`)}
                                                 </span>
+                                                <span className="text-[11px] text-text-tertiary shrink-0 tabular-nums">
+                                                    {fmtTokens(totalTokens)}
+                                                </span>
+                                                {(key.totalCostUsd24h ?? 0) > 0 && (
+                                                    <span className="text-[11px] font-semibold text-indigo-500 shrink-0 tabular-nums">
+                                                        {fmtUsd(key.totalCostUsd24h ?? 0)}
+                                                    </span>
+                                                )}
                                             </div>
-                                            <div className="h-1 rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
-                                                <div
-                                                    className={`h-full rounded-full transition-all duration-500 ${rpmBarColor}`}
-                                                    style={{ width: `${rpmPct}%` }}
-                                                />
+                                            <div className="space-y-1">
+                                                <div className="flex items-center justify-between">
+                                                    <span className="text-[10px] text-text-tertiary">
+                                                        {key.rpm} / {key.rpmLimit} RPM
+                                                        {key.inFlight > 0 && (
+                                                            <span className="ml-2 text-primary-500 font-semibold">
+                                                                · {key.inFlight} {t("dashboard.superAdmin.inFlight")}
+                                                            </span>
+                                                        )}
+                                                    </span>
+                                                    <span className="text-[10px] font-semibold text-text-tertiary">
+                                                        {rpmPct.toFixed(0)}%
+                                                    </span>
+                                                </div>
+                                                <div className="h-1 rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
+                                                    <div
+                                                        className={`h-full rounded-full transition-all duration-500 ${rpmBarColor}`}
+                                                        style={{ width: `${rpmPct}%` }}
+                                                    />
+                                                </div>
                                             </div>
-                                        </div>
-                                        {key.backingOff && key.backOffRemainingMs > 0 && (
-                                            <p className="text-[10px] text-warning">
-                                                {t("dashboard.superAdmin.backoffRemaining", {
-                                                    time: Math.ceil(key.backOffRemainingMs / 1000) + "s"
-                                                })}
-                                            </p>
+                                            {key.backingOff && key.backOffRemainingMs > 0 && (
+                                                <p className="text-[10px] text-warning">
+                                                    {t("dashboard.superAdmin.backoffRemaining", {
+                                                        time: Math.ceil(key.backOffRemainingMs / 1000) + "s"
+                                                    })}
+                                                </p>
+                                            )}
+                                        </button>
+
+                                        {/* Expanded model breakdown */}
+                                        {isExpanded && (
+                                            <div className="px-4 pb-4 space-y-3 bg-black/[0.015] dark:bg-white/[0.02]">
+                                                {/* Projected cost from detail endpoint */}
+                                                {detail && (
+                                                    <div className="flex items-center gap-4 pt-1">
+                                                        <div>
+                                                            <p className="text-[10px] text-text-tertiary">{t("dashboard.superAdmin.billingProjected")}</p>
+                                                            <p className="text-xs font-bold text-indigo-500 tabular-nums">{fmtUsd(detail.projectedCostUsdMonth)}</p>
+                                                        </div>
+                                                    </div>
+                                                )}
+
+                                                {/* Per-model rows */}
+                                                {(key.modelBreakdown ?? []).length > 0 && (
+                                                    <div className="space-y-2">
+                                                        {(key.modelBreakdown ?? []).map(m => (
+                                                            <div key={m.modelId} className="rounded-xl bg-black/[0.03] dark:bg-white/[0.04] px-3 py-2.5 space-y-1.5">
+                                                                <div className="flex items-center justify-between">
+                                                                    <span className="text-[11px] font-semibold text-text-primary truncate">{m.modelId}</span>
+                                                                    <span className="text-[11px] font-bold text-indigo-500 tabular-nums shrink-0 ml-2">{fmtUsd(m.estimatedCostUsd)}</span>
+                                                                </div>
+                                                                <div className="grid grid-cols-3 gap-2">
+                                                                    <div>
+                                                                        <p className="text-[9px] text-text-tertiary">Prompt</p>
+                                                                        <p className="text-[11px] font-medium text-text-primary tabular-nums">{fmtTokens(m.promptTokens)}</p>
+                                                                    </div>
+                                                                    <div>
+                                                                        <p className="text-[9px] text-text-tertiary">Output</p>
+                                                                        <p className="text-[11px] font-medium text-text-primary tabular-nums">{fmtTokens(m.outputTokens)}</p>
+                                                                    </div>
+                                                                    <div>
+                                                                        <p className="text-[9px] text-text-tertiary flex items-center gap-1">
+                                                                            {t("dashboard.superAdmin.searchTokens")}
+                                                                            <span title={t("dashboard.superAdmin.searchTokensHint")} className="cursor-help opacity-50">ⓘ</span>
+                                                                        </p>
+                                                                        <p className="text-[11px] font-medium text-text-tertiary tabular-nums">{fmtTokens(m.searchTokens)}</p>
+                                                                    </div>
+                                                                </div>
+                                                                <p className="text-[9px] text-text-tertiary">{t("dashboard.superAdmin.callCount", { n: m.callCount.toLocaleString() })}</p>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                            </div>
                                         )}
                                     </div>
                                 );
@@ -1012,6 +1153,7 @@ function SuperAdminDashboard() {
         </div>
     );
 }
+
 
 function PlatformPanel({ data, isLoading, isFetching }: {
     data: ReturnType<typeof useAnalyticsSummary>["data"];

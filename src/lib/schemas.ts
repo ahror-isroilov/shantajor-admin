@@ -116,6 +116,15 @@ export const TokenUsageSchema = z.object({
     cooldownRemainingMs: z.number(),
 });
 
+export const ModelUsageSchema = z.object({
+    modelId: z.string(),
+    promptTokens: z.number(),
+    outputTokens: z.number(),
+    searchTokens: z.number(),
+    callCount: z.number(),
+    estimatedCostUsd: z.number(),
+});
+
 export const KeyStatSchema = z.object({
     keyHash: z.string(),
     rpm: z.number(),
@@ -125,6 +134,29 @@ export const KeyStatSchema = z.object({
     backOffRemainingMs: z.number(),
     promptTokens24h: z.number(),
     outputTokens24h: z.number(),
+    circuitState: z.string().optional(),
+    totalCostUsd24h: z.number().optional().default(0),
+    modelBreakdown: z.array(ModelUsageSchema).optional().default([]),
+});
+
+export const ApiKeyDetailSchema = KeyStatSchema.extend({
+    projectedCostUsdMonth: z.number(),
+});
+
+export const CreditDaySchema = z.object({
+    date: z.string(),
+    promptTokens: z.number(),
+    outputTokens: z.number(),
+    searchTokens: z.number(),
+    callCount: z.number(),
+    costUsd: z.number(),
+});
+
+export const CreditUsageSchema = z.object({
+    totalCostUsd: z.number(),
+    avgDailyCostUsd: z.number(),
+    projectedMonthlyUsd: z.number(),
+    days: z.array(CreditDaySchema),
 });
 
 export const TopOwnerSchema = z.object({

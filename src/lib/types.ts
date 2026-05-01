@@ -26,6 +26,10 @@ import {
     PlatformAnalyticsSchema,
     TokenUsageSchema,
     KeyStatSchema,
+    ModelUsageSchema,
+    ApiKeyDetailSchema,
+    CreditUsageSchema,
+    CreditDaySchema,
     TopOwnerSchema,
     PlanLimitsSchema,
     SubscriptionSchema,
@@ -94,6 +98,10 @@ export type AnalyticsSummary = z.infer<typeof AnalyticsSummarySchema>;
 export type PlatformAnalytics = z.infer<typeof PlatformAnalyticsSchema>;
 export type TokenUsage = z.infer<typeof TokenUsageSchema>;
 export type KeyStat = z.infer<typeof KeyStatSchema>;
+export type ModelUsage = z.infer<typeof ModelUsageSchema>;
+export type ApiKeyDetail = z.infer<typeof ApiKeyDetailSchema>;
+export type CreditUsage = z.infer<typeof CreditUsageSchema>;
+export type CreditDay = z.infer<typeof CreditDaySchema>;
 export type TopOwner = z.infer<typeof TopOwnerSchema>;
 
 // Groups

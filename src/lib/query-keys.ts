@@ -2,6 +2,9 @@ export const queryKeys = {
     analytics: {
         summary: () => ["analytics", "summary"] as const,
         platform: () => ["analytics", "platform"] as const,
+        geminiKeys: () => ["analytics", "gemini-keys"] as const,
+        geminiKeysDetail: () => ["analytics", "gemini-keys-detail"] as const,
+        creditUsage: (days: number) => ["analytics", "credit-usage", days] as const,
     },
 
     groups: {
