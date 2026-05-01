@@ -762,7 +762,7 @@ function CreditChart({ days }: { days: { date: string; costUsd: number }[] }) {
                         fontSize: "12px",
                         color: isDark ? "#F2F2F4" : "#1C1917",
                     }}
-                    formatter={(v: number) => [fmtUsd(v), "Cost"]}
+                    formatter={(v) => [fmtUsd(typeof v === "number" ? v : 0), "Cost"]}
                 />
                 <Area type="monotone" dataKey="cost" stroke="#6366f1" strokeWidth={2}
                       fill="url(#grad-cost)" dot={false} activeDot={{ r: 3, strokeWidth: 0 }} />
