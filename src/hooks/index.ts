@@ -53,6 +53,8 @@ export {
     useInsightsTopQuestions,
     useInsightsHandoff,
     useInsightsSentiment,
+    useGetManagedCreationLink,
+    usePollPendingBot,
     type BotListParams,
 } from "./use-bots";
 

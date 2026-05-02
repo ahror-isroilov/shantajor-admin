@@ -22,6 +22,8 @@ import type {
     TopQuestion,
     HandoffMessage,
     SentimentDay,
+    ManagedCreationLinkResponse,
+    PendingPollResponse,
 } from "@/lib/types";
 
 export interface BotListParams {
@@ -520,6 +522,42 @@ export function useGeneratePersona(botId: number) {
         },
         onSuccess: (updatedBot) => {
             qc.setQueryData(queryKeys.bots.detail(botId), updatedBot);
+        },
+    });
+}
+
+export function useGetManagedCreationLink() {
+    return useMutation({
+        mutationFn: async (): Promise<ManagedCreationLinkResponse> => {
+            try {
+                return await api.get("admin/bots/managed-creation-link").json<ManagedCreationLinkResponse>();
+            } catch (error) {
+                return handleApiError(error);
+            }
+        },
+    });
+}
+
+export function usePollPendingBot(pendingId: string | null, enabled: boolean) {
+    const qc = useQueryClient();
+    return useQuery({
+        queryKey: ["pendingBot", pendingId],
+        enabled: enabled && !!pendingId,
+        refetchInterval: (query) => {
+            const status = (query.state.data as PendingPollResponse | undefined)?.status;
+            if (status === "ready") return false;
+            return 2000;
+        },
+        queryFn: async (): Promise<PendingPollResponse> => {
+            try {
+                const data = await api.get(`admin/bots/pending/${pendingId}`).json<PendingPollResponse>();
+                if (data.status === "ready") {
+                    qc.invalidateQueries({ queryKey: queryKeys.bots.all() });
+                }
+                return data;
+            } catch (error) {
+                return handleApiError(error);
+            }
         },
     });
 }

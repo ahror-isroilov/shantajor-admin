@@ -387,9 +387,19 @@ export const BotConfigSchema = z.object({
     businessDescription: z.string().optional(),
     escalationContact: z.string().optional(),
     customInstructions: z.string().optional(),
-    // CUSTOM persona chit-chat settings
     chitChatMode: z.boolean().nullable().optional(),
     responseRate: z.number().min(0).max(100).nullable().optional(),
+    dmRepliesEnabled: z.boolean().optional(),
+});
+
+export const ManagedCreationLinkResponseSchema = z.object({
+    link: z.string(),
+    pendingId: z.string(),
+});
+
+export const PendingPollResponseSchema = z.object({
+    status: z.enum(["pending", "ready"]),
+    botId: z.number().optional(),
 });
 
 export const RegisteredBotSchema = z.object({
@@ -402,11 +412,12 @@ export const RegisteredBotSchema = z.object({
     groupTitle: z.string().nullable(),
     onboardingStatus: OnboardingStatus,
     registeredAt: z.string(),
-    // Custom persona visual fields — null for non-CUSTOM or before first generation
     personaIcon: z.string().nullable().optional(),
     personaColor: z.string().nullable().optional(),
     personaDescription: z.string().nullable().optional(),
     tokenUsage: TokenUsageSchema.nullable().optional(),
+    managedBotSource: z.boolean().optional().default(false),
+    dmRepliesEnabled: z.boolean().optional().default(false),
 });
 
 export const RegisteredBotDetailSchema = z.object({
@@ -435,6 +446,8 @@ export const RegisteredBotDetailSchema = z.object({
     // Chit-chat mode fields (only meaningful for CUSTOM persona)
     chitChatMode: z.boolean().optional().default(false),
     responseRate: z.number().min(0).max(100).optional().default(50),
+    managedBotSource: z.boolean().optional().default(false),
+    dmRepliesEnabled: z.boolean().optional().default(false),
 });
 
 export const OptimizePersonaDescriptionSchema = z.object({

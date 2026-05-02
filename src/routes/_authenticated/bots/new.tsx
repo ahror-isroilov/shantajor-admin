@@ -21,10 +21,14 @@ function NewBotPage() {
     const handleSubmit = async (data: RegisterBot) => {
         try {
             const result = await registerBot.mutateAsync(data);
-            navigate({ to: "/bots/$botId", params: { botId: String(result.id) } });
+            await navigate({ to: "/bots/$botId", params: { botId: String(result.id) } });
         } catch (e) {
             if (!handleError(e)) throw e;
         }
+    };
+
+    const handleManagedSuccess = async (botId: number) => {
+        await navigate({ to: "/bots/$botId", params: { botId: String(botId) } });
     };
 
     return (
@@ -45,6 +49,7 @@ function NewBotPage() {
                 onSubmit={handleSubmit}
                 loading={registerBot.isPending}
                 error={registerBot.error instanceof PlanLimitError ? null : registerBot.error}
+                onManagedSuccess={handleManagedSuccess}
             />
 
             <PlanLimitDialog

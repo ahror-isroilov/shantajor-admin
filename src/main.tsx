@@ -29,6 +29,8 @@ declare global {
                 safeAreaInset?: { top: number; bottom: number; left: number; right: number };
                 contentSafeAreaInset?: { top: number; bottom: number; left: number; right: number };
                 onEvent?: (event: string, cb: () => void) => void;
+                openTelegramLink?: (url: string) => void;
+                openLink?: (url: string, options?: { try_instant_view?: boolean }) => void;
             };
         };
         // Desktop and mobile Telegram native bridge
