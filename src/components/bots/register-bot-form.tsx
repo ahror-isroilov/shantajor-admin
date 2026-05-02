@@ -425,7 +425,7 @@ export function RegisterBotForm({ onSubmit, onManagedSuccess, loading, error }: 
         formState: { errors },
     } = useForm<RegisterBot>({
         resolver: zodResolver(RegisterBotSchema),
-        defaultValues: { personaTemplate: "ZYRAK", ownerId: null },
+        defaultValues: { personaTemplate: "BUSINESS_ASSISTANT", ownerId: null },
     });
 
     const ownerIdValue = watch("ownerId") ?? null;
