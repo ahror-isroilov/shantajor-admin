@@ -413,7 +413,7 @@ export function RegisterBotForm({ onSubmit, onManagedSuccess, loading, error }: 
     const { isSuper, user } = useAuth();
     const [showTokenForm, setShowTokenForm] = useState(false);
 
-    const hasTelegramId = !!(user as any)?.telegramId;
+    const hasTelegramId = !!user?.ownerId;
 
     const totalSteps = isSuper ? 3 : 2;
     const tokenStep   = isSuper ? 2 : 1;
@@ -457,18 +457,36 @@ export function RegisterBotForm({ onSubmit, onManagedSuccess, loading, error }: 
         }
     };
 
+    if (isSuper) {
+        return (
+            <Card>
+                <StepStrip step={step} totalSteps={totalSteps} />
+                <form onSubmit={handleSubmit(handleFormSubmit)}>
+                    {step === 1 && (
+                        <StepOwner value={ownerIdValue} onChange={(id) => setValue("ownerId", id)} onNext={handleNext} />
+                    )}
+                    {step === tokenStep && (
+                        <StepToken register={register} error={errors.plainToken?.message}
+                                   showBack={true} onBack={() => setStep(1)} onNext={handleNext} />
+                    )}
+                    {step === personaStep && (
+                        <StepPersona control={control} error={errors.personaTemplate?.message}
+                                     onBack={() => setStep(tokenStep)} loading={loading} submitError={error} />
+                    )}
+                </form>
+            </Card>
+        );
+    }
+
     return (
         <Card>
             {showTokenForm ? (
                 <>
                     <StepStrip step={step} totalSteps={totalSteps} />
                     <form onSubmit={handleSubmit(handleFormSubmit)}>
-                        {isSuper && step === 1 && (
-                            <StepOwner value={ownerIdValue} onChange={(id) => setValue("ownerId", id)} onNext={handleNext} />
-                        )}
                         {step === tokenStep && (
                             <StepToken register={register} error={errors.plainToken?.message}
-                                       showBack={isSuper} onBack={() => setStep(1)} onNext={handleNext} />
+                                       showBack={false} onBack={() => setStep(1)} onNext={handleNext} />
                         )}
                         {step === personaStep && (
                             <StepPersona control={control} error={errors.personaTemplate?.message}
