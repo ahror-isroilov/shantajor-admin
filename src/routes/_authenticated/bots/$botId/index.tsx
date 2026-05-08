@@ -27,6 +27,7 @@ import {
 import {
     useBotDetail, useUpdateBot, useDeleteBot, useVerifyBot,
     useBotStyles, useUpdateBotConfig, useOptimizePersonaDescription, useGeneratePersona, useUpdateChitChatMode,
+    useMySubscription,
 } from "@/hooks";
 import { useAuth } from "@/lib/auth";
 import { UpdateBotSchema, BotConfigSchema } from "@/lib/schemas";
@@ -132,6 +133,7 @@ function CustomPersonaEditor({ bot, onMagick }: {
     const [isEditing, setIsEditing] = useState(false);
     const [isMagicking, setIsMagicking] = useState(false);
     const [particles, setParticles] = useState<{ id: number; x: number; y: number }[]>([]);
+    const [personaAgreed, setPersonaAgreed] = useState(false);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
     const particleIdRef = useRef(0);
@@ -142,7 +144,7 @@ function CustomPersonaEditor({ bot, onMagick }: {
     const hasGenerated = !!(bot.personaIcon && bot.personaColor);
     const savedDescription = bot.personaDescription ?? "";
     const isDirty = description.trim() !== savedDescription.trim();
-    const canSubmit = description.trim().length > 0 && isEnterprise && (!hasGenerated || isDirty);
+    const canSubmit = description.trim().length > 0 && isEnterprise && (!hasGenerated || isDirty) && personaAgreed;
 
     useEffect(() => {
         if (bot.personaDescription && !isEditing) setDescription(bot.personaDescription);
@@ -292,6 +294,34 @@ function CustomPersonaEditor({ bot, onMagick }: {
                     </button>
                 </div>
             </div>
+
+            {/* Responsibility checkbox */}
+            <label className="flex items-start gap-2 cursor-pointer">
+                <div
+                    onClick={() => setPersonaAgreed(v => !v)}
+                    className={cn(
+                        "w-4 h-4 rounded-[4px] border-[1.5px] flex items-center justify-center shrink-0 mt-0.5 transition-all duration-150",
+                        personaAgreed
+                            ? "bg-violet-600 border-violet-600"
+                            : "bg-transparent border-black/25 dark:border-white/25",
+                    )}
+                >
+                    {personaAgreed && (
+                        <svg width="9" height="7" viewBox="0 0 9 7" fill="none">
+                            <path d="M1 3.5L3.5 6L8 1" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                    )}
+                </div>
+                <span
+                    className="text-[10px] text-text-tertiary leading-relaxed"
+                    onClick={() => setPersonaAgreed(v => !v)}
+                >
+                    {t("customPersona.responsibilityText")}{" "}
+                    <Link to={"/persona-policy" as any} className="text-violet-500 underline underline-offset-2" onClick={e => e.stopPropagation()}>
+                        {t("customPersona.responsibilityLink")}
+                    </Link>
+                </span>
+            </label>
 
             {/* Generate button */}
             <Button
@@ -506,9 +536,20 @@ function SettingsTab({ bot }: { bot: NonNullable<ReturnType<typeof useBotDetail>
     const { t } = useTranslation();
     const updateConfig = useUpdateBotConfig(bot.id);
     const updateChitChat = useUpdateChitChatMode(bot.id);
+    const { data: sub } = useMySubscription();
 
     const isCustom = bot.personaTemplate === "CUSTOM";
+    const isZyrak = bot.personaTemplate === "ZYRAK";
     const isBusinessPersona = bot.personaTemplate === "BUSINESS_ASSISTANT" || bot.personaTemplate === "COMMUNITY_MANAGER";
+    const planAllowsDm = sub?.plan === "BUSINESS" || sub?.plan === "ENTERPRISE";
+    const [dmEnabled, setDmEnabled] = useState<boolean>(bot.dmRepliesEnabled ?? false);
+
+    const handleDmToggle = () => {
+        if (!planAllowsDm) return;
+        const next = !dmEnabled;
+        setDmEnabled(next);
+        updateConfig.mutate({ dmRepliesEnabled: next } as any);
+    };
 
     const { register, handleSubmit, formState: { isDirty } } = useForm<BotConfig>({
         resolver: zodResolver(BotConfigSchema),
@@ -600,6 +641,43 @@ function SettingsTab({ bot }: { bot: NonNullable<ReturnType<typeof useBotDetail>
                         </div>
                     )}
                 </form>
+            )}
+
+            {/* DM Replies toggle — non-ZYRAK personas only */}
+            {!isZyrak && (
+                <div>
+                    <SectionLabel label={t("registerBot.dmReplies")} />
+                    <ListGroup>
+                        <div className="flex items-center gap-3 px-4 py-3.5">
+                            <div className="flex-1 min-w-0">
+                                <p className="text-sm font-medium text-text-primary">{t("registerBot.dmReplies")}</p>
+                                <p className="text-[11px] text-text-tertiary mt-0.5">{t("registerBot.dmRepliesDesc")}</p>
+                                {!planAllowsDm && (
+                                    <span className="inline-flex items-center gap-1 mt-1.5 text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 px-2 py-0.5 rounded-full">
+                                        ⚡ {t("registerBot.dmRepliesPlanGate")}
+                                    </span>
+                                )}
+                            </div>
+                            <button
+                                type="button"
+                                role="switch"
+                                aria-checked={dmEnabled}
+                                onClick={handleDmToggle}
+                                disabled={!planAllowsDm || updateConfig.isPending}
+                                className={cn(
+                                    "relative w-11 h-6 rounded-full transition-colors duration-200 shrink-0",
+                                    dmEnabled && planAllowsDm ? "bg-primary-500" : "bg-black/20 dark:bg-white/20",
+                                    !planAllowsDm && "opacity-40 cursor-not-allowed",
+                                )}
+                            >
+                                <span className={cn(
+                                    "absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow-sm transition-transform duration-200",
+                                    dmEnabled && planAllowsDm && "translate-x-5",
+                                )} />
+                            </button>
+                        </div>
+                    </ListGroup>
+                </div>
             )}
 
             {/* Business details */}

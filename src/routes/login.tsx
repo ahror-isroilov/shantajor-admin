@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -173,6 +173,7 @@ function LoginPage() {
     const [showPassword, setShowPassword] = useState(false);
     const [tgLoading, setTgLoading] = useState(false);
     const [exiting, setExiting] = useState(false);
+    const [termsAgreed, setTermsAgreed] = useState(false);
     const miniApp = isMiniApp();
 
     const navigateToRestoration = () => {
@@ -332,7 +333,7 @@ function LoginPage() {
                         </div>
                     )}
 
-                    <Button type="submit" className="w-full h-14 text-[16px] font-semibold rounded-full" size="lg" loading={isSubmitting}>
+                    <Button type="submit" className="w-full h-14 text-[16px] font-semibold rounded-full" size="lg" loading={isSubmitting} disabled={!termsAgreed}>
                         {!isSubmitting && <>{t("login.signIn")}<ArrowRight className="w-5 h-5 ml-1" /></>}
                         {isSubmitting && t("login.signingIn")}
                     </Button>
@@ -348,8 +349,40 @@ function LoginPage() {
                     <div className="flex-1 h-px bg-black/[0.08] dark:bg-white/[0.08]" />
                 </div>
 
+                {/* Terms agreement checkbox */}
+                <label
+                    className="w-full flex items-start gap-2.5 cursor-pointer mb-4 shrink-0"
+                    style={{ animation: "login-fade-in 0.5s ease 0.28s both" }}
+                >
+                    <div className={[
+                        "w-5 h-5 rounded-[5px] border-[1.5px] flex items-center justify-center shrink-0 mt-px transition-all duration-150",
+                        termsAgreed
+                            ? "bg-primary-500 border-primary-500"
+                            : "bg-transparent border-black/25 dark:border-white/25",
+                    ].join(" ")}
+                         onClick={() => setTermsAgreed(v => !v)}
+                    >
+                        {termsAgreed && (
+                            <svg width="11" height="8" viewBox="0 0 11 8" fill="none">
+                                <path d="M1 4L4 7L10 1" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                        )}
+                    </div>
+                    <p className="text-[11px] text-text-tertiary leading-relaxed" onClick={() => setTermsAgreed(v => !v)}>
+                        {t("login.termsPrefix")}{" "}
+                        <Link to="/terms" className="text-primary-500 underline underline-offset-2" onClick={e => e.stopPropagation()}>
+                            {t("login.termsLink")}
+                        </Link>
+                        {" "}{t("login.termsAnd")}{" "}
+                        <Link to="/privacy" className="text-primary-500 underline underline-offset-2" onClick={e => e.stopPropagation()}>
+                            {t("login.privacyLink")}
+                        </Link>
+                    </p>
+                </label>
+
                 {/* Telegram section — Mini App button or Widget */}
-                <div className="w-full shrink-0" style={{ animation: "login-slide-up 0.5s ease 0.35s both" }}>
+                <div className={["w-full shrink-0 transition-opacity duration-200", !termsAgreed && "opacity-40 pointer-events-none"].filter(Boolean).join(" ")}
+                     style={{ animation: "login-slide-up 0.5s ease 0.35s both" }}>
                     {miniApp
                         ? <MiniAppTelegramButton
                             onAuth={() => handleTelegramResult(loginWithMiniApp)}

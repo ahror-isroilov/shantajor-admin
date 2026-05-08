@@ -113,8 +113,9 @@ function BotsPage() {
     const inactiveBots = bots.filter((b) => !b.active);
     const plan = sub?.plan ?? "FREE";
     const maxBots = sub?.limits?.maxBots ?? 0;
+    const isSuper = user?.role === "SUPER_ADMIN";
     const hasTelegramId = !!user?.ownerId;
-    const isAtLimit = maxBots > 0 && activeBots.length >= maxBots;
+    const isAtLimit = !isSuper && maxBots > 0 && activeBots.length >= maxBots;
 
     useEffect(() => {
         if (poll.data?.status === "ready" && poll.data.botId) {
@@ -127,7 +128,7 @@ function BotsPage() {
     }, [poll.data, navigate, t]);
 
     const handleAddBot = async () => {
-        if (plan === "FREE") {
+        if (!isSuper && plan === "FREE") {
             setShowLimitDialog(true);
             return;
         }
@@ -219,7 +220,7 @@ function BotsPage() {
             )}
 
             {/* No Telegram linked — fallback notice (only shown when at start and no tg) */}
-            {nativeState === "idle" && !hasTelegramId && bots.length > 0 && !isAtLimit && plan !== "FREE" && (
+            {nativeState === "idle" && !hasTelegramId && !isSuper && bots.length > 0 && !isAtLimit && plan !== "FREE" && (
                 <div className="mb-4 rounded-3xl border border-amber-100 dark:border-amber-500/20 bg-amber-50 dark:bg-amber-500/10 p-3.5 flex items-start gap-3">
                     <LinkMinimalistic size={16} weight="BoldDuotone" className="text-amber-500 shrink-0 mt-0.5" />
                     <div className="flex-1 min-w-0">

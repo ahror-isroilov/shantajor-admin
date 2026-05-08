@@ -35,7 +35,7 @@ const PLAN_CONFIGS: {
     },
     {
         key: "PRO",
-        price: "29",
+        price: "359 000",
         periodKey: "plans.perMonth",
         featuresKey: "plans.features.pro", icon: () => <CrownStar size={16} />,
         iconBg: "bg-primary-50 dark:bg-primary-500/15",
@@ -45,7 +45,7 @@ const PLAN_CONFIGS: {
     },
     {
         key: "BUSINESS",
-        price: "79",
+        price: "979 000",
         periodKey: "plans.perMonth",
         featuresKey: "plans.features.business", icon: () => <Buildings size={16} />,
         iconBg: "bg-info-light dark:bg-info/15",
@@ -55,7 +55,7 @@ const PLAN_CONFIGS: {
     },
     {
         key: "ENTERPRISE",
-        price: "199",
+        price: "2 490 000",
         periodKey: "plans.perMonth",
         featuresKey: "plans.features.enterprise", icon: () => <Stars size={16} />,
         iconBg: "bg-warning-light dark:bg-warning/15",
@@ -125,9 +125,8 @@ function PlanCard({plan, current}: { plan: typeof PLAN_CONFIGS[0]; current: bool
                             <span className="text-2xl font-bold text-text-primary">{t("plans.forever")}</span>
                         ) : (
                             <>
-                                <span className="text-xs text-text-tertiary mt-1">$</span>
                                 <span className="text-2xl font-bold text-text-primary">{plan.price}</span>
-                                <span className="text-xs text-text-tertiary">/{t(plan.periodKey)}</span>
+                                <span className="text-xs text-text-tertiary">so'm/{t(plan.periodKey)}</span>
                             </>
                         )}
                     </div>
