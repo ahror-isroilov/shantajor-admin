@@ -9,6 +9,9 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as PersonaPolicyRouteImport } from './routes/persona-policy'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AccountRestorationRouteImport } from './routes/account-restoration'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
@@ -18,6 +21,7 @@ import { Route as AuthenticatedSubscriptionHistoryRouteImport } from './routes/_
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedPlansRouteImport } from './routes/_authenticated/plans'
 import { Route as AuthenticatedMediaRouteImport } from './routes/_authenticated/media'
+import { Route as AuthenticatedApiMonitorRouteImport } from './routes/_authenticated/api-monitor'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedUsersIndexRouteImport } from './routes/_authenticated/users/index'
 import { Route as AuthenticatedGroupsIndexRouteImport } from './routes/_authenticated/groups/index'
@@ -28,6 +32,21 @@ import { Route as AuthenticatedBotsNewRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedBotsBotIdIndexRouteImport } from './routes/_authenticated/bots/$botId/index'
 import { Route as AuthenticatedBotsBotIdKnowledgeRouteImport } from './routes/_authenticated/bots/$botId/knowledge'
 
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PersonaPolicyRoute = PersonaPolicyRouteImport.update({
+  id: '/persona-policy',
+  path: '/persona-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -71,6 +90,11 @@ const AuthenticatedPlansRoute = AuthenticatedPlansRouteImport.update({
 const AuthenticatedMediaRoute = AuthenticatedMediaRouteImport.update({
   id: '/media',
   path: '/media',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedApiMonitorRoute = AuthenticatedApiMonitorRouteImport.update({
+  id: '/api-monitor',
+  path: '/api-monitor',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
@@ -128,7 +152,11 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/account-restoration': typeof AccountRestorationRoute
   '/login': typeof LoginRoute
+  '/persona-policy': typeof PersonaPolicyRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
   '/account': typeof AuthenticatedAccountRoute
+  '/api-monitor': typeof AuthenticatedApiMonitorRoute
   '/media': typeof AuthenticatedMediaRoute
   '/plans': typeof AuthenticatedPlansRoute
   '/profile': typeof AuthenticatedProfileRoute
@@ -146,7 +174,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/account-restoration': typeof AccountRestorationRoute
   '/login': typeof LoginRoute
+  '/persona-policy': typeof PersonaPolicyRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
   '/account': typeof AuthenticatedAccountRoute
+  '/api-monitor': typeof AuthenticatedApiMonitorRoute
   '/media': typeof AuthenticatedMediaRoute
   '/plans': typeof AuthenticatedPlansRoute
   '/profile': typeof AuthenticatedProfileRoute
@@ -167,7 +199,11 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/account-restoration': typeof AccountRestorationRoute
   '/login': typeof LoginRoute
+  '/persona-policy': typeof PersonaPolicyRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
+  '/_authenticated/api-monitor': typeof AuthenticatedApiMonitorRoute
   '/_authenticated/media': typeof AuthenticatedMediaRoute
   '/_authenticated/plans': typeof AuthenticatedPlansRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
@@ -189,7 +225,11 @@ export interface FileRouteTypes {
     | '/'
     | '/account-restoration'
     | '/login'
+    | '/persona-policy'
+    | '/privacy'
+    | '/terms'
     | '/account'
+    | '/api-monitor'
     | '/media'
     | '/plans'
     | '/profile'
@@ -207,7 +247,11 @@ export interface FileRouteTypes {
   to:
     | '/account-restoration'
     | '/login'
+    | '/persona-policy'
+    | '/privacy'
+    | '/terms'
     | '/account'
+    | '/api-monitor'
     | '/media'
     | '/plans'
     | '/profile'
@@ -227,7 +271,11 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/account-restoration'
     | '/login'
+    | '/persona-policy'
+    | '/privacy'
+    | '/terms'
     | '/_authenticated/account'
+    | '/_authenticated/api-monitor'
     | '/_authenticated/media'
     | '/_authenticated/plans'
     | '/_authenticated/profile'
@@ -248,10 +296,34 @@ export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AccountRestorationRoute: typeof AccountRestorationRoute
   LoginRoute: typeof LoginRoute
+  PersonaPolicyRoute: typeof PersonaPolicyRoute
+  PrivacyRoute: typeof PrivacyRoute
+  TermsRoute: typeof TermsRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/persona-policy': {
+      id: '/persona-policy'
+      path: '/persona-policy'
+      fullPath: '/persona-policy'
+      preLoaderRoute: typeof PersonaPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -313,6 +385,13 @@ declare module '@tanstack/react-router' {
       path: '/media'
       fullPath: '/media'
       preLoaderRoute: typeof AuthenticatedMediaRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/api-monitor': {
+      id: '/_authenticated/api-monitor'
+      path: '/api-monitor'
+      fullPath: '/api-monitor'
+      preLoaderRoute: typeof AuthenticatedApiMonitorRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/account': {
@@ -383,6 +462,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteChildren {
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
+  AuthenticatedApiMonitorRoute: typeof AuthenticatedApiMonitorRoute
   AuthenticatedMediaRoute: typeof AuthenticatedMediaRoute
   AuthenticatedPlansRoute: typeof AuthenticatedPlansRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
@@ -401,6 +481,7 @@ interface AuthenticatedRouteChildren {
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
+  AuthenticatedApiMonitorRoute: AuthenticatedApiMonitorRoute,
   AuthenticatedMediaRoute: AuthenticatedMediaRoute,
   AuthenticatedPlansRoute: AuthenticatedPlansRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
@@ -425,6 +506,9 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AccountRestorationRoute: AccountRestorationRoute,
   LoginRoute: LoginRoute,
+  PersonaPolicyRoute: PersonaPolicyRoute,
+  PrivacyRoute: PrivacyRoute,
+  TermsRoute: TermsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

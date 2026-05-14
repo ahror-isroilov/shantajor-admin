@@ -779,36 +779,6 @@ const uz = {
         "dmRepliesPlanGate": "Business rejim talab qilinadi",
     },
 
-    moodChart: {
-        "title": "Mijozlar kayfiyati",
-        "subtitle": "Suhbatlar davomida aniqlangan kayfiyat",
-        "noData": "Kayfiyat ma'lumotlari yo'q",
-        "tapHint": "Tafsilotlar uchun bosing",
-        "totalConversations": "{{count}} ta suhbat",
-        "clear": "tozalash",
-        "chats": "suhbat",
-        "moods": {
-            "engaged": "Faol",
-            "amused": "Quvnoq",
-            "neutral": "Neytral",
-            "bored": "Zerikkan",
-            "tired": "Charchagan",
-            "annoyed": "Bezovta",
-            "other": "Boshqa"
-        }
-    },
-
-
-
-    moodBadge: {
-        "neutral": "Neytral",
-        "amused": "Quvnoq",
-        "engaged": "Faol",
-        "bored": "Zerikkan",
-        "annoyed": "Bezovta",
-        "tired": "Charchagan"
-    },
-
     botCard: {
         "registered": "Ro'yxatdan o'tgan {{date}}",
         "groupHealthy": "Guruh sog'lom",
