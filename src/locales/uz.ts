@@ -256,8 +256,6 @@ const uz = {
                 toastWarning: "Muammolar topildi — quyidagi qadamlarga qarang",
             },
             config: {
-                botMood: "Bot kayfiyati",
-                noMoodData: "Kayfiyat ma'lumotlari yo'q",
                 updated: "Yangilandi",
             },
             admins: {
@@ -577,11 +575,7 @@ const uz = {
         "noMembers": "A'zo profillari yo'q",
         "noMembersDesc": "Profillar a'zolar guruhda yozishganda avtomatik yaratiladi",
         "unknown": "Noma'lum",
-        "traits": "Xususiyatlar",
-        "speech": "Nutq",
-        "catchphrases": "Iboralar",
-        "humor": "Hazil",
-        "botTreatsAs": "Bot munosabati"
+        "traits": "Xususiyatlar"
     },
 
     groups_directives: {
@@ -829,7 +823,6 @@ const uz = {
     },
 
     groupDetail: {
-        "energy": "Energiya",
         "activeDirectives": "Faol direktivlar",
         "lastActive": "Oxirgi faollik",
         "updated": "Yangilandi",
