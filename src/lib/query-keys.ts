@@ -13,7 +13,6 @@ export const queryKeys = {
             ["groups", "list", params] as const,
         detail: (groupId: number) => ["groups", groupId] as const,
         config: (groupId: number) => ["groups", groupId, "config"] as const,
-        mood: (groupId: number) => ["groups", groupId, "mood"] as const,
         directives: (groupId: number) =>
             ["groups", groupId, "directives"] as const,
         members: (groupId: number) => ["groups", groupId, "members"] as const,

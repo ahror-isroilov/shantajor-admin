@@ -1,5 +1,5 @@
 import { useRef, useEffect, useCallback } from "react";
-import { User, MessageSquare, Sparkles, Loader2 } from "lucide-react";
+import { User, Sparkles, Loader2 } from "lucide-react";
 import { Card, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -105,12 +105,7 @@ export function MemberList({ query }: MemberListProps) {
 
 function MemberCard({ member }: { member: MemberProfile }) {
     const { t } = useTranslation();
-    const hasDetails =
-        member.traits ||
-        member.speechStyle ||
-        member.catchphrases ||
-        member.jokePatterns ||
-        member.botAttitude;
+    const hasDetails = !!member.traits;
 
     return (
         <div className="rounded-2xl border border-border-subtle bg-white dark:bg-white/[0.03] p-3.5">
@@ -138,22 +133,6 @@ function MemberCard({ member }: { member: MemberProfile }) {
                             label={t("groups_members.traits")}
                             value={member.traits}
                         />
-                    )}
-                    {member.speechStyle && (
-                        <DetailRow
-                            icon={<MessageSquare className="w-3 h-3" />}
-                            label={t("groups_members.speech")}
-                            value={member.speechStyle}
-                        />
-                    )}
-                    {member.catchphrases && (
-                        <DetailRow label={t("groups_members.catchphrases")} value={member.catchphrases} />
-                    )}
-                    {member.jokePatterns && (
-                        <DetailRow label={t("groups_members.humor")} value={member.jokePatterns} />
-                    )}
-                    {member.botAttitude && (
-                        <DetailRow label={t("groups_members.botTreatsAs")} value={member.botAttitude} />
                     )}
                 </div>
             )}

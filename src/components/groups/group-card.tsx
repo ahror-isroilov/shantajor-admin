@@ -4,7 +4,6 @@ import {ChevronRight, Scroll} from "lucide-react";
 import {UsersGroupRounded} from "@solar-icons/react";
 import {Card} from "@/components/ui/card";
 import {Badge} from "@/components/ui/badge";
-import {MoodBadge} from "./mood-badge";
 import {TokenUsageBar} from "@/components/ui/token-usage-bar";
 import {cn} from "@/lib/utils";
 import type {GroupSummary} from "@/lib/types";
@@ -24,33 +23,8 @@ const statusBadgeProps: Record<HealthKey, HealthBadge> = {
     pending:  { variant: "neutral",  labelKey: "groupCard.health.pending" },
 };
 
-function EnergyBars({ percent }: { percent: number }) {
-    const activeColor =
-        percent >= 60 ? "bg-success" :
-            percent >= 30 ? "bg-warning" : "bg-danger";
-
-    return (
-        <div className="flex items-end gap-[3px]" title={`${percent}/100`}>
-            {[20, 40, 60, 80, 100].map((threshold, i) => {
-                const active = percent >= threshold;
-                return (
-                    <div
-                        key={i}
-                        className={cn(
-                            "w-[4px] rounded-sm transition-all duration-500",
-                            active ? activeColor : "bg-black/[0.10] dark:bg-white/[0.14]",
-                        )}
-                        style={{ height: "8px" }}
-                    />
-                );
-            })}
-        </div>
-    );
-}
-
 export function GroupCard({group}: GroupCardProps) {
     const { t } = useTranslation();
-    const energyPercent = Math.max(0, Math.min(100, group.energy));
     const {selection} = useHaptics();
 
     const healthStatus: HealthKey = (group.onboardingStatus ?? "pending") as HealthKey;
@@ -96,18 +70,12 @@ export function GroupCard({group}: GroupCardProps) {
                                 {t(badgeCfg.labelKey)}
                             </Badge>
                         )}
-                        <MoodBadge mood={group.currentMood}/>
                         {group.activeDirectives > 0 && (
                             <Badge variant="info">
                                 <Scroll className="w-3 h-3"/>
                                 {t("groupCard.directives", { count: group.activeDirectives })}
                             </Badge>
                         )}
-                        {/* Energy signal bars — inline with badges */}
-                        <div className="flex items-center gap-1 ml-auto shrink-0">
-                            <EnergyBars percent={energyPercent} />
-                            <span className="text-[11px] text-text-tertiary font-medium tabular-nums">{energyPercent}</span>
-                        </div>
                     </div>
 
                     {/* Footer: members + last active */}

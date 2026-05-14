@@ -8,7 +8,6 @@ export {
     useUpdateGroupConfig,
     useToggleGroupStatus,
     useVerifyGroup,
-    useGroupMood,
     useGroupDirectives,
     useGroupMembers,
     useInfiniteGroupMembers,

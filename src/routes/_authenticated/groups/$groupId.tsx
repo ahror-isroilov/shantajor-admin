@@ -4,22 +4,22 @@ import {useState, useRef, useEffect} from "react";
 import {formatDistanceToNow} from "date-fns";
 import {ru as ruLocale} from "date-fns/locale/ru";
 import {
-    ArrowLeft, Power, PowerOff, Zap, Users2,
+    ArrowLeft, Power, PowerOff, Users2,
     RefreshCw, CheckCircle2, AlertTriangle, XCircle,
-    Clock, Crown, Shield, Info, Sparkles, MessageSquare,
+    Clock, Crown, Shield, Info, Sparkles,
 } from "lucide-react";
 import {Badge} from "@/components/ui/badge";
 import {Button} from "@/components/ui/button";
 import {PageHeader} from "@/components/ui/page-header";
 import {Skeleton} from "@/components/ui/skeleton";
 import {EmptyState} from "@/components/ui/empty-state";
-import {MoodBadge, GroupConfigForm, DirectiveList} from "@/components/groups";
+import {GroupConfigForm, DirectiveList} from "@/components/groups";
 import {FixStepsAccordion} from "@/components/bots/fix-steps-accordion";
 import {
     Dialog, DialogHeader, DialogTitle, DialogBody,
 } from "@/components/ui/dialog";
 import {
-    useGroupDetail, useGroupConfig, useUpdateGroupConfig, useGroupMood,
+    useGroupDetail, useGroupConfig, useUpdateGroupConfig,
     useGroupDirectives, useInfiniteGroupMembers, useToggleGroupStatus,
     useVerifyGroup, usePlanLimit, useGroupAdmins,
 } from "@/hooks";
@@ -170,11 +170,7 @@ function MemberDetailSheet({ member, open, onClose }: {
     if (!member) return null;
     const initial = member.name?.charAt(0)?.toUpperCase() ?? "?";
     const details = [
-        { label: t("groups_members.traits"),       value: member.traits },
-        { label: t("groups_members.speech"),        value: member.speechStyle },
-        { label: t("groups_members.catchphrases"),  value: member.catchphrases },
-        { label: t("groups_members.humor"),         value: member.jokePatterns },
-        { label: t("groups_members.botTreatsAs"),   value: member.botAttitude },
+        { label: t("groups_members.traits"), value: member.traits },
     ].filter(d => d.value);
 
     return (
@@ -267,7 +263,7 @@ function MembersTab({ query }: {
             <div className="rounded-3xl overflow-hidden divide-y divide-black/[0.05] dark:divide-white/[0.05] bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.06]">
                 {members.map((m) => {
                     const initial = m.name?.charAt(0)?.toUpperCase() ?? "?";
-                    const hasProfile = m.traits || m.speechStyle || m.catchphrases || m.jokePatterns || m.botAttitude;
+                    const hasProfile = !!m.traits;
                     return (
                         <button
                             key={`${m.groupId}-${m.userId}`}
@@ -289,7 +285,6 @@ function MembersTab({ query }: {
                             {hasProfile && (
                                 <div className="flex items-center gap-1 shrink-0">
                                     {m.traits && <Sparkles className="w-3 h-3 text-text-tertiary" />}
-                                    {m.speechStyle && <MessageSquare className="w-3 h-3 text-text-tertiary" />}
                                 </div>
                             )}
                         </button>
@@ -398,7 +393,6 @@ function GroupDetailPage() {
 
     const { data: group, isLoading: loadingGroup } = useGroupDetail(groupId);
     const { data: config, isLoading: loadingConfig } = useGroupConfig(groupId);
-    const { data: mood, isLoading: loadingMood } = useGroupMood(groupId);
     const { data: directives, isLoading: loadingDirectives } = useGroupDirectives(groupId);
     const { data: admins, isLoading: loadingAdmins } = useGroupAdmins(groupId);
     const membersQuery = useInfiniteGroupMembers(groupId);
@@ -436,8 +430,6 @@ function GroupDetailPage() {
         <EmptyState icon={<Users2 className="w-6 h-6" />} title={t("groups.detail.notFound")} description={t("groups.detail.notFoundDesc")} />
     );
 
-    const energyPercent = Math.max(0, Math.min(100, group.energy));
-    const energyColor = energyPercent >= 60 ? "bg-success" : energyPercent >= 30 ? "bg-warning" : "bg-danger";
     const healthStatus = group.onboardingStatus ?? "pending";
     const showHealthWarning = group.active && (healthStatus === "warning" || healthStatus === "blocked");
 
@@ -463,7 +455,6 @@ function GroupDetailPage() {
                     <Badge variant={group.active ? "success" : "neutral"} dot>
                         {group.active ? t("groups.detail.active") : t("groups.detail.inactive")}
                     </Badge>
-                    <MoodBadge mood={group.currentMood} />
                     <Badge variant="default">{group.memberCount} {t("common.members")}</Badge>
                 </div>
             </div>
@@ -480,7 +471,6 @@ function GroupDetailPage() {
                 } />
                 <div className="flex items-center gap-2 mb-5 flex-wrap">
                     <Badge variant={group.active ? "success" : "neutral"} dot>{group.active ? t("groups.detail.active") : t("groups.detail.inactive")}</Badge>
-                    <MoodBadge mood={group.currentMood} />
                     <Badge variant="default">{group.memberCount} {t("common.members")}</Badge>
                     {group.lastActiveAt && (
                         <span className="text-[11px] text-text-tertiary">
@@ -533,36 +523,6 @@ function GroupDetailPage() {
             <div className="animate-in">
                 {activeTab === "config" && (
                     <div className="space-y-6">
-                        {/* Status + Mood inline row */}
-                        <div>
-                            <SectionLabel label={t("groups.detail.config.botMood")} />
-                            <ListGroup>
-                                {loadingMood ? (
-                                    <div className="px-4 py-3 flex items-center gap-3">
-                                        <Skeleton className="h-6 w-20 rounded-full" />
-                                        <Skeleton className="h-2 flex-1 rounded-full" />
-                                    </div>
-                                ) : mood ?  (
-                                    <div className="px-4 py-3 flex items-center gap-3">
-                                        <MoodBadge mood={mood.mood} />
-                                        <div className="flex-1 h-1.5 rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
-                                            <div className={cn("h-full rounded-full transition-all duration-700", energyColor)} style={{ width: `${energyPercent}%` }} />
-                                        </div>
-                                        <div className="flex items-center gap-1 text-[11px] text-text-tertiary shrink-0">
-                                            <Zap className="w-3 h-3 text-primary-400" />
-                                            <span className="font-semibold text-text-primary">{mood.energy}</span>
-                                            <span>/100</span>
-                                        </div>
-                                    </div>
-                                ) : null}
-                                {mood?.reason && (
-                                    <div className="px-4 py-2.5">
-                                        <p className="text-xs text-text-secondary italic">"{mood.reason}"</p>
-                                    </div>
-                                )}
-                            </ListGroup>
-                        </div>
-
                         {/* Health */}
                         <div>
                             <SectionLabel label={t("groups.detail.health.title")} />

@@ -102,7 +102,6 @@ export const AnalyticsSummarySchema = z.object({
     activeDirectives: z.number(),
     registeredBots: z.number(),
     assignedBots: z.number(),
-    moodDistribution: z.record(z.string(), z.number()),
     plan: Plan.optional(),
     planLimits: PlanLimitsSchema.optional(),
 });
@@ -213,8 +212,6 @@ export const GroupSummarySchema = z.object({
     title: z.string(),
     active: z.boolean(),
     memberCount: z.number(),
-    currentMood: MoodValue,
-    energy: z.number(),
     activeDirectives: z.number(),
     lastActiveAt: z.string().nullable(),
     onboardingStatus: OnboardingStatus.optional().default("pending"),
@@ -259,13 +256,6 @@ export const UpdateGroupStatusSchema = z.object({
     active: z.boolean(),
 });
 
-export const BotMoodSchema = z.object({
-    mood: MoodValue,
-    energy: z.number(),
-    reason: z.string().nullable(),
-    updatedAt: z.string(),
-});
-
 export const DirectiveSummarySchema = z.object({
     id: z.number(),
     directive: z.string(),
@@ -282,10 +272,6 @@ export const MemberProfileSchema = z.object({
     name: z.string().nullable(),
     username: z.string().nullable().optional(),
     traits: z.string().nullable(),
-    botAttitude: z.string().nullable(),
-    speechStyle: z.string().nullable(),
-    catchphrases: z.string().nullable(),
-    jokePatterns: z.string().nullable(),
     lastUpdated: z.string().nullable(),
 });
 

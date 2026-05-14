@@ -7,7 +7,6 @@ import {
     Tooltip, ResponsiveContainer,
 } from "recharts";
 import { HintChip } from "@/components/ui/hint-chip";
-import { MoodChart } from "@/components/dashboard";
 import {
     useAnalyticsSummary, usePlatformAnalytics, useBots,
     useInsightsSummary, useInsightsUnanswered,
@@ -1104,7 +1103,6 @@ function PlatformPanel({ data, isLoading, isFetching }: {
                     })}
                 </div>
             ) : null}
-            {data && <MoodChart distribution={data.moodDistribution} loading={isFetching} />}
         </div>
     );
 }

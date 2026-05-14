@@ -39,7 +39,6 @@ import {
     GroupConfigSchema,
     UpdateGroupConfigSchema,
     UpdateGroupStatusSchema,
-    BotMoodSchema,
     DirectiveSummarySchema,
     MemberProfileSchema,
     MediaItemSchema,
@@ -113,7 +112,6 @@ export type GroupTelegramAdmin = z.infer<typeof GroupTelegramAdminSchema>;
 export type GroupConfig = z.infer<typeof GroupConfigSchema>;
 export type UpdateGroupConfig = z.infer<typeof UpdateGroupConfigSchema>;
 export type UpdateGroupStatus = z.infer<typeof UpdateGroupStatusSchema>;
-export type BotMood = z.infer<typeof BotMoodSchema>;
 export type DirectiveSummary = z.infer<typeof DirectiveSummarySchema>;
 export type MemberProfile = z.infer<typeof MemberProfileSchema>;
 export type GroupVerifyResponse = z.infer<typeof GroupVerifyResponseSchema>;

@@ -9,7 +9,6 @@ import type {
     GroupConfig,
     UpdateGroupConfig,
     GroupVerifyResponse,
-    BotMood,
     DirectiveSummary,
     MemberProfile,
     GroupTelegramAdmin,
@@ -138,21 +137,6 @@ export function useVerifyGroup(groupId: number) {
             qc.invalidateQueries({ queryKey: queryKeys.groups.all() });
         },
         onError: () => toast.error(i18n.t("toast.healthCheckFailed")),
-    });
-}
-
-export function useGroupMood(groupId: number) {
-    return useQuery({
-        queryKey: queryKeys.groups.mood(groupId),
-        queryFn: async (): Promise<BotMood> => {
-            try {
-                return await api.get(`admin/groups/${groupId}/mood`).json<BotMood>();
-            } catch (error) {
-                return handleApiError(error);
-            }
-        },
-        enabled: !!groupId,
-        refetchInterval: 1000 * 60,
     });
 }
 
