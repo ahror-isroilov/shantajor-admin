@@ -953,6 +953,7 @@ const ru = {
         "mediaDeactivated": "Медиа деактивировано",
         "groupConfigUpdated": "Настройки группы сохранены",
         "groupConfigFailed": "Ошибка при сохранении настроек",
+        "toolSettingsFailed": "Ошибка при сохранении настроек инструментов",
         "groupStatusUpdated": "Статус группы обновлён",
         "healthCheckFailed": "Ошибка проверки статуса",
         "subscriptionAssigned": "Подписка назначена",
@@ -1123,6 +1124,17 @@ const ru = {
 
     tokenUsage: {
         cooldown: "Охлаждение",
+    },
+
+    tools: {
+        title: "Инструменты Zyrak",
+        moderation: "Модерация (ограничение/предупреждение)",
+        deleteSpam: "Автоудаление спама",
+        deleteSensitive: "Удаление личных данных",
+        reminders: "Напоминания",
+        summarize: "Сводка чата",
+        proRequired: "Требуется PRO+",
+        upgradeToEnable: "Перейдите на PRO+ для активации",
     },
 } as const;
 

@@ -575,6 +575,14 @@ export const ApiErrorSchema = z.object({
 });
 
 
+export const GroupToolSettingsSchema = z.object({
+    moderationEnabled: z.boolean(),
+    deleteSpamEnabled: z.boolean(),
+    deleteSensitiveEnabled: z.boolean(),
+    remindersEnabled: z.boolean(),
+    summarizeEnabled: z.boolean(),
+});
+
 export const InsightsSummarySchema = z.object({
     totalInteractions: z.number(),
     unansweredCount: z.number(),

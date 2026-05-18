@@ -9,6 +9,7 @@ import type {
     GroupConfig,
     UpdateGroupConfig,
     GroupVerifyResponse,
+    GroupToolSettings,
     DirectiveSummary,
     MemberProfile,
     GroupTelegramAdmin,
@@ -224,5 +225,41 @@ export function useGroupAdmins(groupId: number) {
             }
         },
         enabled: !!groupId,
+    });
+}
+
+export function useGroupToolSettings(groupId: number) {
+    return useQuery({
+        queryKey: queryKeys.groups.toolSettings(groupId),
+        queryFn: async (): Promise<GroupToolSettings> => {
+            try {
+                return await api
+                    .get(`admin/groups/${groupId}/tool-settings`)
+                    .json<GroupToolSettings>();
+            } catch (error) {
+                return handleApiError(error);
+            }
+        },
+        enabled: !!groupId,
+    });
+}
+
+export function useUpdateGroupToolSettings(groupId: number) {
+    const qc = useQueryClient();
+
+    return useMutation({
+        mutationFn: async (data: GroupToolSettings): Promise<GroupToolSettings> => {
+            try {
+                return await api
+                    .put(`admin/groups/${groupId}/tool-settings`, { json: data })
+                    .json<GroupToolSettings>();
+            } catch (error) {
+                return handleApiError(error);
+            }
+        },
+        onSuccess: (updated) => {
+            qc.setQueryData(queryKeys.groups.toolSettings(groupId), updated);
+        },
+        onError: () => toast.error(i18n.t("toast.toolSettingsFailed")),
     });
 }

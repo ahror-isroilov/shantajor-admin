@@ -916,6 +916,7 @@ const uz = {
         "mediaDeactivated": "Mediya deaktivatsiya qilindi",
         "groupConfigUpdated": "Guruh sozlamalari saqlandi",
         "groupConfigFailed": "Sozlamalarni saqlashda xatolik",
+        "toolSettingsFailed": "Vosita sozlamalarini saqlashda xatolik",
         "groupStatusUpdated": "Guruh holati yangilandi",
         "healthCheckFailed": "Holat tekshiruvida xatolik",
         "subscriptionAssigned": "Obuna tayinlandi",
@@ -1086,6 +1087,17 @@ const uz = {
 
     tokenUsage: {
         cooldown: "Sovutish",
+    },
+
+    tools: {
+        title: "Zyrak vositalari",
+        moderation: "Moderatsiya (cheklash/ogohlantirish)",
+        deleteSpam: "Spamni avtomatik o'chirish",
+        deleteSensitive: "Shaxsiy ma'lumotlarni o'chirish",
+        reminders: "Eslatmalar",
+        summarize: "Chat xulosasi",
+        proRequired: "PRO+ talab qilinadi",
+        upgradeToEnable: "Bu vositani yoqish uchun PRO+ rejaga o'ting",
     },
 } as const;
 

@@ -62,6 +62,7 @@ import {
     HandoffMessageSchema,
     SentimentDaySchema,
     GroupVerifyResponseSchema,
+    GroupToolSettingsSchema,
     AdminUserSchema,
     AccountProfileSchema,
     UpdateProfileSchema,
@@ -115,6 +116,7 @@ export type UpdateGroupStatus = z.infer<typeof UpdateGroupStatusSchema>;
 export type DirectiveSummary = z.infer<typeof DirectiveSummarySchema>;
 export type MemberProfile = z.infer<typeof MemberProfileSchema>;
 export type GroupVerifyResponse = z.infer<typeof GroupVerifyResponseSchema>;
+export type GroupToolSettings = z.infer<typeof GroupToolSettingsSchema>;
 
 // Insights
 export type InsightsSummary = z.infer<typeof InsightsSummarySchema>;

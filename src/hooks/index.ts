@@ -12,6 +12,8 @@ export {
     useGroupMembers,
     useInfiniteGroupMembers,
     useGroupAdmins,
+    useGroupToolSettings,
+    useUpdateGroupToolSettings,
     type GroupListParams,
     type MemberListParams,
 } from "./use-groups";
