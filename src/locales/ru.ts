@@ -641,6 +641,9 @@ const ru = {
 
     login: {
         "subtitle": "Войдите, чтобы продолжить",
+        "valueProp": "ИИ-ассистент для вашего бизнеса в Telegram",
+        "telegramContinue": "Продолжить через Telegram",
+        "passwordOption": "Войти с паролем",
         "usernamePlaceholder": "Имя пользователя",
         "passwordPlaceholder": "Пароль",
         "signIn": "Войти",

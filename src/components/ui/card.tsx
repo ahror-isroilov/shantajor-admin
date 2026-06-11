@@ -1,6 +1,12 @@
 import {type HTMLAttributes, forwardRef} from "react";
 import {cn} from "@/lib/utils";
 
+/**
+ * Zyrak Card (design system §5).
+ * Surface `--bg-surface`, one card radius (lg / 18px), hairline border, 16 pad.
+ * Depth comes from the surface step + border, not heavy shadow (esp. on dark).
+ * Nested content should sit on `--bg-elevated` (use `bg-zk-elevated`).
+ */
 interface CardProps extends HTMLAttributes<HTMLDivElement> {
     hoverable?: boolean;
     padding?: "none" | "sm" | "md" | "lg";
@@ -8,9 +14,9 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
 
 const paddingStyles = {
     none: "",
-    sm: "p-4",
-    md: "p-5",
-    lg: "p-6",
+    sm: "p-3",
+    md: "p-4",
+    lg: "p-5",
 };
 
 export const Card = forwardRef<HTMLDivElement, CardProps>(
@@ -20,10 +26,12 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
                 ref={ref}
                 onClick={onClick}
                 className={cn(
-                    hoverable ? "glass-card-hover" : "glass-card",
-                    onClick && "cursor-pointer active:scale-[0.98] transition-transform duration-200",
+                    "zk-card",
+                    hoverable &&
+                        "transition-colors duration-150 ease-out hover:border-zk-border-strong",
+                    onClick &&
+                        "cursor-pointer transition-transform duration-150 ease-out active:scale-[0.99]",
                     paddingStyles[padding],
-                    "rounded-3xl",
                     className,
                 )}
                 {...props}
@@ -42,7 +50,7 @@ export function CardHeader({
                                ...props
                            }: HTMLAttributes<HTMLDivElement>) {
     return (
-        <div className={cn("mb-4", className)} {...props}>
+        <div className={cn("mb-3", className)} {...props}>
             {children}
         </div>
     );
@@ -55,7 +63,7 @@ export function CardTitle({
                           }: HTMLAttributes<HTMLHeadingElement>) {
     return (
         <h3
-            className={cn("text-base font-semibold text-text-primary", className)}
+            className={cn("text-zk-h2 text-zk", className)}
             {...props}
         >
             {children}
@@ -70,7 +78,7 @@ export function CardDescription({
                                 }: HTMLAttributes<HTMLParagraphElement>) {
     return (
         <p
-            className={cn("text-sm text-text-secondary mt-0.5", className)}
+            className={cn("text-zk-caption text-zk-secondary mt-0.5", className)}
             {...props}
         >
             {children}

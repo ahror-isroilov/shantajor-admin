@@ -635,6 +635,9 @@ const uz = {
 
     login: {
         "subtitle": "Davom etish uchun kiring",
+        "valueProp": "Telegramdagi biznesingiz uchun sun'iy intellekt yordamchisi",
+        "telegramContinue": "Telegram orqali davom etish",
+        "passwordOption": "Parol bilan kirish",
         "usernamePlaceholder": "Foydalanuvchi nomi",
         "passwordPlaceholder": "Parol",
         "signIn": "Kirish",

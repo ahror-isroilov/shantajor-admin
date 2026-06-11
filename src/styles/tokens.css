@@ -1,0 +1,229 @@
+/*
+ * ════════════════════════════════════════════════════════════════════════════
+ *  ZYRAK — DESIGN TOKENS  (see ZYRAK_DESIGN_SYSTEM.md)
+ * ════════════════════════════════════════════════════════════════════════════
+ *
+ *  This file is the single source of truth for the redesign visual language:
+ *  color, typography scale, spacing, radius, elevation — dark + light.
+ *
+ *  Why a separate, namespaced layer?
+ *  ─────────────────────────────────
+ *  The legacy theme lives in globals.css as `--color-*` Tailwind tokens (the
+ *  blue / glass look). To migrate screen-by-screen without breaking unconverted
+ *  pages, the new system is published under a `zk-` namespace:
+ *
+ *    • Raw CSS variables use the design-doc names    →  var(--accent-600)
+ *    • Tailwind utilities are namespaced             →  bg-zk-surface, text-zk
+ *
+ *  New / redesigned components consume the `zk-*` utilities. Old components keep
+ *  using `--color-*` until their screen is migrated. The two never collide.
+ *
+ *  Theme mechanism: matches the existing app — light values are the `:root`
+ *  default, dark values apply under `html.dark` (toggled by ThemeProvider).
+ *  Per the design system the runtime DEFAULT is "Tizim" → follow Telegram, and
+ *  dark is the primary theme; that selection is a runtime concern, not a CSS one.
+ */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   LIGHT THEME (default)  — warm neutral, never stark white
+   ───────────────────────────────────────────────────────────────────────────── */
+:root {
+    /* Accent — "Zyrak Indigo". One accent does the heavy lifting. */
+    --accent-600: #4F46E5;   /* primary buttons, active states (default)    */
+    --accent-500: #6366F1;   /* hover / pressed lighten                      */
+    --accent-400: #818CF8;   /* accent text / icons on dark surfaces         */
+    --accent-tint: rgba(79, 70, 229, 0.10);  /* tinted bg, selected chips    */
+    --accent-tint-strong: rgba(79, 70, 229, 0.16);
+    --on-accent: #FFFFFF;
+
+    /* Semantic — status only, never decoration. Each has a ~12% tint. */
+    --success: #16A34A;
+    --success-tint: rgba(22, 163, 74, 0.12);
+    --warning: #D97706;
+    --warning-tint: rgba(217, 119, 6, 0.12);
+    --danger: #DC2626;
+    --danger-tint: rgba(220, 38, 38, 0.12);
+    /* --info uses the accent (see --accent-600) */
+
+    /* Surfaces — base → surface → elevated */
+    --bg-base: #F7F7F9;
+    --bg-surface: #FFFFFF;
+    --bg-elevated: #FFFFFF;
+    --border: rgba(0, 0, 0, 0.06);
+    --border-strong: rgba(0, 0, 0, 0.12);
+
+    /* Text */
+    --text-primary: #16181D;
+    --text-secondary: #5B616E;
+    --text-tertiary: #9097A1;
+
+    /* Elevation (light) — soft shadows. Dark relies on surface steps instead. */
+    --elevation-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+    --elevation-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --elevation-lg: 0 12px 32px rgba(0, 0, 0, 0.10);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   DARK THEME (primary)  — soft layered black with a faint cool tint
+   ───────────────────────────────────────────────────────────────────────────── */
+html.dark {
+    --accent-600: #4F46E5;
+    --accent-500: #6366F1;
+    --accent-400: #818CF8;
+    --accent-tint: rgba(99, 102, 241, 0.14);
+    --accent-tint-strong: rgba(99, 102, 241, 0.22);
+    --on-accent: #FFFFFF;
+
+    /* Semantic lifts slightly on dark for legibility; tints get a touch more. */
+    --success: #22C55E;
+    --success-tint: rgba(34, 197, 94, 0.15);
+    --warning: #F59E0B;
+    --warning-tint: rgba(245, 158, 11, 0.15);
+    --danger: #F87171;
+    --danger-tint: rgba(248, 113, 113, 0.15);
+
+    --bg-base: #0B0C10;
+    --bg-surface: #15171C;
+    --bg-elevated: #1D2027;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+
+    --text-primary: #F4F5F7;
+    --text-secondary: #A1A6B0;
+    --text-tertiary: #6B7280;
+
+    /* Dark builds depth from surface color steps + hairline borders, not shadow. */
+    --elevation-sm: 0 1px 2px rgba(0, 0, 0, 0.40);
+    --elevation-md: 0 6px 18px rgba(0, 0, 0, 0.45);
+    --elevation-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+/*
+ * Telegram themeParams wiring
+ * ───────────────────────────
+ * The @twa-dev SDK publishes Telegram's palette as `--tg-theme-*` CSS variables
+ * on :root. The design system says: inherit Telegram as the *base*, overlay the
+ * Zyrak brand (accent + elevation) on top — but never look like default Telegram
+ * chrome, and never pure #000/#FFF (§2, §9). So brand surfaces stay authoritative
+ * and we only adopt Telegram's link tint for native-feeling inline links.
+ *
+ * The light/dark *selection* already follows Telegram via ThemeProvider's
+ * "system" default + the .dark class, so no surface override is needed here.
+ * To opt a surface into Telegram's exact color, swap its value for e.g.
+ *   --bg-base: var(--tg-theme-secondary-bg-color, #0B0C10);
+ */
+:root {
+    --tg-link: var(--tg-theme-link-color, var(--accent-500));
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   TAILWIND UTILITY BRIDGE  (Tailwind v4 @theme inline)
+   ─────────────────────────────────────────────────────────────────────────────
+   Publishes the raw vars above as `zk-` namespaced utilities, e.g.
+     bg-zk-base · bg-zk-surface · bg-zk-elevated
+     text-zk · text-zk-secondary · text-zk-tertiary · text-zk-on-accent
+     bg-zk-accent · text-zk-accent · border-zk · border-zk-strong
+     rounded-zk-sm|md|lg|xl  ·  text-zk-display|title|h2|body|body-md|caption
+   `inline` keeps the values as var() references so they stay theme-reactive.
+   ───────────────────────────────────────────────────────────────────────────── */
+@theme inline {
+    /* Accent */
+    --color-zk-accent: var(--accent-600);
+    --color-zk-accent-500: var(--accent-500);
+    --color-zk-accent-400: var(--accent-400);
+    --color-zk-accent-tint: var(--accent-tint);
+    --color-zk-accent-tint-strong: var(--accent-tint-strong);
+    --color-zk-on-accent: var(--on-accent);
+
+    /* Semantic */
+    --color-zk-success: var(--success);
+    --color-zk-success-tint: var(--success-tint);
+    --color-zk-warning: var(--warning);
+    --color-zk-warning-tint: var(--warning-tint);
+    --color-zk-danger: var(--danger);
+    --color-zk-danger-tint: var(--danger-tint);
+
+    /* Surfaces */
+    --color-zk-base: var(--bg-base);
+    --color-zk-surface: var(--bg-surface);
+    --color-zk-elevated: var(--bg-elevated);
+    --color-zk-border: var(--border);
+    --color-zk-border-strong: var(--border-strong);
+
+    /* Text — `text-zk` is primary; others are suffixed */
+    --color-zk: var(--text-primary);
+    --color-zk-secondary: var(--text-secondary);
+    --color-zk-tertiary: var(--text-tertiary);
+
+    /* Radius scale: sm 10 · md 14 · lg 18 (cards) · xl 24 (sheets/nav) · pill */
+    --radius-zk-sm: 10px;
+    --radius-zk-md: 14px;
+    --radius-zk-lg: 18px;
+    --radius-zk-xl: 24px;
+
+    /* Typography scale (size / weight / tracking / line-height) */
+    --text-zk-display: 32px;
+    --text-zk-display--line-height: 1.1;
+    --text-zk-display--letter-spacing: -0.02em;
+    --text-zk-display--font-weight: 700;
+
+    --text-zk-title: 24px;
+    --text-zk-title--line-height: 1.2;
+    --text-zk-title--letter-spacing: -0.01em;
+    --text-zk-title--font-weight: 700;
+
+    --text-zk-h2: 18px;
+    --text-zk-h2--line-height: 1.3;
+    --text-zk-h2--font-weight: 600;
+
+    --text-zk-body: 16px;
+    --text-zk-body--line-height: 1.5;
+    --text-zk-body--font-weight: 400;
+
+    --text-zk-body-md: 15px;
+    --text-zk-body-md--line-height: 1.45;
+    --text-zk-body-md--font-weight: 500;
+
+    --text-zk-caption: 13px;
+    --text-zk-caption--line-height: 1.4;
+    --text-zk-caption--font-weight: 500;
+
+    --text-zk-overline: 12px;
+    --text-zk-overline--line-height: 1.3;
+    --text-zk-overline--letter-spacing: 0.06em;
+    --text-zk-overline--font-weight: 600;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   HELPER UTILITIES
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* Overline: pairs `text-zk-overline` size/tracking with uppercase + tertiary. */
+@utility zk-overline {
+    font-size: var(--text-zk-overline);
+    line-height: var(--text-zk-overline--line-height);
+    letter-spacing: var(--text-zk-overline--letter-spacing);
+    font-weight: var(--text-zk-overline--font-weight);
+    text-transform: uppercase;
+}
+
+/* Tabular figures for metrics so columns of numbers align. */
+@utility zk-tnum {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+}
+
+/* Accent focus ring matching the design system (inputs, focusable controls). */
+@utility zk-focus-ring {
+    &:focus-visible {
+        outline: 2px solid var(--accent-600);
+        outline-offset: 2px;
+    }
+}
+
+/* Card surface: surface bg + hairline border + lg radius (the one card radius). */
+@utility zk-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-zk-lg);
+}

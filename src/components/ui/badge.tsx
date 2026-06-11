@@ -1,14 +1,20 @@
 import { type HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
+/**
+ * Zyrak Badge / chip (design system §5).
+ *   Status  → semantic tint + leading dot (● Faol, ● E'tibor kerak).
+ *   Category/meta → neutral tint, no dot.
+ * Never mix languages in one chip; max two chips per card.
+ */
 type BadgeVariant =
-    | "default"
+    | "default"   // neutral category chip
+    | "neutral"   // alias of default (kept for back-compat)
     | "success"
     | "warning"
     | "danger"
-    | "info"
-    | "neutral"
-    | "primary";
+    | "info"      // uses the accent
+    | "primary";  // accent
 
 interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   variant?: BadgeVariant;
@@ -16,23 +22,23 @@ interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const variantStyles: Record<BadgeVariant, string> = {
-  default: "bg-black/5 dark:bg-white/8 text-text-secondary",
-  success: "bg-success-light dark:bg-success/15 text-green-700 dark:text-green-400",
-  warning: "bg-warning-light dark:bg-warning/15 text-yellow-700 dark:text-yellow-400",
-  danger: "bg-danger-light dark:bg-danger/15 text-red-700 dark:text-red-400",
-  info: "bg-info-light dark:bg-info/15 text-blue-700 dark:text-blue-400",
-  neutral: "bg-black/5 dark:bg-white/8 text-text-tertiary",
-  primary: "bg-primary-50 dark:bg-primary-500/15 text-primary-700 dark:text-primary-400",
+  default: "bg-black/[0.05] dark:bg-white/[0.08] text-zk-secondary",
+  neutral: "bg-black/[0.05] dark:bg-white/[0.08] text-zk-secondary",
+  success: "bg-zk-success-tint text-zk-success",
+  warning: "bg-zk-warning-tint text-zk-warning",
+  danger: "bg-zk-danger-tint text-zk-danger",
+  info: "bg-zk-accent-tint text-zk-accent",
+  primary: "bg-zk-accent-tint text-zk-accent",
 };
 
 const dotColors: Record<BadgeVariant, string> = {
-  default: "bg-text-tertiary",
-  success: "bg-success",
-  warning: "bg-warning",
-  danger: "bg-danger",
-  info: "bg-info",
-  neutral: "bg-text-tertiary",
-  primary: "bg-primary-500",
+  default: "bg-zk-tertiary",
+  neutral: "bg-zk-tertiary",
+  success: "bg-zk-success",
+  warning: "bg-zk-warning",
+  danger: "bg-zk-danger",
+  info: "bg-zk-accent",
+  primary: "bg-zk-accent",
 };
 
 export function Badge({
@@ -45,7 +51,7 @@ export function Badge({
   return (
       <span
           className={cn(
-              "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium",
+              "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-zk-caption font-medium leading-none",
               variantStyles[variant],
               className,
           )}

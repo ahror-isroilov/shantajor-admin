@@ -2,6 +2,12 @@ import { type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
 
+/**
+ * Zyrak EmptyState (design system §5, §10.5).
+ * Centered accent-tint icon square → H2 title → caption → optional action.
+ * Use for true-empty sections so a fresh account reads "ready to start",
+ * never "0.0% / broken".
+ */
 interface EmptyStateProps {
   icon: ReactNode;
   title: string;
@@ -27,17 +33,17 @@ export function EmptyState({
               className,
           )}
       >
-        <div className="w-14 h-14 rounded-2xl bg-primary-50 dark:bg-primary-500/15 flex items-center justify-center text-primary-400 dark:text-primary-400 mb-4">
+        <div className="w-14 h-14 rounded-zk-md bg-zk-accent-tint flex items-center justify-center text-zk-accent mb-4">
           {icon}
         </div>
-        <h3 className="text-base font-semibold text-text-primary mb-1">
-          {title}
-        </h3>
-        <p className="text-sm text-text-secondary max-w-xs">{description}</p>
+        <h3 className="text-zk-h2 text-zk mb-1.5">{title}</h3>
+        <p className="text-zk-caption text-zk-secondary max-w-xs leading-relaxed">
+          {description}
+        </p>
         {action && (
             <Button
-                variant="secondary"
-                size="sm"
+                variant="primary"
+                size="md"
                 className="mt-5"
                 onClick={action.onClick}
             >
