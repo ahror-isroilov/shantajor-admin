@@ -2,6 +2,9 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import { AltArrowRight, Bolt, Chart, Chart2, ChartSquare, ChatRound, ChatRoundUnread, CheckCircle, ClockCircle, CloseCircle, DangerCircle, DocumentText, ForbiddenCircle, Gallery, Graph, Layers, PhoneCalling, Pulse, Restart, ShieldUser, UserPlusRounded, UsersGroupRounded } from "@solar-icons/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Card, CardTitle } from "@/components/ui/card";
+import { SectionHeader } from "@/components/ui/section-header";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton, SkeletonStatCard } from "@/components/ui/skeleton";
 import {
     AreaChart, Area, XAxis, YAxis, CartesianGrid,
     Tooltip, ResponsiveContainer,
@@ -615,55 +618,103 @@ function MessagesPanel({ bot, days, onDaysChange }: {
 }
 
 
-function StatCard({ icon, label, value, sub, color, bg, alert }: {
-    icon: React.ReactNode; label: string; value: string | number;
-    sub?: string; color: string; bg: string; alert?: boolean;
+// ── Stat-card building blocks (design system §5, §10.2) ─────────────────────
+// Icon chips are neutral / accent-tinted by DEFAULT. A card only turns semantic
+// (success / warning / danger) when its *value* represents a status.
+type StatStatus = "neutral" | "accent" | "success" | "warning" | "danger";
+
+function statChip(status: StatStatus): string {
+    switch (status) {
+        case "success": return "bg-zk-success-tint text-zk-success";
+        case "warning": return "bg-zk-warning-tint text-zk-warning";
+        case "danger":  return "bg-zk-danger-tint text-zk-danger";
+        case "accent":  return "bg-zk-accent-tint text-zk-accent";
+        default:        return "bg-black/[0.05] dark:bg-white/[0.08] text-zk-secondary";
+    }
+}
+
+const fmtNum = (n: number) => n.toLocaleString();
+
+/** The single loudest metric on the screen when no alert is present (§10.2). */
+function HeroStat({ icon, label, value, sub, loading }: {
+    icon: React.ReactNode; label: string; value: string | number; sub?: string; loading?: boolean;
 }) {
     return (
-        <Card padding="sm">
-            <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center mb-2.5", bg, color, alert && "ring-2 ring-warning/50")}>
+        <Card className="flex items-center gap-4">
+            <div className={cn("w-12 h-12 rounded-zk-md flex items-center justify-center shrink-0", statChip("accent"))}>
                 {icon}
             </div>
-            <div className="text-2xl font-bold text-text-primary tracking-tight">{value}</div>
-            <div className="text-[11px] text-text-tertiary mt-0.5 leading-tight">{label}</div>
-            {sub && <div className="text-[10px] text-text-tertiary/70 mt-0.5">{sub}</div>}
+            <div className="min-w-0">
+                {loading
+                    ? <Skeleton className="h-8 w-28" />
+                    : <div className="text-zk-display text-zk zk-tnum leading-none">{value}</div>}
+                <div className="text-zk-body-md text-zk-secondary mt-2 leading-tight">{label}</div>
+                {sub && <div className="text-zk-caption text-zk-tertiary mt-0.5 leading-tight">{sub}</div>}
+            </div>
         </Card>
     );
 }
 
-function SectionHead({ label }: { label: string }) {
-    return <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest px-0.5 mb-2">{label}</p>;
+function StatCard({ icon, label, value, sub, status = "neutral", loading }: {
+    icon: React.ReactNode; label: string; value: string | number;
+    sub?: string; status?: StatStatus; loading?: boolean;
+}) {
+    return (
+        <Card padding="sm">
+            <div className={cn("w-9 h-9 rounded-zk-sm flex items-center justify-center mb-3", statChip(status))}>
+                {icon}
+            </div>
+            {loading
+                ? <Skeleton className="h-6 w-14" />
+                : <div className="text-zk-title text-zk zk-tnum leading-none">{value}</div>}
+            <div className="text-zk-caption text-zk-secondary mt-2 leading-tight">{label}</div>
+            {sub && <div className="text-[11px] text-zk-tertiary mt-1 leading-tight">{sub}</div>}
+        </Card>
+    );
 }
 
-function AlertRow({ icon, message, variant = "warning" }: {
+/** Actionable alert banner (§10.4). Always carries an inline CTA. */
+function AlertRow({ icon, message, variant = "warning", to, cta }: {
     icon: React.ReactNode; message: string; variant?: "warning" | "danger";
+    to?: string; cta?: string;
 }) {
-    const cls = variant === "danger"
-        ? "bg-danger/10 border-danger/25 text-danger"
-        : "bg-warning-light dark:bg-warning/10 border-warning/25 text-warning";
+    const tint = variant === "danger" ? "bg-zk-danger-tint border-zk-danger/25" : "bg-zk-warning-tint border-zk-warning/25";
+    const accent = variant === "danger" ? "text-zk-danger" : "text-zk-warning";
     return (
-        <div className={cn("flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border", cls)}>
-            {icon}
-            <p className="text-xs font-medium text-text-primary">{message}</p>
+        <div className={cn("flex items-center gap-3 px-4 py-3 rounded-zk-lg border", tint)}>
+            <span className={cn("shrink-0", accent)}>{icon}</span>
+            <p className="flex-1 min-w-0 text-zk-caption text-zk font-medium leading-snug">{message}</p>
+            {to && cta && (
+                <Link to={to as any} className={cn("shrink-0 inline-flex items-center gap-1 text-zk-caption font-semibold active:opacity-70 transition-opacity", accent)}>
+                    {cta}
+                    <AltArrowRight size={14} />
+                </Link>
+            )}
         </div>
     );
 }
 
-function PlanBar({ distribution }: { distribution: Record<string, number> }) {
+function PlanBar({ distribution, emptyLabel }: { distribution: Record<string, number>; emptyLabel: string }) {
     const plans = ["FREE", "PRO", "BUSINESS", "ENTERPRISE"];
+    // Stay within the accent family + neutral — plan tiers are categories, not
+    // statuses, so we ramp one accent rather than borrowing status colors (§2).
     const colors: Record<string, string> = {
-        FREE: "bg-text-tertiary/40",
-        PRO: "bg-primary-400",
-        BUSINESS: "bg-warning",
-        ENTERPRISE: "bg-success",
+        FREE: "bg-zk-tertiary/40",
+        PRO: "bg-zk-accent-400",
+        BUSINESS: "bg-zk-accent-500",
+        ENTERPRISE: "bg-zk-accent",
     };
-    const textColors: Record<string, string> = {
-        FREE: "text-text-tertiary",
-        PRO: "text-primary-500",
-        BUSINESS: "text-warning",
-        ENTERPRISE: "text-success",
-    };
-    const total = plans.reduce((s, p) => s + (distribution[p] ?? 0), 0) || 1;
+    const total = plans.reduce((s, p) => s + (distribution[p] ?? 0), 0);
+
+    if (total === 0) {
+        return (
+            <div className="space-y-2.5">
+                <div className="h-3 rounded-full bg-black/[0.05] dark:bg-white/[0.08]" />
+                <p className="text-zk-caption text-zk-tertiary">{emptyLabel}</p>
+            </div>
+        );
+    }
+
     return (
         <div className="space-y-2.5">
             <div className="flex gap-1 h-3 rounded-full overflow-hidden">
@@ -678,7 +729,7 @@ function PlanBar({ distribution }: { distribution: Record<string, number> }) {
                 {plans.map(p => (
                     <div key={p} className="flex items-center gap-1.5">
                         <div className={cn("w-2 h-2 rounded-full", colors[p])} />
-                        <span className={cn("text-[11px] font-medium", textColors[p])}>{p} <span className="text-text-tertiary font-normal">{distribution[p] ?? 0}</span></span>
+                        <span className="text-[11px] font-medium text-zk-secondary zk-tnum">{p} <span className="text-zk-tertiary font-normal">{distribution[p] ?? 0}</span></span>
                     </div>
                 ))}
             </div>
@@ -693,9 +744,11 @@ function IntentBar({ distribution }: { distribution: Record<string, number> }) {
         QUESTION: t("dashboard.superAdmin.intentQuestion"), BUY_INTENT: t("dashboard.superAdmin.intentBuy"), COMPLAINT: t("dashboard.superAdmin.intentComplaint"),
         CHIT_CHAT: t("dashboard.superAdmin.intentChitChat"), OTHER: t("dashboard.superAdmin.intentOther"),
     };
+    // Intent carries status meaning (a complaint is bad, a buy-intent is good),
+    // so semantic colors are legitimate here; chit-chat / other stay neutral.
     const colors: Record<string, string> = {
-        QUESTION: "bg-primary-400", BUY_INTENT: "bg-success",
-        COMPLAINT: "bg-danger", CHIT_CHAT: "bg-warning", OTHER: "bg-text-tertiary/40",
+        QUESTION: "bg-zk-accent-400", BUY_INTENT: "bg-zk-success",
+        COMPLAINT: "bg-zk-danger", CHIT_CHAT: "bg-zk-warning", OTHER: "bg-zk-tertiary/40",
     };
     const total = keys.reduce((s, k) => s + (distribution[k] ?? 0), 0) || 1;
     const present = keys.filter(k => (distribution[k] ?? 0) > 0);
@@ -710,7 +763,7 @@ function IntentBar({ distribution }: { distribution: Record<string, number> }) {
                 {present.map(k => (
                     <div key={k} className="flex items-center gap-1.5">
                         <div className={cn("w-2 h-2 rounded-full shrink-0", colors[k])} />
-                        <span className="text-[11px] text-text-tertiary">{labels[k] ?? k} <span className="font-medium text-text-primary">{distribution[k]}</span></span>
+                        <span className="text-[11px] text-zk-tertiary">{labels[k] ?? k} <span className="font-medium text-zk zk-tnum">{distribution[k]}</span></span>
                     </div>
                 ))}
             </div>
@@ -720,27 +773,24 @@ function IntentBar({ distribution }: { distribution: Record<string, number> }) {
 
 function SuperAdminDashboard() {
     const { t } = useTranslation();
+    const { impact } = useHaptics();
     const { data, isLoading, isFetching } = usePlatformAnalytics();
     const { data: geminiKeys = [] } = useGeminiKeys();
-
-    const hasAlerts = data && (
-        data.blockedGroups > 0 || data.blockedBots > 0 ||
-        data.expiringNext7d > 0 || data.answeredRatePct7d < 70
-    );
+    const view = t("dashboard.superAdmin.view");
 
     if (isLoading) return (
-        <div className="space-y-4">
-            {[1,2,3,4].map(i => (
-                <div key={i} className="grid grid-cols-2 gap-2.5">
-                    {[1,2].map(j => (
-                        <Card key={j} padding="sm">
-                            <div className="w-8 h-8 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] animate-pulse mb-2.5" />
-                            <div className="h-7 w-16 rounded-lg bg-black/[0.06] dark:bg-white/[0.08] animate-pulse mb-1" />
-                            <div className="h-2.5 w-20 rounded-full bg-black/[0.04] animate-pulse" />
-                        </Card>
-                    ))}
+        <div className="space-y-6">
+            <div className="zk-card p-4 flex items-center gap-4">
+                <Skeleton className="w-12 h-12 rounded-zk-md" />
+                <div className="flex-1 space-y-2">
+                    <Skeleton className="h-8 w-28" />
+                    <Skeleton className="h-3 w-24" />
                 </div>
-            ))}
+            </div>
+            <div className="grid grid-cols-3 gap-2.5">
+                {[1, 2, 3].map(i => <SkeletonStatCard key={i} />)}
+            </div>
+            <Skeleton className="h-28 w-full rounded-zk-lg" />
         </div>
     );
 
@@ -748,133 +798,153 @@ function SuperAdminDashboard() {
 
     const isRefreshing = isFetching && !isLoading;
 
-    return (
-        <div className={cn("space-y-5", isRefreshing && "opacity-80 transition-opacity")}>
+    // §10.4 — a low-rate alert is only real once a baseline of activity exists.
+    // On a fresh platform 0.0% is a false alarm, so it never fires below 20 msgs.
+    const hasBaseline = data.totalInteractions7d >= 20;
+    const lowRate = hasBaseline && data.answeredRatePct7d < 70;
+    const hasAlerts = data.blockedGroups > 0 || data.blockedBots > 0 || data.expiringNext7d > 0 || lowRate;
 
-            {/* Alerts */}
+    const arStatus: StatStatus = !hasBaseline ? "neutral" : data.answeredRatePct7d >= 70 ? "success" : "warning";
+    const arValue = data.totalInteractions7d === 0 ? "—" : `${data.answeredRatePct7d.toFixed(1)}%`;
+
+    return (
+        <div className={cn("space-y-6", isRefreshing && "opacity-80 transition-opacity")}>
+
+            {/* Alerts — the loudest element when one exists (§10.2). Each carries a CTA. */}
             {hasAlerts && (
                 <div className="space-y-2">
                     {data.blockedGroups > 0 && (
-                        <AlertRow icon={<ForbiddenCircle size={16} />}
-                                  message={t("dashboard.superAdmin.alertBlockedGroups", { n: data.blockedGroups })} variant="danger" />
+                        <AlertRow icon={<ForbiddenCircle size={18} />} variant="danger" to="/users" cta={view}
+                                  message={t("dashboard.superAdmin.alertBlockedGroups", { n: data.blockedGroups })} />
                     )}
                     {data.blockedBots > 0 && (
-                        <AlertRow icon={<ForbiddenCircle size={16} />}
-                                  message={t("dashboard.superAdmin.alertBlockedBots", { n: data.blockedBots })} variant="danger" />
+                        <AlertRow icon={<ForbiddenCircle size={18} />} variant="danger" to="/users" cta={view}
+                                  message={t("dashboard.superAdmin.alertBlockedBots", { n: data.blockedBots })} />
                     )}
                     {data.expiringNext7d > 0 && (
-                        <AlertRow icon={<ClockCircle size={16} />}
-                                  message={t("dashboard.superAdmin.alertExpiring", { n: data.expiringNext7d })} variant="warning" />
+                        <AlertRow icon={<ClockCircle size={18} />} variant="warning" to="/users" cta={view}
+                                  message={t("dashboard.superAdmin.alertExpiring", { n: data.expiringNext7d })} />
                     )}
-                    {data.answeredRatePct7d < 70 && (
-                        <AlertRow icon={<Chart size={16} />}
-                                  message={t("dashboard.superAdmin.alertLowRate", { rate: data.answeredRatePct7d.toFixed(1) })} variant="warning" />
+                    {lowRate && (
+                        <AlertRow icon={<Chart size={18} />} variant="warning" to="/users" cta={view}
+                                  message={t("dashboard.superAdmin.alertLowRate", { rate: data.answeredRatePct7d.toFixed(1) })} />
                     )}
                 </div>
             )}
 
-            {/* User growth */}
+            {/* Primary metrics — one hero entry point, then supporting figures (§10.2) */}
             <div>
-                <SectionHead label={t("dashboard.superAdmin.userGrowth")} />
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-                    <StatCard icon={<UserPlusRounded size={16} />} label={t("dashboard.superAdmin.totalOwners")}
-                              value={data.totalOwners} sub={t("dashboard.superAdmin.subLast7d", { n: data.newOwnersLast7d })}
-                              color="text-primary-500" bg="bg-primary-50 dark:bg-primary-500/15" />
-                    <StatCard icon={<ChartSquare size={16} />} label={t("dashboard.superAdmin.newOwners30d")}
-                              value={data.newOwnersLast30d} sub={`${data.telegramLoginCount} Telegram`}
-                              color="text-success" bg="bg-success-light dark:bg-success/15" />
-                    <StatCard icon={<UsersGroupRounded size={16} />} label={t("dashboard.superAdmin.activeGroups")}
-                              value={`${data.activeGroups}/${data.totalGroups}`} sub={t("dashboard.superAdmin.subLast7d", { n: data.groupsAddedLast7d })}
-                              color="text-primary-400" bg="bg-primary-50 dark:bg-primary-500/15" />
-                    <StatCard icon={<Pulse size={16} />} label={t("dashboard.superAdmin.activeToday")}
-                              value={data.groupsLastActiveLast24h} sub={`${data.groupsLastActiveLast7d} ${t("dashboard.superAdmin.last7d")}`}
-                              color="text-warning" bg="bg-warning-light dark:bg-warning/15"
-                              alert={data.blockedGroups > 0} />
+                <SectionHeader title={t("dashboard.superAdmin.userGrowth")} />
+                <div className="space-y-2.5">
+                    <HeroStat icon={<UserPlusRounded size={24} />} label={t("dashboard.superAdmin.totalOwners")}
+                              value={fmtNum(data.totalOwners)} sub={t("dashboard.superAdmin.subLast7d", { n: data.newOwnersLast7d })} />
+                    <div className="grid grid-cols-3 gap-2.5">
+                        <StatCard icon={<ChartSquare size={18} />} label={t("dashboard.superAdmin.newOwners30d")}
+                                  value={fmtNum(data.newOwnersLast30d)} sub={`${data.telegramLoginCount} Telegram`} />
+                        <StatCard icon={<UsersGroupRounded size={18} />} label={t("dashboard.superAdmin.activeGroups")}
+                                  value={`${data.activeGroups} / ${data.totalGroups}`} sub={t("dashboard.superAdmin.subLast7d", { n: data.groupsAddedLast7d })} />
+                        <StatCard icon={<Pulse size={18} />} label={t("dashboard.superAdmin.activeToday")}
+                                  value={fmtNum(data.groupsLastActiveLast24h)} sub={t("dashboard.superAdmin.activeWeekSub", { n: data.groupsLastActiveLast7d })} />
+                    </div>
                 </div>
             </div>
 
-            {/* Subscriptions */}
+            {/* Subscription distribution — data made actionable: the card opens Plans (§10.8) */}
             <div>
-                <SectionHead label={t("dashboard.superAdmin.subscriptions")} />
-                <Card>
-                    <div className="flex items-center justify-between mb-3">
-                        <p className="text-sm font-semibold text-text-primary">{t("dashboard.superAdmin.planDistribution")}</p>
-                        {data.expiringNext7d > 0 && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-warning/15 text-warning">
-                                {t("dashboard.superAdmin.expiringBadge", { n: data.expiringNext7d })}
-                            </span>
-                        )}
-                    </div>
-                    <PlanBar distribution={data.planDistribution} />
-                </Card>
+                <SectionHeader
+                    title={t("dashboard.superAdmin.subscriptions")}
+                    action={
+                        <Link to="/plans" className="inline-flex items-center gap-1 text-zk-accent font-semibold active:opacity-70 transition-opacity">
+                            {view}
+                            <AltArrowRight size={14} />
+                        </Link>
+                    }
+                />
+                <Link to="/plans" className="block">
+                    <Card hoverable onClick={() => impact("light")}>
+                        <div className="flex items-center justify-between gap-3 mb-3">
+                            <p className="text-zk-body-md text-zk">{t("dashboard.superAdmin.planDistribution")}</p>
+                            {data.expiringNext7d > 0 && (
+                                <Badge variant="warning" dot className="shrink-0">
+                                    {t("dashboard.superAdmin.expiringBadge", { n: data.expiringNext7d })}
+                                </Badge>
+                            )}
+                        </div>
+                        <PlanBar distribution={data.planDistribution} emptyLabel={t("dashboard.superAdmin.planDistributionEmpty")} />
+                    </Card>
+                </Link>
             </div>
 
             {/* Bot health */}
             <div>
-                <SectionHead label={t("dashboard.superAdmin.botHealth")} />
+                <SectionHeader title={t("dashboard.superAdmin.botHealth")} />
                 <Card>
-                    <div className="flex items-center justify-between mb-4">
-                        <div className="flex items-center gap-2.5">
-                            <div className="w-8 h-8 rounded-xl bg-primary-50 dark:bg-primary-500/15 flex items-center justify-center">
-                                <Restart size={16} className="text-primary-500" weight="BoldDuotone" />
+                    <div className="flex items-center justify-between gap-3 mb-4">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                            <div className={cn("w-9 h-9 rounded-zk-sm flex items-center justify-center shrink-0", statChip("accent"))}>
+                                <Restart size={18} weight="BoldDuotone" />
                             </div>
-                            <div>
-                                <p className="text-sm font-bold text-text-primary">{data.totalRegisteredBots} <span className="font-normal text-text-tertiary text-xs">bot</span></p>
-                                <p className="text-[11px] text-text-tertiary">{t("dashboard.superAdmin.botsInfo", { assigned: data.assignedBots, added: data.botsAddedLast7d })}</p>
+                            <div className="min-w-0">
+                                <p className="text-zk-body-md text-zk zk-tnum">{data.totalRegisteredBots} <span className="font-normal text-zk-tertiary">bot</span></p>
+                                <p className="text-zk-caption text-zk-tertiary truncate">{t("dashboard.superAdmin.botsInfo", { assigned: data.assignedBots, added: data.botsAddedLast7d })}</p>
                             </div>
                         </div>
                         {data.blockedBots > 0 && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-danger/10 text-danger">{t("dashboard.superAdmin.blockedBadge", { n: data.blockedBots })}</span>
+                            <Badge variant="danger" dot className="shrink-0">{t("dashboard.superAdmin.blockedBadge", { n: data.blockedBots })}</Badge>
                         )}
                     </div>
-                    <div className="flex gap-1 h-2 rounded-full overflow-hidden mb-3">
-                        {data.healthyBots > 0 && (
-                            <div className="bg-success rounded-full" style={{ width: `${(data.healthyBots / data.totalRegisteredBots) * 100}%` }} />
-                        )}
-                        {data.warningBots > 0 && (
-                            <div className="bg-warning rounded-full" style={{ width: `${(data.warningBots / data.totalRegisteredBots) * 100}%` }} />
-                        )}
-                        {data.blockedBots > 0 && (
-                            <div className="bg-danger rounded-full" style={{ width: `${(data.blockedBots / data.totalRegisteredBots) * 100}%` }} />
-                        )}
-                        {data.totalRegisteredBots === 0 && (
-                            <div className="bg-black/[0.06] dark:bg-white/[0.08] rounded-full w-full" />
-                        )}
-                    </div>
-                    <div className="flex gap-4">
-                        <div className="flex items-center gap-1.5">
-                            <div className="w-2 h-2 rounded-full bg-success" />
-                            <span className="text-[11px] text-text-tertiary">{t("dashboard.superAdmin.healthy")} <span className="font-semibold text-text-primary">{data.healthyBots}</span></span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                            <div className="w-2 h-2 rounded-full bg-warning" />
-                            <span className="text-[11px] text-text-tertiary">{t("dashboard.superAdmin.warning")} <span className="font-semibold text-text-primary">{data.warningBots}</span></span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                            <div className="w-2 h-2 rounded-full bg-danger" />
-                            <span className="text-[11px] text-text-tertiary">{t("dashboard.superAdmin.blocked")} <span className="font-semibold text-text-primary">{data.blockedBots}</span></span>
-                        </div>
-                    </div>
+                    {data.totalRegisteredBots === 0 ? (
+                        <>
+                            <div className="h-2 rounded-full bg-black/[0.05] dark:bg-white/[0.08] mb-3" />
+                            <p className="text-zk-caption text-zk-tertiary">{t("dashboard.superAdmin.noBotsRegistered")}</p>
+                        </>
+                    ) : (
+                        <>
+                            <div className="flex gap-1 h-2 rounded-full overflow-hidden mb-3">
+                                {data.healthyBots > 0 && (
+                                    <div className="bg-zk-success rounded-full" style={{ width: `${(data.healthyBots / data.totalRegisteredBots) * 100}%` }} />
+                                )}
+                                {data.warningBots > 0 && (
+                                    <div className="bg-zk-warning rounded-full" style={{ width: `${(data.warningBots / data.totalRegisteredBots) * 100}%` }} />
+                                )}
+                                {data.blockedBots > 0 && (
+                                    <div className="bg-zk-danger rounded-full" style={{ width: `${(data.blockedBots / data.totalRegisteredBots) * 100}%` }} />
+                                )}
+                            </div>
+                            <div className="flex gap-4">
+                                <div className="flex items-center gap-1.5">
+                                    <div className="w-2 h-2 rounded-full bg-zk-success" />
+                                    <span className="text-[11px] text-zk-tertiary">{t("dashboard.superAdmin.healthy")} <span className="font-semibold text-zk zk-tnum">{data.healthyBots}</span></span>
+                                </div>
+                                <div className="flex items-center gap-1.5">
+                                    <div className="w-2 h-2 rounded-full bg-zk-warning" />
+                                    <span className="text-[11px] text-zk-tertiary">{t("dashboard.superAdmin.warning")} <span className="font-semibold text-zk zk-tnum">{data.warningBots}</span></span>
+                                </div>
+                                <div className="flex items-center gap-1.5">
+                                    <div className="w-2 h-2 rounded-full bg-zk-danger" />
+                                    <span className="text-[11px] text-zk-tertiary">{t("dashboard.superAdmin.blocked")} <span className="font-semibold text-zk zk-tnum">{data.blockedBots}</span></span>
+                                </div>
+                            </div>
+                        </>
+                    )}
                 </Card>
             </div>
 
             {/* Interaction stats */}
             <div>
-                <SectionHead label={t("dashboard.superAdmin.interactions7d")} />
-                <div className="grid grid-cols-2 gap-2.5 mb-3">
-                    <StatCard icon={<ChatRound size={16} />} label={t("dashboard.superAdmin.totalInteractions")}
-                              value={data.totalInteractions7d.toLocaleString()}
-                              color="text-primary-500" bg="bg-primary-50 dark:bg-primary-500/15" />
-                    <StatCard icon={<Chart2 size={16} />} label={t("dashboard.superAdmin.answeredRate")}
-                              value={`${data.answeredRatePct7d.toFixed(1)}%`}
-                              sub={t("dashboard.superAdmin.handoffSub", { rate: data.handoffRatePct7d.toFixed(1) })}
-                              color={data.answeredRatePct7d >= 70 ? "text-success" : "text-warning"}
-                              bg={data.answeredRatePct7d >= 70 ? "bg-success-light dark:bg-success/15" : "bg-warning-light dark:bg-warning/15"}
-                              alert={data.answeredRatePct7d < 70} />
+                <SectionHeader title={t("dashboard.superAdmin.interactions7d")} />
+                <div className="grid grid-cols-2 gap-2.5 mb-2.5">
+                    <StatCard icon={<ChatRound size={18} />} label={t("dashboard.superAdmin.totalInteractions")}
+                              value={fmtNum(data.totalInteractions7d)} />
+                    <StatCard icon={<Chart2 size={18} />} label={t("dashboard.superAdmin.answeredRate")}
+                              value={arValue} status={arStatus}
+                              sub={data.totalInteractions7d > 0
+                                  ? t("dashboard.superAdmin.handoffSub", { rate: data.handoffRatePct7d.toFixed(1) })
+                                  : t("dashboard.superAdmin.noActivityYet")} />
                 </div>
                 {Object.keys(data.intentDistribution7d).length > 0 && (
                     <Card>
-                        <p className="text-xs font-semibold text-text-secondary mb-3">{t("dashboard.superAdmin.intentBreakdown")}</p>
+                        <p className="text-zk-caption text-zk-secondary mb-3">{t("dashboard.superAdmin.intentBreakdown")}</p>
                         <IntentBar distribution={data.intentDistribution7d} />
                     </Card>
                 )}
@@ -883,37 +953,39 @@ function SuperAdminDashboard() {
             {/* Top owners */}
             {data.topOwners.length > 0 && (
                 <div>
-                    <div className="flex items-center justify-between mb-2">
-                        <SectionHead label={t("dashboard.superAdmin.topOwners")} />
-                        <Link to="/users" className="flex items-center gap-1 text-[11px] font-semibold text-primary-500 active:opacity-70 transition-opacity">
-                            {t("common.seeAll")}
-                            <AltArrowRight size={12} />
-                        </Link>
-                    </div>
+                    <SectionHeader
+                        title={t("dashboard.superAdmin.topOwners")}
+                        action={
+                            <Link to="/users" className="inline-flex items-center gap-1 text-zk-accent font-semibold active:opacity-70 transition-opacity">
+                                {t("common.seeAll")}
+                                <AltArrowRight size={14} />
+                            </Link>
+                        }
+                    />
                     <div className="flex gap-3 overflow-x-auto scrollbar-none -mx-4 px-4 pb-1">
                         {data.topOwners.map((owner, i) => (
                             <div key={owner.ownerId}
-                                 className="flex flex-col gap-2 p-3.5 rounded-3xl glass-card shrink-0 w-36"
+                                 className="flex flex-col gap-2 p-3.5 rounded-zk-lg bg-zk-elevated border border-zk-border shrink-0 w-36"
                             >
                                 <div className="flex items-center justify-between">
-                                    <div className="w-9 h-9 rounded-2xl bg-primary-100 dark:bg-primary-500/20 flex items-center justify-center text-sm font-bold text-primary-600 dark:text-primary-400 shrink-0">
+                                    <div className={cn("w-9 h-9 rounded-zk-sm flex items-center justify-center text-zk-body-md font-bold shrink-0", statChip("accent"))}>
                                         {owner.displayName?.charAt(0).toUpperCase() ?? "?"}
                                     </div>
-                                    <span className="text-[10px] font-bold text-text-tertiary bg-black/[0.04] dark:bg-white/[0.06] px-1.5 py-0.5 rounded-full">
+                                    <span className="text-[10px] font-bold text-zk-tertiary bg-black/[0.05] dark:bg-white/[0.08] px-1.5 py-0.5 rounded-full zk-tnum">
                                         #{i + 1}
                                     </span>
                                 </div>
                                 <div className="min-w-0">
-                                    <p className="text-xs font-semibold text-text-primary truncate">{owner.displayName}</p>
-                                    <p className="text-[10px] text-text-tertiary mt-0.5">
+                                    <p className="text-zk-caption font-semibold text-zk truncate">{owner.displayName}</p>
+                                    <p className="text-[10px] text-zk-tertiary mt-0.5 zk-tnum">
                                         {owner.groupCount} {t("dashboard.superAdmin.groups")}
                                     </p>
-                                    <p className="text-[10px] text-text-tertiary">
+                                    <p className="text-[10px] text-zk-tertiary zk-tnum">
                                         {owner.memberCount} {t("dashboard.superAdmin.members")}
                                     </p>
                                 </div>
                                 {owner.lastActivity && (
-                                    <p className="text-[9px] text-text-tertiary/70">
+                                    <p className="text-[9px] text-zk-tertiary/70">
                                         {new Date(owner.lastActivity).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
                                     </p>
                                 )}
@@ -926,16 +998,15 @@ function SuperAdminDashboard() {
             {/* API Monitor summary — slim card linking to dedicated page */}
             {geminiKeys.length > 0 && (
                 <div>
-                    <div className="flex items-center justify-between mb-2">
-                        <SectionHead label={t("dashboard.superAdmin.geminiKeys")} />
-                        <Link
-                            to={"/api-monitor" as any}
-                            className="flex items-center gap-1 text-[11px] font-semibold text-primary-500 active:opacity-70 transition-opacity"
-                        >
-                            {t("dashboard.superAdmin.viewApiMonitor")}
-                            <AltArrowRight size={12} />
-                        </Link>
-                    </div>
+                    <SectionHeader
+                        title={t("dashboard.superAdmin.geminiKeys")}
+                        action={
+                            <Link to={"/api-monitor" as any} className="inline-flex items-center gap-1 text-zk-accent font-semibold active:opacity-70 transition-opacity">
+                                {t("dashboard.superAdmin.viewApiMonitor")}
+                                <AltArrowRight size={14} />
+                            </Link>
+                        }
+                    />
                     <Card padding="none">
                         <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
                             {geminiKeys.map((key) => {
@@ -944,30 +1015,25 @@ function SuperAdminDashboard() {
                                         : key.rpm >= key.rpmLimit * 0.8 ? "near"
                                             : "active";
                                 const dotColor = {
-                                    active:   "bg-emerald-500",
-                                    near:     "bg-amber-400",
-                                    limited:  "bg-red-500",
-                                    cooldown: "bg-amber-400",
+                                    active:   "bg-zk-success",
+                                    near:     "bg-zk-warning",
+                                    limited:  "bg-zk-danger",
+                                    cooldown: "bg-zk-warning",
                                 }[statusLabel];
-                                const barColor = {
-                                    active:   "bg-emerald-500",
-                                    near:     "bg-amber-400",
-                                    limited:  "bg-red-500",
-                                    cooldown: "bg-amber-400",
-                                }[statusLabel];
+                                const barColor = dotColor;
                                 const rpmPct = key.rpmLimit > 0 ? Math.min(100, (key.rpm / key.rpmLimit) * 100) : 0;
 
                                 return (
                                     <Link key={key.keyHash} to={"/api-monitor" as any} className="block px-4 py-3 active:bg-black/[0.03] dark:active:bg-white/[0.04] transition-colors">
                                         <div className="flex items-center gap-2.5 mb-2">
                                             <div className={`w-2 h-2 rounded-full shrink-0 ${dotColor} ${statusLabel === "active" ? "animate-pulse" : ""}`} />
-                                            <span className="text-xs font-mono font-semibold text-text-primary flex-1 truncate">{key.keyHash}</span>
+                                            <span className="text-xs font-mono font-semibold text-zk flex-1 truncate">{key.keyHash}</span>
                                             {(key.totalCostUsd24h ?? 0) > 0 && (
-                                                <span className="text-[11px] font-bold text-indigo-500 tabular-nums shrink-0">
+                                                <span className="text-[11px] font-bold text-zk-accent zk-tnum shrink-0">
                                                     ${(key.totalCostUsd24h ?? 0).toFixed(3)}
                                                 </span>
                                             )}
-                                            <AltArrowRight size={12} className="text-text-tertiary shrink-0" />
+                                            <AltArrowRight size={12} className="text-zk-tertiary shrink-0" />
                                         </div>
                                         <div className="flex items-center gap-2">
                                             <div className="flex-1 h-1 rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
@@ -976,7 +1042,7 @@ function SuperAdminDashboard() {
                                                     style={{ width: `${rpmPct}%` }}
                                                 />
                                             </div>
-                                            <span className="text-[10px] text-text-tertiary tabular-nums shrink-0">
+                                            <span className="text-[10px] text-zk-tertiary zk-tnum shrink-0">
                                                 {key.rpm}/{key.rpmLimit} RPM
                                             </span>
                                         </div>
@@ -989,11 +1055,14 @@ function SuperAdminDashboard() {
             )}
 
             {/* Quick nav to Media */}
-            <Link to="/media" className="flex items-center gap-3 px-1 py-2.5 active:opacity-60 transition-opacity">
-                <Gallery size={22} weight="BoldDuotone" className="text-purple-500 shrink-0" />
-                <span className="text-base font-semibold text-text-primary flex-1">{t("nav.media")}</span>
-                <AltArrowRight size={18} className="text-text-tertiary" />
-
+            <Link to="/media" className="block">
+                <Card hoverable onClick={() => impact("light")} className="flex items-center gap-3">
+                    <div className={cn("w-9 h-9 rounded-zk-sm flex items-center justify-center shrink-0", statChip("accent"))}>
+                        <Gallery size={18} weight="BoldDuotone" />
+                    </div>
+                    <span className="text-zk-body-md text-zk flex-1">{t("nav.media")}</span>
+                    <AltArrowRight size={18} className="text-zk-tertiary shrink-0" />
+                </Card>
             </Link>
         </div>
     );
@@ -1033,7 +1102,7 @@ function PlatformPanel({ data, isLoading, isFetching }: {
                                     {t("dashboard.platform.groupLimitReached")} <span className="text-text-tertiary">({data.activeGroups}/{limits!.maxGroups})</span>
                                 </p>
                             </div>
-                            <span className="text-[10px] font-bold text-warning bg-warning/15 px-2 py-0.5 rounded-full shrink-0">Upgrade</span>
+                            <span className="text-[10px] font-bold text-warning bg-warning/15 px-2 py-0.5 rounded-full shrink-0">{t("dashboard.platform.upgrade")}</span>
                         </div>
                     )}
                     {atBotLimit && (
@@ -1044,7 +1113,7 @@ function PlatformPanel({ data, isLoading, isFetching }: {
                                     {t("dashboard.platform.botLimitReached")} <span className="text-text-tertiary">({data.registeredBots}/{limits!.maxBots})</span>
                                 </p>
                             </div>
-                            <span className="text-[10px] font-bold text-warning bg-warning/15 px-2 py-0.5 rounded-full shrink-0">Upgrade</span>
+                            <span className="text-[10px] font-bold text-warning bg-warning/15 px-2 py-0.5 rounded-full shrink-0">{t("dashboard.platform.upgrade")}</span>
                         </div>
                     )}
                     {hasCap && (
@@ -1112,6 +1181,8 @@ type DashTab = "insights" | "platform" | "messages";
 function DashboardPage() {
     const { t } = useTranslation();
     const greeting = useGreeting();
+    const displayName = useDisplayName();
+    const greetingLine = displayName ? `${greeting}, ${displayName}` : greeting;
     const { user } = useAuth();
     const { impact, selection } = useHaptics();
     const enterClass = useTabTransition(0);
@@ -1154,11 +1225,9 @@ function DashboardPage() {
     if (user?.role === "SUPER_ADMIN") {
         return (
             <div className={enterClass}>
-                <div className="mb-5">
-                    <h1 className="text-xl font-bold text-text-primary font-display">
-                        {greeting}, {user?.username ?? "Admin"}
-                    </h1>
-                    <p className="text-sm text-text-secondary mt-0.5">{t("dashboard.superAdmin.subtitle")}</p>
+                <div className="mb-6">
+                    <h1 className="text-zk-title text-zk font-display">{greetingLine}</h1>
+                    <p className="text-zk-body-md text-zk-secondary mt-1">{t("dashboard.superAdmin.subtitle")}</p>
                 </div>
                 <SuperAdminDashboard />
             </div>
@@ -1169,10 +1238,8 @@ function DashboardPage() {
         <div className={enterClass}>
             <div className="flex items-start justify-between mb-4">
                 <div>
-                    <h1 className="text-xl font-bold text-text-primary font-display">
-                        {greeting}, {user?.username ?? "Admin"}
-                    </h1>
-                    <p className="text-sm text-text-secondary mt-0.5">{t("dashboard.subtitle")}</p>
+                    <h1 className="text-zk-title text-zk font-display">{greetingLine}</h1>
+                    <p className="text-zk-body-md text-zk-secondary mt-1">{t("dashboard.subtitle")}</p>
                 </div>
             </div>
 
@@ -1267,10 +1334,22 @@ function DashboardPage() {
     );
 }
 
+/** Time-of-day greeting computed from the device clock. */
 function useGreeting() {
     const { t } = useTranslation();
     const hour = new Date().getHours();
     if (hour < 12) return t("dashboard.greeting_morning");
     if (hour < 18) return t("dashboard.greeting_afternoon");
     return t("dashboard.greeting_evening");
+}
+
+/**
+ * The user's real name for the greeting — Telegram identity first (from initData),
+ * never a system handle like "admin". Returns null so the greeting degrades to a
+ * clean name-less line when no real name is available.
+ */
+function useDisplayName(): string | null {
+    const { user } = useAuth();
+    const tgFirstName = window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name?.trim();
+    return user?.telegramName?.trim() || tgFirstName || null;
 }

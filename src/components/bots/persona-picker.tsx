@@ -482,47 +482,30 @@ export function PersonaDisplay({
 
     const isCustomWithVisual = persona === "CUSTOM" && personaIcon && personaColor;
     const Icon = ICON_MAP[persona] ?? ICON_MAP["ZYRAK"];
-    const Pattern = PATTERN_MAP[persona] ?? PATTERN_MAP["ZYRAK"];
 
+    // Clean B2B presentation (§5, §10.7): neutral surface, accent-tinted icon,
+    // neutral category badge. No gradients / decorative patterns.
     return (
-        <div
-            className={cn(
-                "relative overflow-hidden rounded-2xl border px-3.5 py-3",
-                isCustomWithVisual ? "" : `${p.bg} ${p.selectedBorder}`,
-            )}
-            style={isCustomWithVisual ? {
-                background: `linear-gradient(135deg, ${personaColor}12 0%, ${personaColor}06 100%)`,
-                borderColor: `${personaColor}40`,
-            } : undefined}
-        >
-            {!isCustomWithVisual && <Pattern />}
-            <div className="relative z-10 flex items-center gap-3">
-                <div
-                    className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-lg", !isCustomWithVisual && p.iconBg)}
-                    style={isCustomWithVisual ? { backgroundColor: `${personaColor}25` } : undefined}
-                >
-                    {isCustomWithVisual
-                        ? personaIcon
-                        : <Icon className={cn("w-5 h-5", p.iconColor)} />
-                    }
+        <div className="flex items-center gap-3 rounded-zk-md border border-zk-border bg-zk-elevated px-3.5 py-3">
+            <div
+                className={cn(
+                    "w-10 h-10 rounded-zk-sm flex items-center justify-center shrink-0 text-lg",
+                    !isCustomWithVisual && "bg-zk-accent-tint text-zk-accent",
+                )}
+                style={isCustomWithVisual ? { backgroundColor: `${personaColor}22`, color: personaColor! } : undefined}
+            >
+                {isCustomWithVisual ? personaIcon : <Icon className="w-5 h-5" />}
+            </div>
+            <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-zk-body-md text-zk leading-tight">{p.label}</span>
+                    <span className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-zk-secondary">
+                        {p.badge}
+                    </span>
                 </div>
-                <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-sm font-bold text-text-primary leading-tight">{p.label}</span>
-                        <span
-                            className={cn("text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full", !isCustomWithVisual && `${p.badgeBg} ${p.badgeText}`)}
-                            style={isCustomWithVisual ? { backgroundColor: `${personaColor}20`, color: personaColor } : undefined}
-                        >
-                            {p.badge}
-                        </span>
-                    </div>
-                    {!isCustomWithVisual && (
-                        <div className="text-[11px] text-text-secondary mt-0.5 leading-tight">{p.tagline}</div>
-                    )}
-                    {isCustomWithVisual && personaDescription && (
-                        <div className="text-[11px] text-text-tertiary mt-0.5 truncate">{personaDescription}</div>
-                    )}
-                </div>
+                {isCustomWithVisual && personaDescription
+                    ? <div className="text-zk-caption text-zk-tertiary mt-0.5 truncate">{personaDescription}</div>
+                    : <div className="text-zk-caption text-zk-secondary mt-0.5 leading-tight">{p.tagline}</div>}
             </div>
         </div>
     );

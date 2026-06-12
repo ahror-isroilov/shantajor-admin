@@ -25,7 +25,7 @@ export function DirectiveList({ directives, isLoading }: DirectiveListProps) {
 
     return (
         <div className="space-y-4">
-            <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest px-1">
+            <p className="zk-overline text-zk-tertiary px-1">
                 {t("groupDetail.activeDirectives")}
             </p>
 
@@ -34,7 +34,7 @@ export function DirectiveList({ directives, isLoading }: DirectiveListProps) {
                     icon={<Scroll className="w-6 h-6" />}
                     title={t("groups_directives.noDirectives")}
                     description={t("groups_directives.noDirectivesDesc")}
-                    className="py-8"
+                    className="py-10"
                 />
             ) : (
                 <div className="space-y-3">
@@ -52,29 +52,29 @@ function DirectiveCard({ directive }: { directive: DirectiveSummary }) {
     const isExpiring = directive.expiresAt !== null;
 
     return (
-        <div className="rounded-2xl border border-border-subtle bg-white dark:bg-white/[0.03] p-3.5">
+        <div className="zk-card p-3.5">
             <div className="flex items-start justify-between gap-2">
-                <p className="text-sm text-text-primary font-medium flex-1">
+                <p className="text-zk-body-md text-zk flex-1">
                     {directive.directive}
                 </p>
-                <Badge variant={directive.active ? "success" : "neutral"} dot>
+                <Badge variant={directive.active ? "success" : "neutral"} dot className="shrink-0">
                     {directive.active ? t("directive.active") : t("directive.expired")}
                 </Badge>
             </div>
 
             {directive.rawText && directive.rawText !== directive.directive && (
-                <p className="text-xs text-text-tertiary mt-1.5 italic">
+                <p className="text-zk-caption text-zk-tertiary mt-1.5 italic">
                     "{directive.rawText}"
                 </p>
             )}
 
-            <div className="flex items-center gap-3 mt-2 text-[11px] text-text-tertiary">
+            <div className="flex items-center gap-3 mt-2 text-[11px] text-zk-tertiary">
                 <span className="flex items-center gap-1">
                     <Clock className="w-3 h-3" />
                     {formatDistanceToNow(new Date(directive.issuedAt), { addSuffix: true })}
                 </span>
                 {isExpiring && directive.expiresAt && (
-                    <span className="flex items-center gap-1 text-warning">
+                    <span className="flex items-center gap-1 text-zk-warning">
                         <AlertCircle className="w-3 h-3" />
                         {t("directive.expires")} {format(new Date(directive.expiresAt), "MMM d, HH:mm")}
                     </span>

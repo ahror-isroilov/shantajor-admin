@@ -1,4 +1,4 @@
-import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useInfiniteQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { toast } from "sonner";
 import i18n from "@/lib/i18n";
 import { api, handleApiError, normalizePage, PlanLimitError } from "@/lib/api-client";
@@ -40,6 +40,9 @@ export function useGroups(params: GroupListParams = {}) {
                 return handleApiError(error);
             }
         },
+        // Keep the current list visible while a larger "load more" page fetches,
+        // so the mobile list grows smoothly instead of flashing skeletons.
+        placeholderData: keepPreviousData,
     });
 }
 

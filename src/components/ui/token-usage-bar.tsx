@@ -19,20 +19,22 @@ function formatTokens(n: number): string {
 interface TokenUsageBarProps {
     tokenUsage: TokenUsage | null | undefined;
     compact?: boolean;
+    /** Optional caption so the fraction is never bare (e.g. "Token sarfi · 24 soat"). */
+    label?: string;
 }
 
-export function TokenUsageBar({ tokenUsage, compact = false }: TokenUsageBarProps) {
+export function TokenUsageBar({ tokenUsage, compact = false, label }: TokenUsageBarProps) {
     const { t } = useTranslation();
 
     if (!tokenUsage) return null;
 
     const { tokensUsed24h, tokenBudget24h, usagePct, inCooldown, cooldownRemainingMs } = tokenUsage;
+    const unit = t("tokenUsage.unit");
 
     const barColor =
-        inCooldown ? "bg-danger" :
-            usagePct > 85 ? "bg-danger" :
-                usagePct > 60 ? "bg-warning" :
-                    "bg-success";
+        inCooldown || usagePct > 85 ? "bg-zk-danger" :
+            usagePct > 60 ? "bg-zk-warning" :
+                "bg-zk-success";
 
     const pct = Math.min(100, usagePct);
 
@@ -40,25 +42,25 @@ export function TokenUsageBar({ tokenUsage, compact = false }: TokenUsageBarProp
         return (
             <div className={cn("flex items-center gap-1.5", compact ? "mt-1.5" : "mt-2")}>
                 <div className="flex-1 h-1 rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
-                    <div className="h-full w-full bg-danger/60 rounded-full" />
+                    <div className="h-full w-full bg-zk-danger/60 rounded-full" />
                 </div>
-                <span className="text-[10px] font-semibold text-danger shrink-0">
+                <span className="text-[10px] font-semibold text-zk-danger shrink-0">
                     {t("tokenUsage.cooldown")} {formatCooldown(cooldownRemainingMs)}
                 </span>
             </div>
         );
     }
 
+    const pctColor =
+        usagePct > 85 ? "text-zk-danger" : usagePct > 60 ? "text-zk-warning" : "text-zk-tertiary";
+
     return (
-        <div className={cn("space-y-0.5", compact ? "mt-1.5" : "mt-2")}>
-            <div className="flex items-center justify-between">
-                <span className="text-[10px] text-text-tertiary">
-                    {formatTokens(tokensUsed24h)} / {formatTokens(tokenBudget24h)}
+        <div className={cn("space-y-1", compact ? "mt-2" : "mt-2")}>
+            <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] text-zk-tertiary zk-tnum">
+                    {label ? `${label}: ` : ""}{formatTokens(tokensUsed24h)} / {formatTokens(tokenBudget24h)} {unit}
                 </span>
-                <span className={cn(
-                    "text-[10px] font-semibold",
-                    usagePct > 85 ? "text-danger" : usagePct > 60 ? "text-warning" : "text-text-tertiary",
-                )}>
+                <span className={cn("text-[10px] font-semibold zk-tnum shrink-0", pctColor)}>
                     {usagePct.toFixed(1)}%
                 </span>
             </div>

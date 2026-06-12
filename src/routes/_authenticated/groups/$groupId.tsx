@@ -4,19 +4,19 @@ import {useState, useRef, useEffect} from "react";
 import {formatDistanceToNow} from "date-fns";
 import {ru as ruLocale} from "date-fns/locale/ru";
 import {
-    ArrowLeft, Power, PowerOff, Users2,
+    ArrowLeft, Power, PowerOff, Users2, ChevronRight,
     RefreshCw, CheckCircle2, AlertTriangle, XCircle,
     Clock, Crown, Shield, Info, Sparkles,
 } from "lucide-react";
 import {Badge} from "@/components/ui/badge";
 import {Button} from "@/components/ui/button";
-import {PageHeader} from "@/components/ui/page-header";
 import {Skeleton} from "@/components/ui/skeleton";
 import {EmptyState} from "@/components/ui/empty-state";
+import {Card} from "@/components/ui/card";
 import {GroupConfigForm, DirectiveList, GroupToolSettingsPanel} from "@/components/groups";
 import {FixStepsAccordion} from "@/components/bots/fix-steps-accordion";
 import {
-    Dialog, DialogHeader, DialogTitle, DialogBody,
+    Dialog, DialogHeader, DialogTitle, DialogBody, DialogDescription, DialogFooter,
 } from "@/components/ui/dialog";
 import {
     useGroupDetail, useGroupConfig, useUpdateGroupConfig,
@@ -60,38 +60,7 @@ const statusMeta: Record<HealthStatusKey, {
 };
 
 function SectionLabel({ label }: { label: string }) {
-    return <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest px-1 mb-2">{label}</p>;
-}
-
-function ListGroup({ children }: { children: React.ReactNode }) {
-    return (
-        <div className="rounded-3xl overflow-hidden divide-y divide-black/[0.05] dark:divide-white/[0.06] bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.06]">
-            {children}
-        </div>
-    );
-}
-
-function ListRow({ label, sublabel, right, onClick, danger }: {
-    label: string; sublabel?: string;
-    right?: React.ReactNode; onClick?: () => void; danger?: boolean;
-}) {
-    const Tag = onClick ? "button" : "div";
-    return (
-        <Tag
-            {...(onClick ? { type: "button", onClick } : {})}
-            className={cn(
-                "flex items-center gap-3 w-full px-4 py-3 text-left transition-colors",
-                onClick && "active:bg-black/[0.04] dark:active:bg-white/[0.05]",
-                danger && "text-danger",
-            )}
-        >
-            <div className="flex-1 min-w-0">
-                <p className={cn("text-sm font-medium leading-tight", danger ? "text-danger" : "text-text-primary")}>{label}</p>
-                {sublabel && <p className="text-[11px] text-text-tertiary mt-0.5 leading-tight">{sublabel}</p>}
-            </div>
-            {right && <div className="shrink-0">{right}</div>}
-        </Tag>
-    );
+    return <p className="zk-overline text-zk-tertiary px-1 mb-2">{label}</p>;
 }
 
 function HealthSection({
@@ -110,6 +79,8 @@ function HealthSection({
     const checkedAt = verifyResult?.checkedAt ?? lastVerifiedAt;
     const needsFix = status === "warning" || status === "blocked";
     const cfg = statusMeta[(status as HealthStatusKey) in statusMeta ? (status as HealthStatusKey) : "pending"];
+    const badgeVariant: "success" | "warning" | "danger" | "neutral" =
+        status === "healthy" ? "success" : status === "warning" ? "warning" : status === "blocked" ? "danger" : "neutral";
     const handleVerify = () => {
         impact("medium");
         verify.mutate(undefined, {
@@ -124,36 +95,36 @@ function HealthSection({
 
     return (
         <div className="space-y-3">
-            <ListGroup>
-                <ListRow
-                    label={t(cfg.labelKey)}
-                    sublabel={checkedAt
-                        ? `${t("groupDetail.lastCheckedDate")} ${formatDistanceToNow(new Date(checkedAt), {addSuffix: true, ...(i18n.language === "ru" ? {locale: ruLocale} : {})})}`
-                        : onboardingStatus === "pending" ? t("groups.detail.health.addBotNote") : undefined
-                    }
-                    right={
-                        <div className="flex items-center gap-2">
-                            <span className={cn("w-2 h-2 rounded-full shrink-0", cfg.dotColor)} />
-                            <button
-                                type="button"
-                                onClick={handleVerify}
-                                disabled={verify.isPending || onboardingStatus === "pending"}
-                                className="flex items-center gap-1 text-xs font-semibold text-primary-600 dark:text-primary-400 disabled:opacity-40"
-                            >
-                                {verify.isPending
-                                    ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                    : <RefreshCw className="w-3.5 h-3.5" />
-                                }
-                                {t("groupDetail.recheckBtn")}
-                            </button>
-                        </div>
-                    }
-                />
-            </ListGroup>
+            <Card>
+                <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                        {/* Status as the semantic dot+tint pattern (§5) */}
+                        <Badge variant={badgeVariant} dot>{t(cfg.labelKey)}</Badge>
+                        {(checkedAt || onboardingStatus === "pending") && (
+                            <p className="text-zk-caption text-zk-tertiary mt-2 leading-snug">
+                                {checkedAt
+                                    ? `${t("groupDetail.lastCheckedDate")} ${formatDistanceToNow(new Date(checkedAt), {addSuffix: true, ...(i18n.language === "ru" ? {locale: ruLocale} : {})})}`
+                                    : t("groups.detail.health.addBotNote")}
+                            </p>
+                        )}
+                    </div>
+                    <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={handleVerify}
+                        loading={verify.isPending}
+                        disabled={onboardingStatus === "pending"}
+                        className="shrink-0"
+                    >
+                        {!verify.isPending && <RefreshCw className="w-3.5 h-3.5" />}
+                        {t("groupDetail.recheckBtn")}
+                    </Button>
+                </div>
+            </Card>
 
             {needsFix && fixSteps.length > 0 && (
                 <div>
-                    <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest px-1 mb-2">
+                    <p className="zk-overline text-zk-tertiary px-1 mb-2">
                         {t("groups.detail.health.howToFix")}
                     </p>
                     <FixStepsAccordion steps={fixSteps} />
@@ -389,6 +360,7 @@ function GroupDetailPage() {
 
     const [activeTab, setActiveTab] = useState<TabId>("config");
     const [reactivateError, setReactivateError] = useState<string | null>(null);
+    const [showDeactivate, setShowDeactivate] = useState(false);
     const { limitError, handleError: handlePlanError, clear: clearPlanLimit } = usePlanLimit();
 
     const { data: group, isLoading: loadingGroup } = useGroupDetail(groupId);
@@ -435,88 +407,93 @@ function GroupDetailPage() {
 
     return (
         <div className="animate-in">
-            {/* Mobile header */}
-            <div className="lg:hidden mb-3">
-                <div className="flex items-center gap-2 mb-2">
-                    <Link to="/groups">
-                        <button className="w-8 h-8 rounded-full flex items-center justify-center bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary active:scale-90 transition-all shrink-0">
-                            <ArrowLeft className="w-4 h-4" />
-                        </button>
-                    </Link>
-                    <div className="flex-1 min-w-0">
-                        <div className="text-base font-bold text-text-primary truncate leading-tight">{group.title}</div>
-                    </div>
-                    <Button variant={group.active ? "danger" : "secondary"} size="sm" onClick={handleToggleStatus} loading={toggleStatus.isPending}>
-                        {group.active ? <PowerOff className="w-3.5 h-3.5" /> : <Power className="w-3.5 h-3.5" />}
-                        {group.active ? t("groups.detail.deactivate") : t("groups.detail.activate")}
-                    </Button>
-                </div>
-                <div className="flex items-center gap-1.5 flex-wrap">
+            {/* Mobile header — back is Telegram's native BackButton (§10.3), no custom chevron */}
+            <div className="lg:hidden mb-4">
+                <h1 className="text-zk-title text-zk font-display truncate">{group.title}</h1>
+                <div className="flex items-center gap-1.5 flex-wrap mt-1.5">
                     <Badge variant={group.active ? "success" : "neutral"} dot>
                         {group.active ? t("groups.detail.active") : t("groups.detail.inactive")}
                     </Badge>
                     <Badge variant="default">{group.memberCount} {t("common.members")}</Badge>
-                </div>
-            </div>
-
-            {/* Desktop header */}
-            <div className="hidden lg:block mb-4">
-                <Link to="/groups"><Button variant="ghost" size="sm"><ArrowLeft className="w-4 h-4" /> {t("common.backToGroups")}</Button></Link>
-            </div>
-            <div className="hidden lg:block">
-                <PageHeader title={group.title} description={`ID: ${group.groupId}`} action={
-                    <Button variant={group.active ? "danger" : "secondary"} size="sm" onClick={handleToggleStatus} loading={toggleStatus.isPending}>
-                        {group.active ? <><PowerOff className="w-4 h-4" /> {t("groups.detail.deactivate")}</> : <><Power className="w-4 h-4" /> {t("groups.detail.activate")}</>}
-                    </Button>
-                } />
-                <div className="flex items-center gap-2 mb-5 flex-wrap">
-                    <Badge variant={group.active ? "success" : "neutral"} dot>{group.active ? t("groups.detail.active") : t("groups.detail.inactive")}</Badge>
-                    <Badge variant="default">{group.memberCount} {t("common.members")}</Badge>
                     {group.lastActiveAt && (
-                        <span className="text-[11px] text-text-tertiary">
+                        <span className="text-zk-caption text-zk-tertiary">
                             {formatDistanceToNow(new Date(group.lastActiveAt), {addSuffix: true, ...(i18n.language === "ru" ? {locale: ruLocale} : {})})}
                         </span>
                     )}
                 </div>
             </div>
 
+            {/* Desktop header — keeps a back link (no Telegram BackButton on web) */}
+            <div className="hidden lg:block mb-4">
+                <Link to="/groups"><Button variant="ghost" size="sm"><ArrowLeft className="w-4 h-4" /> {t("common.backToGroups")}</Button></Link>
+            </div>
+            <div className="hidden lg:block mb-5">
+                <h1 className="text-zk-title text-zk font-display">{group.title}</h1>
+                <p className="text-zk-caption text-zk-tertiary mt-1">ID: {group.groupId}</p>
+                <div className="flex items-center gap-2 mt-3 flex-wrap">
+                    <Badge variant={group.active ? "success" : "neutral"} dot>{group.active ? t("groups.detail.active") : t("groups.detail.inactive")}</Badge>
+                    <Badge variant="default">{group.memberCount} {t("common.members")}</Badge>
+                    {group.lastActiveAt && (
+                        <span className="text-zk-caption text-zk-tertiary">
+                            {formatDistanceToNow(new Date(group.lastActiveAt), {addSuffix: true, ...(i18n.language === "ru" ? {locale: ruLocale} : {})})}
+                        </span>
+                    )}
+                </div>
+            </div>
+
+            {/* Inactive → reactivate is the primary desired action, kept prominent up top */}
+            {!group.active && !reactivateError && (
+                <Card className="flex items-center gap-3 mb-5">
+                    <div className="flex-1 min-w-0">
+                        <p className="text-zk-body-md text-zk">{t("groups.detail.inactiveTitle")}</p>
+                        <p className="text-zk-caption text-zk-tertiary mt-0.5">{t("groups.detail.inactiveDesc")}</p>
+                    </div>
+                    <Button variant="primary" size="sm" onClick={handleToggleStatus} loading={toggleStatus.isPending} className="shrink-0">
+                        <Power className="w-3.5 h-3.5" />
+                        {t("groups.detail.activate")}
+                    </Button>
+                </Card>
+            )}
+
             {reactivateError && (
-                <div className="flex items-start gap-3 p-4 rounded-2xl bg-danger-light dark:bg-danger/10 border border-danger/30 mb-5 animate-in">
-                    <XCircle className="w-5 h-5 text-danger shrink-0 mt-0.5" />
+                <div className="flex items-start gap-3 p-4 rounded-zk-lg bg-zk-danger-tint border border-zk-danger/30 mb-5">
+                    <XCircle className="w-5 h-5 text-zk-danger shrink-0 mt-0.5" />
                     <div>
-                        <div className="text-sm font-semibold text-danger">{t("groups.detail.cannotActivate")}</div>
-                        <p className="text-xs text-text-secondary mt-0.5">{reactivateError}</p>
+                        <div className="text-zk-body-md text-zk-danger">{t("groups.detail.cannotActivate")}</div>
+                        <p className="text-zk-caption text-zk-secondary mt-0.5">{reactivateError}</p>
                     </div>
                 </div>
             )}
 
             {showHealthWarning && !reactivateError && (
-                <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-warning-light dark:bg-warning/10 border border-warning/25 mb-5 animate-in">
-                    <AlertTriangle className="w-4 h-4 text-warning shrink-0" />
-                    <div className="flex-1 min-w-0">
-                        <div className="text-sm font-medium text-text-primary">{t("groups.detail.healthWarningTitle")}</div>
-                    </div>
-                    <button onClick={() => setActiveTab("config")} className="text-xs font-semibold text-warning shrink-0">
+                <div className="flex items-center gap-3 p-3.5 rounded-zk-lg bg-zk-warning-tint border border-zk-warning/25 mb-5">
+                    <AlertTriangle className="w-4 h-4 text-zk-warning shrink-0" />
+                    <p className="flex-1 min-w-0 text-zk-caption text-zk font-medium">{t("groups.detail.healthWarningTitle")}</p>
+                    <button onClick={() => setActiveTab("config")} className="shrink-0 inline-flex items-center gap-1 text-zk-caption font-semibold text-zk-warning active:opacity-70">
                         {t("groups.detail.view")}
+                        <ChevronRight className="w-3.5 h-3.5" />
                     </button>
                 </div>
             )}
 
-            {/* Tab bar */}
-            <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] mb-5 animate-in stagger-1 overflow-x-auto scrollbar-none">
-                {tabs.map((tab) => (
-                    <button
-                        key={tab.id}
-                        onClick={() => { impact(); setActiveTab(tab.id); if (tab.id !== "config") setReactivateError(null); }}
-                        className={cn(
-                            "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-full text-sm font-medium transition-all duration-200 shrink-0 whitespace-nowrap",
-                            activeTab === tab.id ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary" : "text-text-tertiary hover:text-text-secondary",
-                        )}
-                    >
-                        <tab.icon size={22} weight={activeTab === tab.id ? "BoldDuotone" : "LineDuotone"} />
-                        <span className="hidden sm:inline">{t(tab.labelKey)}</span>
-                    </button>
-                ))}
+            {/* Sub-tabs — always labeled; scrolls horizontally if they don't fit (§10.3, §5) */}
+            <div className="flex gap-1 p-1 rounded-zk-xl bg-black/[0.04] dark:bg-white/[0.06] mb-5 overflow-x-auto scrollbar-none">
+                {tabs.map((tab) => {
+                    const active = activeTab === tab.id;
+                    return (
+                        <button
+                            key={tab.id}
+                            onClick={() => { impact(); setActiveTab(tab.id); if (tab.id !== "config") setReactivateError(null); }}
+                            className={cn(
+                                "flex items-center justify-center gap-1.5 py-2 px-3.5 rounded-full text-zk-caption font-semibold transition-all duration-200 shrink-0 whitespace-nowrap zk-focus-ring",
+                                active ? "bg-zk-elevated text-zk-accent shadow-[var(--elevation-sm)]" : "text-zk-tertiary",
+                            )}
+                        >
+                            <tab.icon size={18} weight={active ? "BoldDuotone" : "LineDuotone"} />
+                            {t(tab.labelKey)}
+                        </button>
+                    );
+                })}
             </div>
 
             {/* Tab content */}
@@ -557,6 +534,42 @@ function GroupDetailPage() {
                 {activeTab === "members" && <MembersTab query={membersQuery} />}
                 {activeTab === "admins" && <AdminsTab admins={admins ?? []} isLoading={loadingAdmins} />}
             </div>
+
+            {/* Danger zone — only in the settings tab, at the bottom, separated (§10.3) */}
+            {activeTab === "config" && group.active && (
+                <div className="mt-8">
+                    <SectionLabel label={t("groups.detail.dangerZone")} />
+                    <Card className="border-zk-danger/30">
+                        <div className="flex items-center justify-between gap-3">
+                            <div className="min-w-0">
+                                <p className="text-zk-body-md text-zk">{t("groups.detail.deactivateTitle")}</p>
+                                <p className="text-zk-caption text-zk-tertiary mt-0.5">{t("groups.detail.deactivateRowDesc")}</p>
+                            </div>
+                            <Button variant="danger" size="sm" onClick={() => { impact("light"); setShowDeactivate(true); }} className="shrink-0">
+                                <PowerOff className="w-3.5 h-3.5" />
+                                {t("groups.detail.deactivate")}
+                            </Button>
+                        </div>
+                    </Card>
+                </div>
+            )}
+
+            {/* Confirmation sheet — destructive action never fires on first tap (§10.3) */}
+            <Dialog open={showDeactivate} onClose={() => setShowDeactivate(false)} panelClassName="animate-pop">
+                <DialogHeader onClose={() => setShowDeactivate(false)}>
+                    <DialogTitle>{t("groups.detail.deactivateConfirmTitle")}</DialogTitle>
+                </DialogHeader>
+                <DialogBody>
+                    <DialogDescription>{t("groups.detail.deactivateConfirmDesc", { title: group.title })}</DialogDescription>
+                </DialogBody>
+                <DialogFooter>
+                    <Button variant="ghost" size="sm" onClick={() => setShowDeactivate(false)}>{t("common.cancel")}</Button>
+                    <Button variant="danger" size="sm" loading={toggleStatus.isPending}
+                            onClick={() => { handleToggleStatus(); setShowDeactivate(false); }}>
+                        {t("groups.detail.deactivateConfirmBtn")}
+                    </Button>
+                </DialogFooter>
+            </Dialog>
 
             <PlanLimitDialog
                 open={!!limitError} onClose={clearPlanLimit}

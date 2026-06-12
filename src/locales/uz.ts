@@ -120,8 +120,13 @@ const uz = {
             answeredRate: "Javob darajasi",
             intentBreakdown: "Maqsad taqsimoti",
             topOwners: "Eng faol ownerlar",
-            last7d: "so'nggi 7k",
+            last7d: "oxirgi 7 kun",
             assigned: "biriktirilgan",
+            view: "Ko'rish",
+            activeWeekSub: "Haftada {{n}} faol",
+            planDistributionEmpty: "Hali faol obuna yo'q",
+            noBotsRegistered: "Hali bot ro'yxatdan o'tmagan",
+            noActivityYet: "Hali faollik yo'q",
             healthy: "Sog'lom",
             warning: "Ogohlantirish",
             blocked: "Bloklangan",
@@ -133,8 +138,8 @@ const uz = {
             alertBlockedBots: "{{n}} ta bot bloklangan",
             alertExpiring: "{{n}} ta obuna 7 kun ichida tugaydi",
             alertLowRate: "Javob darajasi past: {{rate}}%",
-            subLast7d: "+{{n}} so'nggi 7k",
-            botsInfo: "{{assigned}} biriktirilgan · +{{added}} so'nggi 7k",
+            subLast7d: "+{{n}} · oxirgi 7 kun",
+            botsInfo: "{{assigned}} biriktirilgan · +{{added}} oxirgi 7 kun",
             mostAskedDesc: "Mijozlar ko'p so'raydigan savollar",
             intentQuestion: "Savol",
             intentBuy: "Xarid",
@@ -185,6 +190,7 @@ const uz = {
             groupLimitReached: "Guruh limiti to'ldi",
             botLimitReached: "Bot limiti to'ldi",
             responseCapNote: "Bot xabarlarga {{cap}}% hollarda javob beradi",
+            upgrade: "Yangilash",
         },
         messages: {
             title: "Xabarlar",
@@ -213,9 +219,11 @@ const uz = {
         description_plural: "Jami {{count}} ta guruh",
         description_single: "Jami 1 ta guruh",
         description_empty: "Telegram guruhlarini boshqarish",
+        loadMore: "Ko'proq yuklash",
         empty: {
             title: "Guruhlar yo'q",
             desc: "@zyrakbot guruhingizga admin sifatida qo'shilgach, guruhlar avtomatik paydo bo'ladi.",
+            connect: "Guruhga ulash",
             howItWorks: "Qanday ishlaydi",
             step1: "@zyrakbot ni Telegram guruhingizga qo'shing",
             step2: "Unga admin huquqini bering",
@@ -269,6 +277,15 @@ const uz = {
             healthWarningTitle: "Bot xabarlarni qabul qilmasligi mumkin",
             healthWarningDesc: "Diagnostika uchun Holat bo'limini tekshiring",
             view: "Ko'rish",
+            saved: "Saqlandi",
+            inactiveTitle: "Guruh nofaol",
+            inactiveDesc: "Bu guruhda bot javob bermayapti. Qayta ishga tushirish uchun faollashtiring.",
+            dangerZone: "Xavfli zona",
+            deactivateTitle: "Guruhni o'chirib qo'yish",
+            deactivateRowDesc: "Bot bu guruhda xabarlarga javob berishni to'xtatadi",
+            deactivateConfirmTitle: "Guruhni o'chirib qo'yasizmi?",
+            deactivateConfirmDesc: "Bot @{{title}} guruhida xabarlarni qayta ishlashni to'xtatadi. Keyin uni istalgan vaqtda qayta faollashtirishingiz mumkin.",
+            deactivateConfirmBtn: "O'chirib qo'yish",
         },
     },
 
@@ -391,6 +408,9 @@ const uz = {
                 deactivateBot: "Botni o'chirish",
             },
             currentPersona: "Joriy persona",
+            viewGroup: "Guruhni ko'rish",
+            dangerZone: "Xavfli zona",
+            deactivateRowDesc: "Bot tayinlangan guruhda javob berishni to'xtatadi",
             hintPanel: {
                 title: "Bu sahifa haqida",
             },
@@ -773,7 +793,7 @@ const uz = {
         "managedBadge": "Managed",
         "noTelegramLinked": "Bot yaratish uchun Telegram hisobingizni ulang",
         "noTelegramLinkedDesc": "Bir bosishda bot yaratish uchun avval Telegram hisobingizni bog'lang.",
-        "connectTelegram": "Telegram ulash →",
+        "connectTelegram": "Telegram ulash",
         "advancedToken": "Mavjud bot bor? BotFather token bilan qo'shish",
         "dmReplies": "Shaxsiy xabarlarga javob",
         "dmRepliesDesc": "Bot foydalanuvchilar tomonidan to'g'ridan-to'g'ri yuborilgan xabarlarga javob beradi.",
@@ -784,6 +804,9 @@ const uz = {
 
     botCard: {
         "registered": "Ro'yxatdan o'tgan {{date}}",
+        "reactivate": "Qayta faollashtirish",
+        "deletePermanently": "Butunlay o'chirish",
+        "tokenUsage24h": "Token sarfi · 24 soat",
         "groupHealthy": "Guruh sog'lom",
         "noGroup": "Guruh tayinlanmagan",
         "open": "Ochish",
@@ -953,7 +976,7 @@ const uz = {
         modeDetected: "AI tomonidan aniqlandi",
         modeOverride: "Qo'lda o'zgartirish",
         responsibilityText: "Ushbu personani yaratish orqali men barcha javobgarlikni o'z zimmamga olaman va shartlar bilan tanishganman.",
-        responsibilityLink: "Batafsil o'qish →",
+        responsibilityLink: "Batafsil o'qish",
     },
     legal: {
         effectiveDate: "Kuchga kirish sanasi: 1 iyun 2025",
@@ -1090,6 +1113,7 @@ const uz = {
 
     tokenUsage: {
         cooldown: "Sovutish",
+        unit: "token",
     },
 
     tools: {

@@ -1,49 +1,62 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Users2, MessageSquare, Zap, BotIcon } from "lucide-react";
+import { MessageSquare, Users2, Zap } from "lucide-react";
+import { UsersGroupRounded } from "@solar-icons/react";
 import { useTranslation } from "react-i18next";
+import WebApp from "@twa-dev/sdk";
 import { SkeletonCard } from "@/components/ui/skeleton";
-import { Pagination } from "@/components/ui/pagination";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Button } from "@/components/ui/button";
 import { GroupCard } from "@/components/groups";
-import { useGroups, useTabTransition, type GroupListParams } from "@/hooks";
-import { ListControls } from "@/components/ui/list-controls.tsx";
+import { useGroups, useTabTransition } from "@/hooks";
+import { useHaptics } from "@/hooks/use-haptics.ts";
+import type { GroupSummary } from "@/lib/types";
 
 export const Route = createFileRoute("/_authenticated/groups/")({
     component: GroupsPage,
 });
 
+const PAGE_SIZE = 10;
+
+/** Connect-a-group deep link — opens Telegram's "add bot to group" flow. */
+const CONNECT_LINK = "https://t.me/zyrakbot?startgroup=true";
+
 function GroupsEmptyState() {
     const { t } = useTranslation();
+    const { impact } = useHaptics();
+
+    const connect = () => {
+        impact("medium");
+        try {
+            WebApp.openTelegramLink(CONNECT_LINK);
+        } catch {
+            window.open(CONNECT_LINK, "_blank", "noopener,noreferrer");
+        }
+    };
+
+    const steps = [
+        { icon: MessageSquare, text: t("groups.empty.step1") },
+        { icon: Users2, text: t("groups.empty.step2") },
+        { icon: Zap, text: t("groups.empty.step3") },
+    ];
+
     return (
-        <div className="flex flex-col items-center text-center px-4 py-10">
-            <div className="relative mb-6">
-                <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-primary-100 to-primary-50 dark:from-primary-500/20 dark:to-primary-500/10 flex items-center justify-center">
-                    <Users2 className="w-9 h-9 text-primary-400" />
-                </div>
-                <div className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-primary-500 flex items-center justify-center shadow-md">
-                    <BotIcon className="w-3.5 h-3.5 text-white" />
-                </div>
-            </div>
-
-            <h2 className="text-lg font-bold text-text-primary font-display mb-1">
-                {t("groups.empty.title")}
-            </h2>
-            <p className="text-sm text-text-secondary max-w-xs mb-6">
-                {t("groups.empty.desc")}
-            </p>
-
-            <div className="w-full max-w-sm rounded-3xl bg-black/[0.025] dark:bg-white/[0.04] border border-border-subtle p-5 text-left space-y-3">
-                <p className="text-[11px] font-semibold text-text-tertiary uppercase tracking-widest">{t("groups.empty.howItWorks")}</p>
-                {[
-                    { icon: MessageSquare,  text: t("groups.empty.step1") },
-                    { icon: Users2,         text: t("groups.empty.step2") },
-                    { icon: Zap,            text: t("groups.empty.step3") },
-                ].map(({ icon: Icon, text }, i) => (
+        <div>
+            <EmptyState
+                icon={<UsersGroupRounded size={26} weight="BoldDuotone" />}
+                title={t("groups.empty.title")}
+                description={t("groups.empty.desc")}
+                action={{ label: t("groups.empty.connect"), onClick: connect }}
+                className="py-10"
+            />
+            <div className="zk-card p-5 text-left space-y-3">
+                <p className="zk-overline text-zk-tertiary">{t("groups.empty.howItWorks")}</p>
+                {steps.map(({ icon: Icon, text }, i) => (
                     <div key={i} className="flex items-center gap-3">
-                        <div className="w-7 h-7 rounded-xl bg-primary-50 dark:bg-primary-500/15 flex items-center justify-center shrink-0">
-                            <Icon className="w-3.5 h-3.5 text-primary-500" />
+                        <div className="w-7 h-7 rounded-zk-sm bg-zk-accent-tint text-zk-accent flex items-center justify-center shrink-0">
+                            <Icon className="w-3.5 h-3.5" />
                         </div>
-                        <span className="text-xs text-text-secondary leading-snug">{text}</span>
+                        <span className="text-zk-caption text-zk-secondary leading-snug">{text}</span>
                     </div>
                 ))}
             </div>
@@ -51,30 +64,35 @@ function GroupsEmptyState() {
     );
 }
 
+/** Groups that need attention rank above healthy ones (§10.2). */
+function needsAttention(g: GroupSummary): boolean {
+    const h = g.onboardingStatus ?? "pending";
+    return g.active && (h === "warning" || h === "blocked");
+}
+
 function GroupsPage() {
     const { t } = useTranslation();
-    const [params, setParams] = useState<GroupListParams>({ page: 0, size: 10 });
-    const { data, isLoading } = useGroups(params);
+    const { impact } = useHaptics();
+    const [size, setSize] = useState(PAGE_SIZE);
+    // Single growing page — "load more" raises the page size (same endpoint, no
+    // numbered pagination on a mobile list, §Groups problem 1).
+    const { data, isLoading, isFetching } = useGroups({ page: 0, size });
     const enterClass = useTabTransition(1);
 
     const groups = data?.content ?? [];
-    const totalPages = data?.totalPages ?? 0;
     const totalElements = data?.totalElements ?? 0;
+    const hasMore = groups.length < totalElements;
+    const loadingMore = isFetching && !isLoading;
+
+    const sorted = [...groups].sort(
+        (a, b) => Number(needsAttention(b)) - Number(needsAttention(a)),
+    );
 
     return (
         <div className={enterClass}>
             <div className="mb-5">
-                <div className="flex items-center justify-between gap-3">
-                    <h1 className="text-xl font-bold text-text-primary font-display">{t("groups.title")}</h1>
-                    <ListControls
-                        page={params.page ?? 0}
-                        size={params.size ?? 10}
-                        totalPages={totalPages}
-                        onPageChange={(page) => setParams((p) => ({ ...p, page }))}
-                        onSizeChange={(size) => setParams((p) => ({ ...p, size, page: 0 }))}
-                    />
-                </div>
-                <p className="text-sm text-text-secondary mt-0.5">
+                <h1 className="text-zk-title text-zk font-display">{t("groups.title")}</h1>
+                <p className="text-zk-body-md text-zk-secondary mt-1">
                     {totalElements > 1
                         ? t("groups.description_plural", { count: totalElements })
                         : totalElements === 1
@@ -95,18 +113,23 @@ function GroupsPage() {
 
             {!isLoading && groups.length > 0 && (
                 <div className="space-y-3">
-                    {groups.map((group) => (
+                    {sorted.map((group) => (
                         <GroupCard key={group.groupId} group={group} />
                     ))}
                 </div>
             )}
 
-            {totalPages > 1 && (
-                <Pagination
-                    page={params.page ?? 0}
-                    totalPages={totalPages}
-                    onPageChange={(page) => setParams((p) => ({ ...p, page }))}
-                />
+            {!isLoading && hasMore && (
+                <div className="flex justify-center mt-5">
+                    <Button
+                        variant="ghost"
+                        size="md"
+                        loading={loadingMore}
+                        onClick={() => { impact("light"); setSize((s) => s + PAGE_SIZE); }}
+                    >
+                        {t("groups.loadMore")}
+                    </Button>
+                </div>
             )}
         </div>
     );

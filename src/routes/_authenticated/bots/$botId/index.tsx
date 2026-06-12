@@ -5,14 +5,13 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
     ArrowLeft, Bot,
-    Users2, Save, RefreshCw,
+    Users2, Save, RefreshCw, AlertTriangle,
     CheckCircle2, Circle, ArrowRight, X, Pencil, Sparkles,
 } from "lucide-react";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
-import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { HintChip } from "@/components/ui/hint-chip";
@@ -53,12 +52,12 @@ function getHintDismissKey(username: string, botId: number) {
 }
 
 function SectionLabel({ label }: { label: string }) {
-    return <p className="text-[11px] font-semibold text-text-secondary uppercase tracking-widest px-1 mb-2">{label}</p>;
+    return <p className="zk-overline text-zk-tertiary px-1 mb-2">{label}</p>;
 }
 
 function ListGroup({ children }: { children: React.ReactNode }) {
     return (
-        <div className="rounded-3xl overflow-hidden divide-y divide-black/[0.05] dark:divide-white/[0.06] bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.06]">
+        <div className="rounded-zk-lg overflow-hidden divide-y divide-zk-border bg-zk-surface border border-zk-border">
             {children}
         </div>
     );
@@ -68,8 +67,8 @@ function ListRow({ label, sublabel, right }: { label: string; sublabel?: string;
     return (
         <div className="flex items-center gap-3 px-4 py-3">
             <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-text-primary leading-tight">{label}</p>
-                {sublabel && <p className="text-[11px] text-text-tertiary mt-0.5 leading-tight">{sublabel}</p>}
+                <p className="text-zk-body-md text-zk leading-tight">{label}</p>
+                {sublabel && <p className="text-zk-caption text-zk-tertiary mt-0.5 leading-tight">{sublabel}</p>}
             </div>
             {right && <div className="shrink-0">{right}</div>}
         </div>
@@ -91,18 +90,18 @@ function BotSetupBanner({ bot, onDismiss }: {
         { label: t("hints.setupStep3"), done: step3Done },
     ];
     return (
-        <div className="relative px-4 py-3.5 rounded-2xl bg-primary-50 dark:bg-primary-500/10 border border-primary-100 dark:border-primary-500/20 mb-4 animate-in">
-            <button onClick={onDismiss} className="absolute top-3 right-3 w-6 h-6 rounded-full flex items-center justify-center text-text-tertiary hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition-colors">
+        <div className="relative px-4 py-3.5 rounded-zk-lg bg-zk-accent-tint border border-zk-accent/20 mb-4 animate-in">
+            <button onClick={onDismiss} className="absolute top-3 right-3 w-6 h-6 rounded-full flex items-center justify-center text-zk-tertiary hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition-colors">
                 <X className="w-3.5 h-3.5" />
             </button>
-            <p className="text-xs font-semibold text-text-primary mb-1 pr-6">{t("hints.setupBannerTitle")}</p>
-            <p className="text-xs text-text-secondary mb-3">{t("hints.setupBannerDesc")}</p>
+            <p className="text-zk-body-md text-zk mb-1 pr-6">{t("hints.setupBannerTitle")}</p>
+            <p className="text-zk-caption text-zk-secondary mb-3">{t("hints.setupBannerDesc")}</p>
             <div className="flex flex-col sm:flex-row gap-2">
                 {steps.map((step, i) => (
                     <div key={i} className="flex items-center gap-2">
-                        {step.done ? <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" /> : <Circle className="w-3.5 h-3.5 text-text-tertiary shrink-0" />}
-                        <span className={cn("text-xs", step.done ? "text-text-tertiary line-through" : "text-text-primary font-medium")}>{step.label}</span>
-                        {i < steps.length - 1 && <span className="hidden sm:block text-text-tertiary mx-1">·</span>}
+                        {step.done ? <CheckCircle2 className="w-3.5 h-3.5 text-zk-success shrink-0" /> : <Circle className="w-3.5 h-3.5 text-zk-tertiary shrink-0" />}
+                        <span className={cn("text-zk-caption", step.done ? "text-zk-tertiary line-through" : "text-zk font-medium")}>{step.label}</span>
+                        {i < steps.length - 1 && <span className="hidden sm:block text-zk-tertiary mx-1">·</span>}
                     </div>
                 ))}
             </div>
@@ -201,7 +200,7 @@ function CustomPersonaEditor({ bot, onMagick }: {
                     <span className="text-lg">✨</span>
                     <p className="text-sm font-semibold text-violet-700 dark:text-violet-400">{t("customPersona.enterpriseOnly")}</p>
                 </div>
-                <p className="text-xs text-text-secondary leading-relaxed">{t("customPersona.enterpriseOnlyDesc")}</p>
+                <p className="text-xs text-zk-secondary leading-relaxed">{t("customPersona.enterpriseOnlyDesc")}</p>
             </div>
         );
     }
@@ -230,7 +229,7 @@ function CustomPersonaEditor({ bot, onMagick }: {
             )}>
                 {/* Label row */}
                 <div className="flex items-center justify-between pt-3 px-4 pb-0">
-                    <p className="text-[10px] font-bold text-text-secondary uppercase tracking-widest select-none">
+                    <p className="text-[10px] font-bold text-zk-secondary uppercase tracking-widest select-none">
                         {t("customPersona.descriptionLabel")}
                     </p>
                     {hasGenerated && !isMagicking && !isEditing && (
@@ -253,11 +252,11 @@ function CustomPersonaEditor({ bot, onMagick }: {
                     style={{ cursor: isMagicking ? "default" : "text" }}
                 >
                     {description
-                        ? <p className="text-sm text-text-primary leading-relaxed">{description}</p>
-                        : <p className="text-sm text-text-secondary">{t("customPersona.descriptionPlaceholder")}</p>
+                        ? <p className="text-sm text-zk leading-relaxed">{description}</p>
+                        : <p className="text-sm text-zk-secondary">{t("customPersona.descriptionPlaceholder")}</p>
                     }
                     {!isMagicking && (
-                        <p className="text-[10px] text-text-tertiary mt-2 flex items-center gap-1">
+                        <p className="text-[10px] text-zk-tertiary mt-2 flex items-center gap-1">
                             <Pencil className="w-2.5 h-2.5" />
                             {t("customPersona.tapToEdit")}
                         </p>
@@ -273,7 +272,7 @@ function CustomPersonaEditor({ bot, onMagick }: {
                         placeholder={t("customPersona.descriptionPlaceholder")}
                         rows={6}
                         onBlur={() => setTimeout(() => setIsEditing(false), 150)}
-                        className="w-full px-4 pt-1 text-sm text-text-primary placeholder:text-text-tertiary bg-transparent resize-none outline-none"
+                        className="w-full px-4 pt-1 text-sm text-zk placeholder:text-zk-tertiary bg-transparent resize-none outline-none"
                     />
                 </div>
 
@@ -313,7 +312,7 @@ function CustomPersonaEditor({ bot, onMagick }: {
                     )}
                 </div>
                 <span
-                    className="text-[10px] text-text-tertiary leading-relaxed"
+                    className="text-[10px] text-zk-tertiary leading-relaxed"
                     onClick={() => setPersonaAgreed(v => !v)}
                 >
                     {t("customPersona.responsibilityText")}{" "}
@@ -359,8 +358,17 @@ function PersonaTab({ bot }: { bot: NonNullable<ReturnType<typeof useBotDetail>[
     const { control, handleSubmit, reset, formState: { errors } } =
         useForm<UpdateBot>({ resolver: zodResolver(UpdateBotSchema) });
 
-    const { register, handleSubmit: handleStyleSubmit, watch, formState: { isDirty: isStyleDirty } } =
-        useForm<Pick<BotConfig, "communicationStyle">>({ defaultValues: { communicationStyle: bot.communicationStyle ?? null } });
+    // Communication style auto-saves on selection (§10.4) — persisted via the real
+    // mutation so the choice survives navigation; no explicit Save button.
+    const { selection } = useHaptics();
+    const [commStyle, setCommStyle] = useState<string | null>(bot.communicationStyle ?? null);
+
+    const handleStyleSelect = (value: string) => {
+        if (value === commStyle) return;
+        selection();
+        setCommStyle(value);
+        updateConfig.mutate({ communicationStyle: value } as BotConfig);
+    };
 
     const handleSave = (data: UpdateBot) => {
         updateBot.mutate(data, { onSuccess: () => setEditing(false) });
@@ -421,48 +429,61 @@ function PersonaTab({ bot }: { bot: NonNullable<ReturnType<typeof useBotDetail>[
             )}
 
             {!isCustom && styles.length > 0 && (
-                <form onSubmit={handleStyleSubmit((d) => updateConfig.mutate(d))}>
-                    <Card>
-                        <div className="flex items-center justify-between mb-4">
-                            <CardTitle>{t("bots.detail.persona.commStyle")}</CardTitle>
-                            {isStyleDirty && (
-                                <Button type="submit" size="sm" loading={updateConfig.isPending}>
-                                    <Save className="w-3.5 h-3.5" /> {t("bots.detail.persona.save")}
-                                </Button>
-                            )}
-                        </div>
-                        <div className="grid grid-cols-2 gap-2">
-                            {styles.map((s) => {
-                                const current = watch("communicationStyle");
-                                const isActive = current === s.value;
-                                return (
-                                    <label key={s.value} className={cn(
-                                        "flex items-center gap-2 rounded-2xl border-2 px-2.5 py-3 cursor-pointer transition-all duration-200 select-none",
-                                        isActive ? "border-primary-300 bg-primary-50 dark:border-primary-500/50 dark:bg-primary-500/10" : "border-transparent bg-black/[0.03] dark:bg-white/[0.04]",
+                <Card>
+                    <CardTitle className="mb-4">{t("bots.detail.persona.commStyle")}</CardTitle>
+                    <div className="grid grid-cols-2 gap-2">
+                        {styles.map((s) => {
+                            const value = s.value as string;
+                            const isActive = commStyle === value;
+                            return (
+                                <button
+                                    key={value}
+                                    type="button"
+                                    onClick={() => handleStyleSelect(value)}
+                                    aria-pressed={isActive}
+                                    className={cn(
+                                        "flex items-center gap-2.5 rounded-zk-md border px-3 py-3 text-left transition-all duration-150 select-none zk-focus-ring active:scale-[0.98]",
+                                        isActive
+                                            ? "border-zk-accent bg-zk-accent-tint"
+                                            : "border-zk-border bg-zk-surface hover:border-zk-border-strong",
+                                    )}
+                                >
+                                    <span className={cn(
+                                        "w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center",
+                                        isActive ? "border-zk-accent" : "border-zk-tertiary",
                                     )}>
-                                        <input type="radio" className="sr-only" value={s.value} {...register("communicationStyle")} />
-                                        <span className={cn("w-3.5 h-3.5 rounded-full border-2 shrink-0", isActive ? "bg-primary-500 border-primary-500" : "border-black/20 dark:border-white/20 bg-white dark:bg-white/10")} />
-                                        <span className={cn("text-sm font-medium", isActive ? "text-primary-700 dark:text-primary-400" : "text-text-secondary")}>
-                                            {t(`botDetail.commStyles.${s.value?.toLowerCase()}`, { defaultValue: s.displayName })}
-                                        </span>
-                                    </label>
-                                );
-                            })}
-                        </div>
-                    </Card>
-                </form>
+                                        {isActive && <span className="w-2 h-2 rounded-full bg-zk-accent" />}
+                                    </span>
+                                    <span className={cn("text-zk-body-md", isActive ? "text-zk-accent" : "text-zk-secondary")}>
+                                        {t(`botDetail.commStyles.${value?.toLowerCase()}`, { defaultValue: s.displayName })}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                </Card>
             )}
-            {/* Knowledge base — mobile only, desktop has dedicated sidebar panel */}
+            {/* Knowledge base — gateway to the next screen, a clear tappable card (§10.2).
+                Mobile only; desktop has the dedicated sidebar panel. */}
             {!editing && (
                 <Link
                     to="/bots/$botId/knowledge"
                     params={{ botId: String(bot.id) }}
                     from="/bots/$botId/"
                     onClick={() => sessionStorage.setItem("nav_dir", "forward")}
-                    className="lg:hidden flex items-center gap-3 px-1 py-2.5 active:opacity-60 transition-opacity">
-                    <NotebookMinimalistic size={22} weight="BoldDuotone" className="text-primary-500 shrink-0" />
-                    <span className="text-base font-semibold text-text-primary flex-1">{t("knowledgeSources.pageTitle")}</span>
-                    <ArrowRight className="w-5 h-5 text-text-tertiary" />
+                    className="lg:hidden block">
+                    <Card hoverable>
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-zk-sm bg-zk-accent-tint text-zk-accent flex items-center justify-center shrink-0">
+                                <NotebookMinimalistic size={20} weight="BoldDuotone" />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                                <p className="text-zk-body-md text-zk">{t("knowledgeSources.pageTitle")}</p>
+                                <p className="text-zk-caption text-zk-tertiary mt-0.5">{t("knowledgeSources.sidebarDesc")}</p>
+                            </div>
+                            <ArrowRight className="w-4 h-4 text-zk-tertiary shrink-0" />
+                        </div>
+                    </Card>
                 </Link>
             )}
         </div>
@@ -486,7 +507,7 @@ function GroupTab({ bot }: { bot: NonNullable<ReturnType<typeof useBotDetail>["d
     };
 
     const statusDot: Record<string, string> = {
-        healthy: "bg-success", warning: "bg-warning", blocked: "bg-danger", pending: "bg-text-tertiary",
+        healthy: "bg-zk-success", warning: "bg-zk-warning", blocked: "bg-zk-danger", pending: "bg-zk-tertiary",
     };
 
     return (
@@ -497,28 +518,27 @@ function GroupTab({ bot }: { bot: NonNullable<ReturnType<typeof useBotDetail>["d
                     <ListGroup>
                         <button type="button" onClick={() => { impact("light"); setAddGroupOpen(true); }}
                                 className="flex items-center gap-3 w-full px-4 py-3.5 text-left active:bg-black/[0.04] dark:active:bg-white/[0.05] transition-colors">
-                            <Users2 className="w-4 h-4 text-text-tertiary shrink-0" />
+                            <Users2 className="w-4 h-4 text-zk-tertiary shrink-0" />
                             <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-text-primary">{t("bots.detail.group.noGroup")}</p>
-                                <p className="text-[11px] text-text-tertiary">{t("bots.detail.group.addToGroup")}</p>
+                                <p className="text-zk-body-md text-zk">{t("bots.detail.group.noGroup")}</p>
+                                <p className="text-zk-caption text-zk-tertiary mt-0.5">{t("bots.detail.group.addToGroup")}</p>
                             </div>
-                            <ArrowRight className="w-4 h-4 text-text-tertiary" />
+                            <ArrowRight className="w-4 h-4 text-zk-tertiary" />
                         </button>
                     </ListGroup>
                 ) : (
                     <div className="space-y-3">
                         <ListGroup>
                             <ListRow
-                                label={bot.groupTitle ?? `Group ${bot.groupId}`}
+                                label={bot.groupTitle ?? `#${bot.groupId}`}
                                 sublabel={bot.lastVerifiedAt ? `${t("groupDetail.lastCheckedDate")} ${new Date(bot.lastVerifiedAt).toLocaleDateString()}` : undefined}
                                 right={
-                                    <div className="flex items-center gap-2">
-                                        <span className={cn("w-2 h-2 rounded-full", statusDot[displayStatus] ?? "bg-text-tertiary")} />
-                                        <button type="button" onClick={handleVerify} disabled={verifyBot.isPending}
-                                                className="flex items-center gap-1 text-xs font-semibold text-primary-600 dark:text-primary-400 disabled:opacity-40">
-                                            <RefreshCw className={cn("w-3.5 h-3.5", verifyBot.isPending && "animate-spin")} />
+                                    <div className="flex items-center gap-2.5">
+                                        <span className={cn("w-2 h-2 rounded-full shrink-0", statusDot[displayStatus] ?? "bg-zk-tertiary")} />
+                                        <Button variant="secondary" size="sm" onClick={handleVerify} loading={verifyBot.isPending}>
+                                            {!verifyBot.isPending && <RefreshCw className="w-3.5 h-3.5" />}
                                             {t("groupDetail.recheckBtn")}
-                                        </button>
+                                        </Button>
                                     </div>
                                 }
                             />
@@ -584,8 +604,8 @@ function SettingsTab({ bot }: { bot: NonNullable<ReturnType<typeof useBotDetail>
                     <ListGroup>
                         <div className="flex items-center gap-3 px-4 py-3.5">
                             <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-text-primary">{t("bots.detail.config.chitChatMode")}</p>
-                                <p className="text-[11px] text-text-tertiary mt-0.5">
+                                <p className="text-sm font-medium text-zk">{t("bots.detail.config.chitChatMode")}</p>
+                                <p className="text-[11px] text-zk-tertiary mt-0.5">
                                     {chitChatMode ? t("bots.detail.config.chitChatModeOnDesc") : t("bots.detail.config.chitChatModeOffDesc")}
                                 </p>
                             </div>
@@ -600,7 +620,7 @@ function SettingsTab({ bot }: { bot: NonNullable<ReturnType<typeof useBotDetail>
                                         onClick={() => field.onChange(!field.value)}
                                         className={cn(
                                             "relative w-11 h-6 rounded-full transition-colors duration-200 shrink-0",
-                                            field.value ? "bg-primary-500" : "bg-black/20 dark:bg-white/20",
+                                            field.value ? "bg-zk-accent" : "bg-black/20 dark:bg-white/20",
                                         )}
                                     >
                                         <span className={cn(
@@ -615,8 +635,8 @@ function SettingsTab({ bot }: { bot: NonNullable<ReturnType<typeof useBotDetail>
                         {chitChatMode && (
                             <div className="px-4 py-3.5 border-t border-black/[0.05] dark:border-white/[0.06]">
                                 <div className="flex items-center justify-between mb-2">
-                                    <p className="text-sm font-medium text-text-primary">{t("bots.detail.config.responseRate")}</p>
-                                    <span className="text-sm font-semibold text-primary-500">{watchChat("responseRate")}%</span>
+                                    <p className="text-sm font-medium text-zk">{t("bots.detail.config.responseRate")}</p>
+                                    <span className="text-sm font-semibold text-zk-accent zk-tnum">{watchChat("responseRate")}%</span>
                                 </div>
                                 <Controller
                                     name="responseRate"
@@ -629,7 +649,7 @@ function SettingsTab({ bot }: { bot: NonNullable<ReturnType<typeof useBotDetail>
                                         />
                                     )}
                                 />
-                                <p className="text-[11px] text-text-tertiary mt-1.5">{t("bots.detail.config.responseRateDesc")}</p>
+                                <p className="text-[11px] text-zk-tertiary mt-1.5">{t("bots.detail.config.responseRateDesc")}</p>
                             </div>
                         )}
                     </ListGroup>
@@ -650,12 +670,12 @@ function SettingsTab({ bot }: { bot: NonNullable<ReturnType<typeof useBotDetail>
                     <ListGroup>
                         <div className="flex items-center gap-3 px-4 py-3.5">
                             <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-text-primary">{t("registerBot.dmReplies")}</p>
-                                <p className="text-[11px] text-text-tertiary mt-0.5">{t("registerBot.dmRepliesDesc")}</p>
+                                <p className="text-sm font-medium text-zk">{t("registerBot.dmReplies")}</p>
+                                <p className="text-[11px] text-zk-tertiary mt-0.5">{t("registerBot.dmRepliesDesc")}</p>
                                 {!planAllowsDm && (
-                                    <span className="inline-flex items-center gap-1 mt-1.5 text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 px-2 py-0.5 rounded-full">
-                                        ⚡ {t("registerBot.dmRepliesPlanGate")}
-                                    </span>
+                                    <Badge variant="warning" className="mt-1.5">
+                                        {t("registerBot.dmRepliesPlanGate")}
+                                    </Badge>
                                 )}
                             </div>
                             <button
@@ -666,7 +686,7 @@ function SettingsTab({ bot }: { bot: NonNullable<ReturnType<typeof useBotDetail>
                                 disabled={!planAllowsDm || updateConfig.isPending}
                                 className={cn(
                                     "relative w-11 h-6 rounded-full transition-colors duration-200 shrink-0",
-                                    dmEnabled && planAllowsDm ? "bg-primary-500" : "bg-black/20 dark:bg-white/20",
+                                    dmEnabled && planAllowsDm ? "bg-zk-accent" : "bg-black/20 dark:bg-white/20",
                                     !planAllowsDm && "opacity-40 cursor-not-allowed",
                                 )}
                             >
@@ -702,7 +722,7 @@ function SettingsTab({ bot }: { bot: NonNullable<ReturnType<typeof useBotDetail>
             {/* Custom instructions */}
             <form onSubmit={handleSubmit(onSubmit)}>
                 <SectionLabel label={t("bots.detail.config.customInstructions")} />
-                <p className="text-xs text-text-tertiary mb-3 px-1">{t("bots.detail.config.customInstructionsNote")}</p>
+                <p className="text-xs text-zk-tertiary mb-3 px-1">{t("bots.detail.config.customInstructionsNote")}</p>
                 <Textarea placeholder={t("bots.detail.config.customInstructionsPlaceholder")} className="min-h-[96px]" {...register("customInstructions")} />
                 {isDirty && (
                     <div className="flex justify-end mt-4">
@@ -770,26 +790,15 @@ function BotDetailPage() {
     }
 
     const needsAttention = bot.onboardingStatus === "warning" || bot.onboardingStatus === "blocked";
+    const personaLabel = t(`botCard.personas.${bot.personaTemplate}`, { defaultValue: bot.personaTemplate });
 
     return (
         <div className={enterClass}>
-            {/* Mobile header */}
-            <div className="lg:hidden mb-3">
-                <div className="flex items-center gap-2 mb-2">
-                    <Link to="/bots">
-                        <button className="w-8 h-8 rounded-full flex items-center justify-center bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary active:scale-90 transition-all shrink-0">
-                            <ArrowLeft className="w-4 h-4" />
-                        </button>
-                    </Link>
-                    <div className="flex-1 min-w-0">
-                        <div className="text-base font-bold text-text-primary truncate leading-tight">@{bot.botUsername}</div>
-                    </div>
-                    <Button variant="danger" size="sm" onClick={() => setDeleteOpen(true)}>
-                        <TrashBinMinimalistic size={14} weight="BoldDuotone" />
-                        {t("common.deactivate")}
-                    </Button>
-                </div>
-                <div className="flex items-center gap-1.5 flex-wrap">
+            {/* Mobile header — back is Telegram's native BackButton (§10.3), no custom chevron */}
+            <div className="lg:hidden mb-4">
+                <h1 className="text-zk-title text-zk font-display truncate">@{bot.botUsername}</h1>
+                <p className="text-zk-caption text-zk-tertiary mt-0.5 truncate">{bot.botName}</p>
+                <div className="flex items-center gap-1.5 flex-wrap mt-2">
                     <Badge variant={bot.active ? "success" : "neutral"} dot>
                         {t(bot.active ? "bots.detail.botActive" : "bots.detail.botInactive")}
                     </Badge>
@@ -797,17 +806,14 @@ function BotDetailPage() {
                 </div>
             </div>
 
-            {/* Desktop header */}
+            {/* Desktop header — keeps a back link (no Telegram BackButton on web) */}
             <div className="hidden lg:block mb-4">
                 <Link to="/bots"><Button variant="ghost" size="sm"><ArrowLeft className="w-4 h-4" /> {t("bots.detail.backToBots")}</Button></Link>
             </div>
-            <div className="hidden lg:block">
-                <PageHeader
-                    title={`@${bot.botUsername}`}
-                    description={bot.botName}
-                    action={<Button variant="danger" size="sm" onClick={() => setDeleteOpen(true)}><TrashBinMinimalistic size={16} weight="BoldDuotone" /> {t("common.deactivate")}</Button>}
-                />
-                <div className="flex items-center gap-2 mb-5 flex-wrap">
+            <div className="hidden lg:block mb-5">
+                <h1 className="text-zk-title text-zk font-display">@{bot.botUsername}</h1>
+                <p className="text-zk-caption text-zk-tertiary mt-1">{bot.botName}</p>
+                <div className="flex items-center gap-2 mt-3 flex-wrap">
                     <Badge variant={bot.active ? "success" : "neutral"} dot>{t(bot.active ? "bots.detail.botActive" : "bots.detail.botInactive")}</Badge>
                     {bot.groupId != null && <OnboardingStatusBadge status={bot.onboardingStatus} />}
                 </div>
@@ -816,30 +822,36 @@ function BotDetailPage() {
             {!hintDismissed && <BotSetupBanner bot={bot} onDismiss={dismissHint} />}
 
             {bot.groupId != null && needsAttention && (
-                <div className="flex items-center gap-3 p-3 rounded-2xl bg-warning-light dark:bg-warning/10 border border-yellow-200 dark:border-warning/20 mb-4">
-                    <div>
-                        <div className="text-sm font-medium text-yellow-800 dark:text-yellow-400">{t("bots.detail.groupNeedsAttention")}</div>
-                        <div className="text-xs text-yellow-700 dark:text-yellow-500 mt-0.5">{t("bots.detail.groupNeedsAttentionDesc")}</div>
-                    </div>
+                <div className="flex items-center gap-3 p-3.5 rounded-zk-lg bg-zk-warning-tint border border-zk-warning/25 mb-4">
+                    <AlertTriangle className="w-4 h-4 text-zk-warning shrink-0" />
+                    <p className="flex-1 min-w-0 text-zk-caption text-zk font-medium">{t("bots.detail.groupNeedsAttention")}</p>
+                    <button onClick={() => { impact("light"); setTab("group"); }}
+                            className="shrink-0 inline-flex items-center gap-1 text-zk-caption font-semibold text-zk-warning active:opacity-70">
+                        {t("bots.detail.viewGroup")}
+                        <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
                 </div>
             )}
 
-            {/* Mobile tab bar — Knowledge removed (now in PersonaTab) */}
+            {/* Mobile sub-tabs — unified segmented control (§5), same as group detail */}
             <div className="lg:hidden">
-                <div className="flex p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] mb-4 overflow-x-auto scrollbar-none">
-                    {TABS.map((tabItem) => (
-                        <button
-                            key={tabItem.id}
-                            onClick={() => { impact(); setTab(tabItem.id); }}
-                            className={cn(
-                                "flex flex-1 items-center justify-center gap-1.5 py-1.5 px-3 rounded-full text-sm font-medium transition-all duration-200 whitespace-nowrap",
-                                tab === tabItem.id ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary" : "text-text-tertiary",
-                            )}
-                        >
-                            <tabItem.icon size={22} weight={tab === tabItem.id ? "BoldDuotone" : "LineDuotone"} className="shrink-0" />
-                            {t(tabItem.labelKey)}
-                        </button>
-                    ))}
+                <div className="flex gap-1 p-1 rounded-zk-xl bg-black/[0.04] dark:bg-white/[0.06] mb-4 overflow-x-auto scrollbar-none">
+                    {TABS.map((tabItem) => {
+                        const active = tab === tabItem.id;
+                        return (
+                            <button
+                                key={tabItem.id}
+                                onClick={() => { impact(); setTab(tabItem.id); }}
+                                className={cn(
+                                    "flex flex-1 items-center justify-center gap-1.5 py-2 px-3.5 rounded-full text-zk-caption font-semibold transition-all duration-200 whitespace-nowrap zk-focus-ring",
+                                    active ? "bg-zk-elevated text-zk-accent shadow-[var(--elevation-sm)]" : "text-zk-tertiary",
+                                )}
+                            >
+                                <tabItem.icon size={18} weight={active ? "BoldDuotone" : "LineDuotone"} className="shrink-0" />
+                                {t(tabItem.labelKey)}
+                            </button>
+                        );
+                    })}
                 </div>
                 <div className="animate-in">
                     {tab === "persona"  && <PersonaTab  bot={bot} />}
@@ -851,21 +863,24 @@ function BotDetailPage() {
             {/* Desktop two-column */}
             <div className="hidden lg:grid lg:grid-cols-[1fr_360px] lg:gap-6">
                 <div className="min-w-0 overflow-hidden">
-                    <div className="flex gap-1 p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] mb-6 w-fit">
-                        {TABS.map((tabItem) => (
-                            <button
-                                key={tabItem.id}
-                                onClick={() => { impact(); setTab(tabItem.id); }}
-                                className={cn(
-                                    "flex items-center gap-2 py-2 px-5 rounded-full text-sm font-medium transition-all duration-200",
-                                    tab === tabItem.id ? "bg-white dark:bg-white/[0.10] shadow-sm text-text-primary" : "text-text-tertiary",
-                                )}
-                            >
-                                <tabItem.icon size={22} weight={tab === tabItem.id ? "BoldDuotone" : "LineDuotone"} />
-                                {t(tabItem.labelKey)}
-                                {tab === tabItem.id && <HintChip text={t(tabItem.hintKey)} />}
-                            </button>
-                        ))}
+                    <div className="flex gap-1 p-1 rounded-zk-xl bg-black/[0.04] dark:bg-white/[0.06] mb-6 w-fit">
+                        {TABS.map((tabItem) => {
+                            const active = tab === tabItem.id;
+                            return (
+                                <button
+                                    key={tabItem.id}
+                                    onClick={() => { impact(); setTab(tabItem.id); }}
+                                    className={cn(
+                                        "flex items-center gap-1.5 py-2 px-4 rounded-full text-zk-caption font-semibold transition-all duration-200 zk-focus-ring",
+                                        active ? "bg-zk-elevated text-zk-accent shadow-[var(--elevation-sm)]" : "text-zk-tertiary",
+                                    )}
+                                >
+                                    <tabItem.icon size={18} weight={active ? "BoldDuotone" : "LineDuotone"} />
+                                    {t(tabItem.labelKey)}
+                                    {active && <HintChip text={t(tabItem.hintKey)} />}
+                                </button>
+                            );
+                        })}
                     </div>
                     <div className="animate-in">
                         {tab === "persona"  && <PersonaTab bot={bot} />}
@@ -878,54 +893,61 @@ function BotDetailPage() {
                 <div className="space-y-4">
                     <Card>
                         <div className="flex items-center gap-3 mb-4">
-                            <div className="w-12 h-12 rounded-2xl bg-primary-50 dark:bg-primary-500/15 flex items-center justify-center shrink-0">
-                                <Bot className="w-6 h-6 text-primary-500" />
+                            <div className="w-12 h-12 rounded-zk-md bg-zk-accent-tint text-zk-accent flex items-center justify-center shrink-0">
+                                <Bot className="w-6 h-6" />
                             </div>
                             <div className="min-w-0">
-                                <div className="text-sm font-bold text-text-primary truncate">@{bot.botUsername}</div>
-                                <div className="text-xs text-text-tertiary truncate">{bot.botName}</div>
+                                <div className="text-zk-body-md text-zk truncate">@{bot.botUsername}</div>
+                                <div className="text-zk-caption text-zk-tertiary truncate">{bot.botName}</div>
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <div className="flex items-center justify-between text-xs">
-                                <span className="text-text-tertiary">{t("bots.detail.currentPersona")}</span>
-                                <span className="text-xs font-semibold text-text-secondary">{bot.personaTemplate}</span>
+                            <div className="flex items-center justify-between gap-3 text-zk-caption">
+                                <span className="text-zk-tertiary">{t("bots.detail.currentPersona")}</span>
+                                <span className="font-semibold text-zk-secondary truncate">{personaLabel}</span>
                             </div>
                             {bot.groupTitle && (
-                                <div className="flex items-center justify-between text-xs">
-                                    <span className="text-text-tertiary">{t("bots.detail.groupLabel")}</span>
-                                    <span className="text-text-secondary font-medium truncate ml-4 max-w-[160px]">{bot.groupTitle}</span>
+                                <div className="flex items-center justify-between gap-3 text-zk-caption">
+                                    <span className="text-zk-tertiary">{t("bots.detail.groupLabel")}</span>
+                                    <span className="text-zk-secondary font-medium truncate max-w-[160px]">{bot.groupTitle}</span>
                                 </div>
                             )}
-                            <div className="flex items-center justify-between text-xs">
-                                <span className="text-text-tertiary">{t("bots.detail.registered")}</span>
-                                <span className="text-text-secondary">{new Date(bot.registeredAt).toLocaleDateString()}</span>
+                            <div className="flex items-center justify-between gap-3 text-zk-caption">
+                                <span className="text-zk-tertiary">{t("bots.detail.registered")}</span>
+                                <span className="text-zk-secondary zk-tnum">{new Date(bot.registeredAt).toLocaleDateString()}</span>
                             </div>
                         </div>
                     </Card>
 
                     <Card>
                         <CardTitle className="mb-1">{t("knowledgeSources.pageTitle")}</CardTitle>
-                        <p className="text-xs text-text-secondary mb-3">{t("knowledgeSources.sidebarDesc")}</p>
+                        <p className="text-zk-caption text-zk-secondary mb-3">{t("knowledgeSources.sidebarDesc")}</p>
                         <Link to="/bots/$botId/knowledge" params={{ botId: String(bot.id) }} from="/bots/$botId/">
-                            <button className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-primary-50 dark:bg-primary-500/10 text-primary-700 dark:text-primary-400 hover:bg-primary-100 dark:hover:bg-primary-500/15 transition-colors">
-                                <div className="flex items-center gap-2 text-sm font-semibold">
-                                    <NotebookMinimalistic size={16} weight="BoldDuotone" />
-                                    {t("knowledgeSources.manageBtn")}
-                                </div>
+                            <Button variant="secondary" className="w-full">
+                                <NotebookMinimalistic size={16} weight="BoldDuotone" />
+                                {t("knowledgeSources.manageBtn")}
                                 <ArrowRight className="w-4 h-4" />
-                            </button>
+                            </Button>
                         </Link>
                     </Card>
-
-                    <Card>
-                        <CardTitle className="mb-3">{t("bots.detail.actions.title")}</CardTitle>
-                        <button onClick={() => setDeleteOpen(true)} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-danger hover:bg-danger-light transition-colors">
-                            <TrashBinMinimalistic size={16} weight="BoldDuotone" />
-                            {t("bots.detail.actions.deactivateBot")}
-                        </button>
-                    </Card>
                 </div>
+            </div>
+
+            {/* Danger zone — destructive action at the bottom, separated + confirmed (§10.3) */}
+            <div className="mt-8">
+                <SectionLabel label={t("bots.detail.dangerZone")} />
+                <Card className="border-zk-danger/30">
+                    <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                            <p className="text-zk-body-md text-zk">{t("bots.detail.actions.deactivateBot")}</p>
+                            <p className="text-zk-caption text-zk-tertiary mt-0.5">{t("bots.detail.deactivateRowDesc")}</p>
+                        </div>
+                        <Button variant="danger" size="sm" onClick={() => { impact("light"); setDeleteOpen(true); }} className="shrink-0">
+                            <TrashBinMinimalistic size={14} weight="BoldDuotone" />
+                            {t("common.deactivate")}
+                        </Button>
+                    </div>
+                </Card>
             </div>
 
             <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)} panelClassName="animate-pop">
@@ -933,7 +955,7 @@ function BotDetailPage() {
                     <DialogTitle>{t("bots.deleteConfirm.title")}</DialogTitle>
                 </DialogHeader>
                 <DialogBody>
-                    <p className="text-sm text-text-secondary">{t("bots.deleteConfirm.desc", { username: bot.botUsername })}</p>
+                    <p className="text-sm text-zk-secondary">{t("bots.deleteConfirm.desc", { username: bot.botUsername })}</p>
                 </DialogBody>
                 <DialogFooter>
                     <Button variant="ghost" onClick={() => setDeleteOpen(false)}>{t("common.cancel")}</Button>

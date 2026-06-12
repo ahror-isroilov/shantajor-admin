@@ -120,8 +120,13 @@ const ru = {
             answeredRate: "Процент ответов",
             intentBreakdown: "Распределение намерений",
             topOwners: "Топ владельцев",
-            last7d: "посл. 7д",
+            last7d: "за 7 дней",
             assigned: "привязано",
+            view: "Смотреть",
+            activeWeekSub: "{{n}} за неделю",
+            planDistributionEmpty: "Пока нет активных подписок",
+            noBotsRegistered: "Пока нет зарегистрированных ботов",
+            noActivityYet: "Пока нет активности",
             healthy: "Здоровые",
             warning: "Предупреждение",
             blocked: "Заблокированы",
@@ -133,8 +138,8 @@ const ru = {
             alertBlockedBots: "{{n}} бот заблокирован",
             alertExpiring: "{{n}} подписок истекают в течение 7 дней",
             alertLowRate: "Низкий процент ответов: {{rate}}%",
-            subLast7d: "+{{n}} посл. 7д",
-            botsInfo: "{{assigned}} привязано · +{{added}} посл. 7д",
+            subLast7d: "+{{n}} · за 7 дней",
+            botsInfo: "{{assigned}} привязано · +{{added}} за 7 дней",
             mostAskedDesc: "Что чаще всего спрашивают клиенты",
             intentQuestion: "Вопрос",
             intentBuy: "Покупка",
@@ -185,6 +190,7 @@ const ru = {
             groupLimitReached: "Лимит групп достигнут",
             botLimitReached: "Лимит ботов достигнут",
             responseCapNote: "Бот отвечает на {{cap}}% сообщений по вашему плану",
+            upgrade: "Улучшить",
         },
         messages: {
             title: "Сообщения",
@@ -213,9 +219,11 @@ const ru = {
         description_plural: "Всего {{count}} групп",
         description_single: "Всего 1 группа",
         description_empty: "Управление Telegram-группами",
+        loadMore: "Показать ещё",
         empty: {
             title: "Групп пока нет",
             desc: "Группы появятся автоматически, как только @zyrakbot будет добавлен в вашу Telegram-группу в качестве администратора.",
+            connect: "Подключить группу",
             howItWorks: "Как это работает",
             step1: "Добавьте @zyrakbot в Telegram-группу",
             step2: "Предоставьте права администратора",
@@ -271,6 +279,15 @@ const ru = {
             healthWarningTitle: "Бот может не получать сообщения",
             healthWarningDesc: "Перейдите на вкладку Состояние для диагностики",
             view: "Посмотреть",
+            saved: "Сохранено",
+            inactiveTitle: "Группа неактивна",
+            inactiveDesc: "Бот не отвечает в этой группе. Активируйте, чтобы снова запустить его.",
+            dangerZone: "Опасная зона",
+            deactivateTitle: "Деактивировать группу",
+            deactivateRowDesc: "Бот перестанет отвечать на сообщения в этой группе",
+            deactivateConfirmTitle: "Деактивировать группу?",
+            deactivateConfirmDesc: "Бот перестанет обрабатывать сообщения в группе @{{title}}. Вы сможете снова активировать её в любой момент.",
+            deactivateConfirmBtn: "Деактивировать",
         },
     },
 
@@ -393,6 +410,9 @@ const ru = {
                 deactivateBot: "Деактивировать бота",
             },
             currentPersona: "Текущий персонаж",
+            viewGroup: "Посмотреть группу",
+            dangerZone: "Опасная зона",
+            deactivateRowDesc: "Бот перестанет отвечать в назначенной группе",
             hintPanel: {
                 title: "Об этой странице",
             },
@@ -779,7 +799,7 @@ const ru = {
         "managedBadge": "Managed",
         "noTelegramLinked": "Для создания бота привяжите Telegram-аккаунт",
         "noTelegramLinkedDesc": "Для создания бота одним касанием сначала привяжите свой Telegram-аккаунт.",
-        "connectTelegram": "Привязать Telegram →",
+        "connectTelegram": "Привязать Telegram",
         "advancedToken": "Есть существующий бот? Добавить через токен BotFather",
         "dmReplies": "Личные сообщения",
         "dmRepliesDesc": "Бот отвечает на личные сообщения пользователей.",
@@ -801,6 +821,9 @@ const ru = {
 
     botCard: {
         "registered": "Зарегистрирован {{date}}",
+        "reactivate": "Повторно активировать",
+        "deletePermanently": "Удалить навсегда",
+        "tokenUsage24h": "Расход токенов · 24 ч",
         "groupHealthy": "Группа в норме",
         "noGroup": "Группа не назначена",
         "open": "Открыть",
@@ -990,7 +1013,7 @@ const ru = {
         modeDetected: "Определено AI",
         modeOverride: "Изменить вручную",
         responsibilityText: "Создавая эту персону, я принимаю полную ответственность и ознакомился с условиями.",
-        responsibilityLink: "Читать подробнее →",
+        responsibilityLink: "Читать подробнее",
     },
     legal: {
         effectiveDate: "Дата вступления в силу: 1 июня 2025",
@@ -1127,6 +1150,7 @@ const ru = {
 
     tokenUsage: {
         cooldown: "Охлаждение",
+        unit: "токенов",
     },
 
     tools: {
