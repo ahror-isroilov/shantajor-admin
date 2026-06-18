@@ -8,10 +8,12 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
     iconLeft?: ReactNode;
     iconRight?: ReactNode;
     onIconRightClick?: () => void;
+    /** Accessible label for the icon-right toggle button (e.g. show/hide password). */
+    iconRightLabel?: string;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-    ({ className, label, error, hint, iconLeft, iconRight, onIconRightClick, id, ...props }, ref) => {
+    ({ className, label, error, hint, iconLeft, iconRight, onIconRightClick, iconRightLabel, id, ...props }, ref) => {
         const inputId = id ?? label?.toLowerCase().replace(/\s+/g, "-");
 
         return (
@@ -51,7 +53,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
                         <button
                             type="button"
                             onClick={onIconRightClick}
-                            className="absolute right-0 top-0 bottom-0 w-10 flex items-center justify-center text-text-tertiary hover:text-text-secondary transition-colors"
+                            aria-label={iconRightLabel}
+                            className="absolute right-0 top-0 bottom-0 w-10 flex items-center justify-center text-text-tertiary hover:text-text-secondary transition-colors zk-focus-ring"
                         >
                             {iconRight}
                         </button>

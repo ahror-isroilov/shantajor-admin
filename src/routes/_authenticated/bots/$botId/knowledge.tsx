@@ -5,11 +5,14 @@ import {
     ThreeSquares, UploadMinimalistic,
 } from "@solar-icons/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
+import { PullToRefresh } from "@/components/ui/pull-to-refresh";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input, Textarea } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FilterChip } from "@/components/ui/filter-chip";
 import { SwipeRow } from "@/components/ui/swipe-row";
@@ -241,7 +244,7 @@ function ManualEntriesSection({ botId }: { botId: number }) {
     const scrollRef = useRef<HTMLDivElement>(null);
 
     const { data: summary, isLoading: summaryLoading } = useBotKnowledgeSummary(botId);
-    const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
+    const { data, isLoading, isError, isFetching, refetch, isFetchingNextPage, hasNextPage, fetchNextPage } =
         useInfiniteKnowledge(botId, selectedCat);
     const deleteItem = useDeleteKnowledge(botId);
 
@@ -339,6 +342,9 @@ function ManualEntriesSection({ botId }: { botId: number }) {
                     ))}
                 </div>
             );
+        }
+        if (isError && items.length === 0) {
+            return <ErrorState onRetry={() => refetch()} retrying={isFetching} />;
         }
         if (items.length === 0) {
             return (
@@ -735,6 +741,8 @@ function KnowledgePage() {
     const { selection } = useHaptics();
     const { botId: botIdStr } = Route.useParams();
     const botId = Number(botIdStr);
+    const queryClient = useQueryClient();
+    const handleRefresh = () => queryClient.invalidateQueries();
     const [subNav, setSubNav] = useState<KnowledgeSubNav>("entries");
 
     const { data: bot, isLoading } = useBotDetail(botId);
@@ -757,6 +765,7 @@ function KnowledgePage() {
     ];
 
     return (
+        <PullToRefresh onRefresh={handleRefresh}>
         <div className="animate-slide-in-right pb-24 lg:pb-6">
             {/* Mobile header — back is Telegram's native BackButton (§10.3), no custom chevron */}
             <div className="lg:hidden mb-4">
@@ -818,5 +827,6 @@ function KnowledgePage() {
                 : <DataSourcesSection botId={botId} />
             }
         </div>
+        </PullToRefresh>
     );
 }

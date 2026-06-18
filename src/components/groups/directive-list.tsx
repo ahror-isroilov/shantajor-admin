@@ -1,4 +1,5 @@
-import { formatDistanceToNow, format } from "date-fns";
+import { format } from "date-fns";
+import { formatRelativeTime } from "@/lib/format-date";
 import { Scroll, Clock, AlertCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
@@ -48,7 +49,7 @@ export function DirectiveList({ directives, isLoading }: DirectiveListProps) {
 }
 
 function DirectiveCard({ directive }: { directive: DirectiveSummary }) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const isExpiring = directive.expiresAt !== null;
 
     return (
@@ -71,12 +72,12 @@ function DirectiveCard({ directive }: { directive: DirectiveSummary }) {
             <div className="flex items-center gap-3 mt-2 text-[11px] text-zk-tertiary">
                 <span className="flex items-center gap-1">
                     <Clock className="w-3 h-3" />
-                    {formatDistanceToNow(new Date(directive.issuedAt), { addSuffix: true })}
+                    {formatRelativeTime(directive.issuedAt, i18n.language)}
                 </span>
                 {isExpiring && directive.expiresAt && (
                     <span className="flex items-center gap-1 text-zk-warning">
                         <AlertCircle className="w-3 h-3" />
-                        {t("directive.expires")} {format(new Date(directive.expiresAt), "MMM d, HH:mm")}
+                        {t("directive.expires")} {format(new Date(directive.expiresAt), "dd.MM HH:mm")}
                     </span>
                 )}
             </div>

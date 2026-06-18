@@ -1,8 +1,7 @@
 import {createFileRoute, Link} from "@tanstack/react-router";
 import { SettingsMinimalistic, Notes, UserRounded, ShieldUser } from "@solar-icons/react";
 import {useState, useRef, useEffect} from "react";
-import {formatDistanceToNow} from "date-fns";
-import {ru as ruLocale} from "date-fns/locale/ru";
+import {formatRelativeTime} from "@/lib/format-date";
 import {
     ArrowLeft, Power, PowerOff, Users2, ChevronRight,
     RefreshCw, CheckCircle2, AlertTriangle, XCircle,
@@ -103,7 +102,7 @@ function HealthSection({
                         {(checkedAt || onboardingStatus === "pending") && (
                             <p className="text-zk-caption text-zk-tertiary mt-2 leading-snug">
                                 {checkedAt
-                                    ? `${t("groupDetail.lastCheckedDate")} ${formatDistanceToNow(new Date(checkedAt), {addSuffix: true, ...(i18n.language === "ru" ? {locale: ruLocale} : {})})}`
+                                    ? `${t("groupDetail.lastCheckedDate")} ${formatRelativeTime(checkedAt, i18n.language)}`
                                     : t("groups.detail.health.addBotNote")}
                             </p>
                         )}
@@ -283,7 +282,6 @@ function MembersTab({ query }: {
 
 function AdminsTab({ admins, isLoading }: { admins: GroupTelegramAdmin[]; isLoading: boolean }) {
     const { t, i18n } = useTranslation();
-    const isRu = i18n.language?.startsWith("ru");
 
     if (isLoading) return (
         <div className="space-y-1.5">
@@ -311,9 +309,7 @@ function AdminsTab({ admins, isLoading }: { admins: GroupTelegramAdmin[]; isLoad
                 <div className="rounded-3xl overflow-hidden divide-y divide-black/[0.05] dark:divide-white/[0.05] bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.06]">
                     {admins.map((admin) => {
                         const isCreator = admin.role === "creator";
-                        const synced = formatDistanceToNow(new Date(admin.syncedAt), {
-                            addSuffix: true, locale: isRu ? ruLocale : undefined,
-                        });
+                        const synced = formatRelativeTime(admin.syncedAt, i18n.language);
                         return (
                             <div
                                 key={admin.telegramUserId}
@@ -417,7 +413,7 @@ function GroupDetailPage() {
                     <Badge variant="default">{group.memberCount} {t("common.members")}</Badge>
                     {group.lastActiveAt && (
                         <span className="text-zk-caption text-zk-tertiary">
-                            {formatDistanceToNow(new Date(group.lastActiveAt), {addSuffix: true, ...(i18n.language === "ru" ? {locale: ruLocale} : {})})}
+                            {formatRelativeTime(group.lastActiveAt, i18n.language)}
                         </span>
                     )}
                 </div>
@@ -435,7 +431,7 @@ function GroupDetailPage() {
                     <Badge variant="default">{group.memberCount} {t("common.members")}</Badge>
                     {group.lastActiveAt && (
                         <span className="text-zk-caption text-zk-tertiary">
-                            {formatDistanceToNow(new Date(group.lastActiveAt), {addSuffix: true, ...(i18n.language === "ru" ? {locale: ruLocale} : {})})}
+                            {formatRelativeTime(group.lastActiveAt, i18n.language)}
                         </span>
                     )}
                 </div>

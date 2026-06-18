@@ -1,6 +1,5 @@
 import {Link} from "@tanstack/react-router";
-import {formatDistanceToNow} from "date-fns";
-import {ru as ruLocale} from "date-fns/locale/ru";
+import {formatRelativeTime} from "@/lib/format-date";
 import {ChevronRight} from "lucide-react";
 import {UsersGroupRounded} from "@solar-icons/react";
 import {Card} from "@/components/ui/card";
@@ -74,10 +73,7 @@ export function GroupCard({group}: GroupCardProps) {
                             </span>
                             {group.lastActiveAt && (
                                 <span className="truncate">
-                                    {formatDistanceToNow(new Date(group.lastActiveAt), {
-                                        addSuffix: true,
-                                        ...(i18n.language === "ru" ? { locale: ruLocale } : {}),
-                                    })}
+                                    {formatRelativeTime(group.lastActiveAt, i18n.language)}
                                 </span>
                             )}
                         </div>

@@ -1,8 +1,11 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { AltArrowRight, Bolt, Chart, Chart2, ChartSquare, ChatRound, ChatRoundUnread, CheckCircle, ClockCircle, CloseCircle, DangerCircle, DocumentText, ForbiddenCircle, Gallery, Graph, Layers, PhoneCalling, Pulse, Restart, ShieldUser, UserPlusRounded, UsersGroupRounded } from "@solar-icons/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardTitle } from "@/components/ui/card";
 import { SectionHeader } from "@/components/ui/section-header";
+import { PullToRefresh } from "@/components/ui/pull-to-refresh";
+import { ErrorState } from "@/components/ui/error-state";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton, SkeletonStatCard } from "@/components/ui/skeleton";
 import {
@@ -49,8 +52,8 @@ function DayPills({ days, onDaysChange }: { days: 7 | 14 | 30; onDaysChange: (d:
                 <button key={d}
                         onClick={() => { impact("light"); onDaysChange(d); }}
                         className={cn(
-                            "px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all active:scale-95",
-                            days === d ? "bg-primary-500 text-white" : "bg-black/[0.04] dark:bg-white/[0.06] text-text-tertiary",
+                            "px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all active:scale-95 zk-focus-ring",
+                            days === d ? "bg-zk-accent text-zk-on-accent" : "bg-black/[0.04] dark:bg-white/[0.06] text-zk-tertiary",
                         )}
                 >{d}d</button>
             ))}
@@ -774,7 +777,7 @@ function IntentBar({ distribution }: { distribution: Record<string, number> }) {
 function SuperAdminDashboard() {
     const { t } = useTranslation();
     const { impact } = useHaptics();
-    const { data, isLoading, isFetching } = usePlatformAnalytics();
+    const { data, isLoading, isFetching, isError, refetch } = usePlatformAnalytics();
     const { data: geminiKeys = [] } = useGeminiKeys();
     const view = t("dashboard.superAdmin.view");
 
@@ -794,6 +797,7 @@ function SuperAdminDashboard() {
         </div>
     );
 
+    if (isError && !data) return <ErrorState onRetry={() => refetch()} retrying={isFetching} />;
     if (!data) return null;
 
     const isRefreshing = isFetching && !isLoading;
@@ -1185,6 +1189,9 @@ function DashboardPage() {
     const greetingLine = displayName ? `${greeting}, ${displayName}` : greeting;
     const { user } = useAuth();
     const { impact, selection } = useHaptics();
+    const queryClient = useQueryClient();
+    // Manual refresh re-fetches whatever the active view has mounted (§10.10).
+    const handleRefresh = () => queryClient.invalidateQueries();
     const enterClass = useTabTransition(0);
     const { data, isLoading, isFetching: platformFetching } = useAnalyticsSummary();
     const { data: botsData, isSuccess: botsLoaded } = useBots({ page: 0, size: 50, includeInactive: false });
@@ -1224,6 +1231,7 @@ function DashboardPage() {
     // SUPER_ADMIN sees platform dashboard
     if (user?.role === "SUPER_ADMIN") {
         return (
+            <PullToRefresh onRefresh={handleRefresh}>
             <div className={enterClass}>
                 <div className="mb-6">
                     <h1 className="text-zk-title text-zk font-display">{greetingLine}</h1>
@@ -1231,10 +1239,12 @@ function DashboardPage() {
                 </div>
                 <SuperAdminDashboard />
             </div>
+            </PullToRefresh>
         );
     }
 
     return (
+        <PullToRefresh onRefresh={handleRefresh}>
         <div className={enterClass}>
             <div className="flex items-start justify-between mb-4">
                 <div>
@@ -1331,6 +1341,7 @@ function DashboardPage() {
                 </Card>
             )}
         </div>
+        </PullToRefresh>
     );
 }
 

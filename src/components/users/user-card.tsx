@@ -1,4 +1,5 @@
-import { formatDistanceToNow } from "date-fns";
+import { useTranslation } from "react-i18next";
+import { formatRelativeTime } from "@/lib/format-date";
 import { MoreVertical, Pencil, KeyRound, Trash2, Crown } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +25,7 @@ export function UserCard({
                              onDelete,
                              onManageSubscription,
                          }: UserCardProps) {
+    const { t, i18n } = useTranslation();
     const roleBadge =
         user.role === "SUPER_ADMIN"
             ? { variant: "primary" as const, label: "Super Admin" }
@@ -91,8 +93,7 @@ export function UserCard({
 
                 {/* Timestamp */}
                 <div className="text-[11px] text-text-tertiary mt-3">
-                    Created{" "}
-                    {formatDistanceToNow(new Date(user.createdAt), { addSuffix: true })}
+                    {t("users_page.createdAgo", { time: formatRelativeTime(user.createdAt, i18n.language) })}
                 </div>
             </div>
         </Card>

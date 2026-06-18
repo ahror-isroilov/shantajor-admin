@@ -5,6 +5,8 @@ import { ClockCircle, LinkMinimalistic } from "@solar-icons/react";
 import { Button } from "@/components/ui/button";
 import { SkeletonCard } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { PullToRefresh } from "@/components/ui/pull-to-refresh";
 import { PlanLimitDialog } from "@/components/ui/plan-limit-dialog";
 import {
     Dialog, DialogHeader, DialogTitle, DialogBody, DialogFooter,
@@ -100,7 +102,7 @@ function BotsPage() {
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const enterClass = useTabTransition(2);
 
-    const { data, isLoading } = useBots({ page: 0, size: 50, includeInactive: true });
+    const { data, isLoading, isError, isFetching, refetch } = useBots({ page: 0, size: 50, includeInactive: true });
     const { data: sub } = useMySubscription();
     const permanentDelete = usePermanentDeleteBot();
     const getLink = useGetManagedCreationLink();
@@ -168,6 +170,7 @@ function BotsPage() {
     const requiredPlan = plan === "FREE" ? "PRO" : "ENTERPRISE";
 
     return (
+        <PullToRefresh onRefresh={() => refetch()}>
         <div className={enterClass}>
             <div className="mb-5 flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -240,7 +243,11 @@ function BotsPage() {
                 </div>
             )}
 
-            {!isLoading && bots.length === 0 && (
+            {!isLoading && isError && bots.length === 0 && (
+                <ErrorState onRetry={() => refetch()} retrying={isFetching} />
+            )}
+
+            {!isLoading && !isError && bots.length === 0 && (
                 <BotEmptyState plan={plan} onAddBot={handleAddBot} />
             )}
 
@@ -298,5 +305,6 @@ function BotsPage() {
                 </DialogFooter>
             </Dialog>
         </div>
+        </PullToRefresh>
     );
 }

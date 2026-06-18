@@ -1,8 +1,7 @@
 import { TokenUsageBar } from "@/components/ui/token-usage-bar";
 import { cn } from "@/lib/utils";
 import { AltArrowRight, Restart, SmileSquare, TrashBinMinimalistic } from "@solar-icons/react";
-import { formatDistanceToNow } from "date-fns";
-import { ru as ruLocale } from "date-fns/locale/ru";
+import { formatRelativeTime } from "@/lib/format-date";
 import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -45,10 +44,7 @@ export function BotCard({ bot, onPermanentDeleteConfirm }: BotCardProps) {
 
     const attention = bot.groupId != null && (bot.onboardingStatus === "warning" || bot.onboardingStatus === "blocked");
 
-    const dateStr = formatDistanceToNow(new Date(bot.registeredAt), {
-        addSuffix: true,
-        ...(i18n.language === "ru" ? { locale: ruLocale } : {}),
-    });
+    const dateStr = formatRelativeTime(bot.registeredAt, i18n.language);
 
     if (!bot.active) {
         return (

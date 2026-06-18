@@ -3,7 +3,7 @@ import { useRouter, useRouterState } from "@tanstack/react-router";
 import WebApp from "@twa-dev/sdk";
 
 // Routes reachable from bottom nav — back button should be hidden here.
-const TOP_LEVEL_ROUTES = new Set(["/", "/groups", "/groups/", "/bots", "/bots/", "/media", "/users"]);
+const TOP_LEVEL_ROUTES = new Set(["/", "/groups", "/groups/", "/bots", "/bots/", "/media", "/users", "/profile", "/profile/"]);
 
 /**
  * Shows the Telegram native back button on sub-pages and hides it on top-level

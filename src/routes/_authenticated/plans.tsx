@@ -1,9 +1,12 @@
-import {createFileRoute, useNavigate} from "@tanstack/react-router";
-import { AltArrowLeft, Bolt, Buildings, CheckCircle, CrownStar, Stars } from "@solar-icons/react";
-import {useMySubscription} from "@/hooks";
-import {useTranslation} from "react-i18next";
-import {useHaptics} from "@/hooks/use-haptics";
-import {cn} from "@/lib/utils";
+import { useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { AltArrowDown, AltArrowLeft, Bolt, Buildings, CheckCircle, CrownStar, Stars } from "@solar-icons/react";
+import { useMySubscription } from "@/hooks";
+import { useTranslation } from "react-i18next";
+import { useHaptics } from "@/hooks/use-haptics";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const Route = createFileRoute("/_authenticated/plans")({
@@ -12,175 +15,174 @@ export const Route = createFileRoute("/_authenticated/plans")({
 
 type PlanKey = "FREE" | "PRO" | "BUSINESS" | "ENTERPRISE";
 
+/** Tier order — drives the relational upgrade / downgrade CTA logic (§10.8). */
+const PLAN_ORDER: Record<PlanKey, number> = { FREE: 0, PRO: 1, BUSINESS: 2, ENTERPRISE: 3 };
+
 const PLAN_CONFIGS: {
     key: PlanKey;
     price: string;
     periodKey: string;
     featuresKey: string;
     icon: React.ElementType;
-    iconBg: string;
-    iconColor: string;
-    highlight: boolean;
-    limitsKeys: { groups: string; bots: string; rate: string };
+    popular: boolean;
 }[] = [
-    {
-        key: "FREE",
-        price: "0",
-        periodKey: "plans.forever",
-        featuresKey: "plans.features.free", icon: () => <Bolt size={16} />,
-        iconBg: "bg-black/[0.04] dark:bg-white/[0.06]",
-        iconColor: "text-text-secondary",
-        highlight: false,
-        limitsKeys: { groups: "plans.limits.groups", bots: "plans.limits.bots", rate: "plans.limits.rateCap" },
-    },
-    {
-        key: "PRO",
-        price: "359 000",
-        periodKey: "plans.perMonth",
-        featuresKey: "plans.features.pro", icon: () => <CrownStar size={16} />,
-        iconBg: "bg-primary-50 dark:bg-primary-500/15",
-        iconColor: "text-primary-500",
-        highlight: true,
-        limitsKeys: { groups: "plans.limits.groups", bots: "plans.limits.bots", rate: "plans.limits.rateNone" },
-    },
-    {
-        key: "BUSINESS",
-        price: "979 000",
-        periodKey: "plans.perMonth",
-        featuresKey: "plans.features.business", icon: () => <Buildings size={16} />,
-        iconBg: "bg-info-light dark:bg-info/15",
-        iconColor: "text-info",
-        highlight: false,
-        limitsKeys: { groups: "plans.limits.groups", bots: "plans.limits.bots_n", rate: "plans.limits.rateNone" },
-    },
-    {
-        key: "ENTERPRISE",
-        price: "2 490 000",
-        periodKey: "plans.perMonth",
-        featuresKey: "plans.features.enterprise", icon: () => <Stars size={16} />,
-        iconBg: "bg-warning-light dark:bg-warning/15",
-        iconColor: "text-warning",
-        highlight: false,
-        limitsKeys: { groups: "plans.limits.groups", bots: "plans.limits.bots_n", rate: "plans.limits.rateNone" },
-    },
+    { key: "FREE",       price: "0",         periodKey: "plans.forever",  featuresKey: "plans.features.free",       icon: Bolt,      popular: false },
+    { key: "PRO",        price: "359 000",   periodKey: "plans.perMonth", featuresKey: "plans.features.pro",        icon: CrownStar, popular: true  },
+    { key: "BUSINESS",   price: "979 000",   periodKey: "plans.perMonth", featuresKey: "plans.features.business",   icon: Buildings, popular: false },
+    { key: "ENTERPRISE", price: "2 490 000", periodKey: "plans.perMonth", featuresKey: "plans.features.enterprise", icon: Stars,     popular: false },
 ];
 
-function PlanCard({plan, current}: { plan: typeof PLAN_CONFIGS[0]; current: boolean }) {
-    const {t} = useTranslation();
-    const {impact} = useHaptics();
+function planLimitChips(plan: PlanKey, t: (k: string, o?: any) => string): string[] {
+    const groups = t("plans.limits.groups", { n: plan === "FREE" ? 1 : 3 });
+    const bots = plan === "FREE" || plan === "PRO"
+        ? t("plans.limits.bots")
+        : t("plans.limits.bots_n", { n: plan === "BUSINESS" ? 1 : 3 });
+    const rate = plan === "FREE" ? t("plans.limits.rateCap", { n: 30 }) : t("plans.limits.rateNone");
+    return [groups, bots, rate];
+}
+
+function PlanCard({ plan, currentPlan }: { plan: typeof PLAN_CONFIGS[0]; currentPlan: PlanKey }) {
+    const { t } = useTranslation();
+    const { impact } = useHaptics();
+    const [expanded, setExpanded] = useState(false);
     const Icon = plan.icon;
-    const isCurrent = current;
-    `plans.name_${plan.key.toLowerCase()}` as const;
+
+    const isCurrent = plan.key === currentPlan;
+    const relation = PLAN_ORDER[plan.key] - PLAN_ORDER[currentPlan]; // >0 higher, <0 lower
     const planName = plan.key.charAt(0) + plan.key.slice(1).toLowerCase();
     const features = t(plan.featuresKey, { returnObjects: true }) as string[];
+    const chips = planLimitChips(plan.key, t);
 
-    const limitsGroups = t(plan.limitsKeys.groups, { n: plan.key === "FREE" ? 1 : 3 });
-    const limitsBots = plan.key === "FREE" || plan.key === "PRO"
-        ? t("plans.limits.bots")
-        : t(plan.limitsKeys.bots, { n: plan.key === "BUSINESS" ? 1 : 3 });
-    const limitsRate = plan.key === "FREE"
-        ? t("plans.limits.rateCap", { n: 30 })
-        : t("plans.limits.rateNone");
+    // Tier icon chips are neutral (FREE) or accent-tinted — never random semantic color (§2).
+    const iconClass = plan.key === "FREE"
+        ? "bg-black/[0.05] dark:bg-white/[0.08] text-zk-secondary"
+        : "bg-zk-accent-tint text-zk-accent";
 
     return (
         <div className={cn(
-            "relative rounded-3xl border-2 overflow-hidden transition-all",
-            plan.highlight
-                ? "border-primary-400 shadow-lg shadow-primary-200/25 dark:shadow-primary-900/30"
-                : "border-border-subtle",
+            "relative rounded-zk-lg border overflow-hidden transition-all bg-zk-surface",
+            isCurrent ? "border-2 border-zk-accent" : "border-zk-border",
         )}>
-            {plan.highlight && (
-                <div
-                    className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-primary-400 via-primary-500 to-primary-400"/>
-            )}
-            {plan.highlight && (
+            {/* Popular badge — standard badge pattern (§5). Suppressed once it's current. */}
+            {plan.popular && !isCurrent && (
                 <div className="absolute top-3 right-3">
-                    <span
-                        className="text-[10px] font-bold text-white bg-primary-500 px-2 py-0.5 rounded-full">{t("plans.popular")}</span>
+                    <Badge variant="primary">{t("plans.popular")}</Badge>
                 </div>
             )}
 
             <div className="p-5">
-                {/* Header */}
+                {/* Header: name + current marker */}
                 <div className="flex items-center gap-3 mb-4">
-                    <div
-                        className={cn("w-9 h-9 rounded-2xl flex items-center justify-center shrink-0", plan.iconBg, plan.iconColor)}>
-                        <Icon className="w-4.5 h-4.5"/>
+                    <div className={cn("w-10 h-10 rounded-zk-md flex items-center justify-center shrink-0", iconClass)}>
+                        <Icon size={18} weight="BoldDuotone" />
                     </div>
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <p className="text-sm font-bold text-text-primary">{planName}</p>
-                            {isCurrent && (
-                                <span
-                                    className="text-[10px] font-bold text-success bg-success-light dark:bg-success/15 px-2 py-0.5 rounded-full">{t("plans.currentPlan")}</span>
-                            )}
+                    <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                            <p className="text-zk-h2 text-zk">{planName}</p>
+                            {isCurrent && <Badge variant="primary" dot>{t("plans.currentPlan")}</Badge>}
                         </div>
                     </div>
                 </div>
 
-                {/* Price */}
+                {/* Price — Uzbek number format (e.g. "359 000 so'm/oyiga") */}
                 <div className="mb-4">
                     <div className="flex items-baseline gap-1">
                         {plan.price === "0" ? (
-                            <span className="text-2xl font-bold text-text-primary">{t("plans.forever")}</span>
+                            <span className="text-zk-title text-zk zk-tnum">{t("plans.forever")}</span>
                         ) : (
                             <>
-                                <span className="text-2xl font-bold text-text-primary">{plan.price}</span>
-                                <span className="text-xs text-text-tertiary">so'm/{t(plan.periodKey)}</span>
+                                <span className="text-zk-title text-zk zk-tnum">{plan.price}</span>
+                                <span className="text-zk-caption text-zk-tertiary">{t("plans.currency")}/{t(plan.periodKey)}</span>
                             </>
                         )}
                     </div>
-                    <div className="flex gap-3 mt-2">
-                        {[limitsGroups, limitsBots, limitsRate].map((l) => (
-                            <span key={l}
-                                  className="text-[10px] font-medium text-text-tertiary bg-black/[0.03] dark:bg-white/[0.04] px-2 py-0.5 rounded-full">{l}</span>
+                    {/* Above-fold: top 2–3 differentiators only */}
+                    <div className="flex flex-wrap gap-2 mt-3">
+                        {chips.map((c) => (
+                            <span key={c}
+                                  className="text-zk-caption text-zk-secondary bg-black/[0.03] dark:bg-white/[0.05] px-2.5 py-1 rounded-full">
+                                {c}
+                            </span>
                         ))}
                     </div>
                 </div>
 
-                {/* Features */}
-                <div className="space-y-2 mb-5">
-                    {Array.isArray(features) && features.map((f) => (
-                        <div key={f} className="flex items-center gap-2">
-                            <CheckCircle size={14} className="text-primary-500" />
-                            <span className="text-xs text-text-secondary">{f}</span>
-                        </div>
-                    ))}
-                </div>
-
-                {/* CTA */}
-                {isCurrent ? (
-                    <div
-                        className="w-full py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-center text-sm font-semibold text-text-tertiary">
-                        {t("plans.currentPlan")}
+                {/* Collapsible full feature list (§10.8 — density) */}
+                <button
+                    type="button"
+                    onClick={() => { impact("soft"); setExpanded((v) => !v); }}
+                    className="flex items-center gap-1.5 text-zk-caption font-semibold text-zk-accent mb-4 zk-focus-ring rounded-full"
+                >
+                    {expanded ? t("plans.hideDetails") : t("plans.viewDetails")}
+                    <AltArrowDown size={14} className={cn("transition-transform", expanded && "rotate-180")} />
+                </button>
+                {expanded && (
+                    <div className="space-y-2 mb-5 animate-in">
+                        {Array.isArray(features) && features.map((f) => (
+                            <div key={f} className="flex items-center gap-2">
+                                <CheckCircle size={14} className="text-zk-accent shrink-0" />
+                                <span className="text-zk-caption text-zk-secondary">{f}</span>
+                            </div>
+                        ))}
                     </div>
-                ) : plan.key === "FREE" ? (
-                    <div
-                        className="w-full py-2.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] text-center text-sm font-semibold text-text-tertiary">
-                        {t("plans.downgrade")}
-                    </div>
-                ) : (
-                    <button
-                        onClick={() => impact("medium")}
-                        className={cn(
-                            "w-full py-2.5 rounded-2xl text-sm font-bold transition-all active:scale-[0.98]",
-                            plan.highlight
-                                ? "bg-primary-500 text-white shadow-md shadow-primary-500/25 hover:bg-primary-600"
-                                : "bg-black/[0.05] dark:bg-white/[0.08] text-text-primary hover:bg-black/[0.08] dark:hover:bg-white/[0.12]",
-                        )}
-                    >
-                        {t("plans.upgradeBtn", {name: planName})}
-                        <span className="text-[10px] font-medium opacity-60 ml-1.5">— {t("plans.comingSoon")}</span>
-                    </button>
                 )}
+
+                {/* Exactly one CTA, chosen by relationship to the current plan (§10.8) */}
+                <PlanCTA isCurrent={isCurrent} relation={relation} planKey={plan.key} planName={planName} />
             </div>
         </div>
     );
 }
 
+function PlanCTA({ isCurrent, relation, planKey, planName }: {
+    isCurrent: boolean; relation: number; planKey: PlanKey; planName: string;
+}) {
+    const { t } = useTranslation();
+    const { impact } = useHaptics();
+
+    // Current plan → manage (neutral/secondary), never an upgrade/downgrade button.
+    if (isCurrent) {
+        return (
+            <Button variant="secondary" className="w-full" onClick={() => impact("light")}>
+                {t("plans.manage")}
+            </Button>
+        );
+    }
+
+    // Lower plan → downgrade (ghost). You can't downgrade *to* Free — disable with reason.
+    if (relation < 0) {
+        if (planKey === "FREE") {
+            return (
+                <div>
+                    <Button variant="ghost" className="w-full" disabled>
+                        {t("plans.downgrade")}
+                    </Button>
+                    <p className="text-zk-caption text-zk-tertiary mt-2 text-center">{t("plans.freeNoDowngrade")}</p>
+                </div>
+            );
+        }
+        return (
+            <Button variant="ghost" className="w-full" onClick={() => impact("medium")}>
+                {t("plans.downgrade")}
+            </Button>
+        );
+    }
+
+    // Higher plan → upgrade (primary accent).
+    return (
+        <Button variant="primary" className="w-full" onClick={() => impact("medium")}>
+            {t("plans.upgradeBtn", { name: planName })}
+        </Button>
+    );
+}
+
+function PlanCardSkeleton() {
+    return <div className="h-56 rounded-zk-lg border border-zk-border bg-zk-surface animate-pulse" />;
+}
+
 function PlansPage() {
-    const {t} = useTranslation();
-    const {data: sub, isLoading} = useMySubscription();
+    const { t } = useTranslation();
+    const { data: sub, isLoading } = useMySubscription();
     const currentPlan = (sub?.plan ?? "FREE") as PlanKey;
     const { impact } = useHaptics();
     const navigate = useNavigate();
@@ -192,43 +194,36 @@ function PlansPage() {
     };
 
     return (
-        <div className="animate-slide-in-right">
-            {/* Header */}
-            <div className="flex items-center gap-3 mb-6">
-                <button onClick={handleBack}
-                        className="w-8 h-8 rounded-full flex items-center justify-center bg-black/[0.04] dark:bg-white/[0.06] text-text-secondary hover:text-text-primary active:scale-90 transition-all shrink-0"
-                >
+        <div className="animate-slide-in-right pb-24 lg:pb-8">
+            {/* Mobile header — back is Telegram's native BackButton (§10.3), no custom chevron */}
+            <div className="lg:hidden mb-6">
+                <h1 className="text-zk-title text-zk font-display leading-tight">{t("plans.title")}</h1>
+                <p className="text-zk-caption text-zk-secondary mt-1">{t("plans.subtitle")}</p>
+            </div>
+
+            {/* Desktop header — keeps a back link (no Telegram BackButton on web) */}
+            <div className="hidden lg:block mb-6">
+                <Button variant="ghost" size="sm" onClick={handleBack}>
                     <AltArrowLeft size={16} />
-                </button>
-                <div>
-                    <h1 className="text-xl font-bold text-text-primary font-display">{t("plans.title")}</h1>
-                    <p className="text-sm text-text-secondary mt-0.5">{t("plans.subtitle")}</p>
-                </div>
+                    {t("account.title")}
+                </Button>
+                <h1 className="text-zk-title text-zk font-display leading-tight mt-3">{t("plans.title")}</h1>
+                <p className="text-zk-caption text-zk-secondary mt-1">{t("plans.subtitle")}</p>
             </div>
 
             {isLoading ? (
-                <div className="space-y-3">
-                    {[1, 2, 3, 4].map(i => (
-                        <div key={i} className="h-48 rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] animate-pulse"/>
-                    ))}
+                <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:gap-5">
+                    {[1, 2, 3, 4].map(i => <PlanCardSkeleton key={i} />)}
                 </div>
             ) : (
                 <>
-                    {/* Mobile: vertical stack */}
-                    <div className="flex flex-col gap-4 lg:hidden">
+                    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:gap-5">
                         {PLAN_CONFIGS.map((plan) => (
-                            <PlanCard key={plan.key} plan={plan} current={plan.key === currentPlan}/>
+                            <PlanCard key={plan.key} plan={plan} currentPlan={currentPlan} />
                         ))}
                     </div>
 
-                    {/* Desktop: 2×2 grid */}
-                    <div className="hidden lg:grid lg:grid-cols-2 lg:gap-5">
-                        {PLAN_CONFIGS.map((plan) => (
-                            <PlanCard key={plan.key} plan={plan} current={plan.key === currentPlan}/>
-                        ))}
-                    </div>
-
-                    <p className="text-center text-xs text-text-tertiary mt-8">
+                    <p className="text-center text-zk-caption text-zk-tertiary mt-8">
                         {t("plans.contactNote")}
                     </p>
                 </>

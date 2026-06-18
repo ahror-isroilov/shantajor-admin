@@ -49,19 +49,20 @@ export function App() {
                 <ThemeProvider>
                     <InnerApp/>
                     <Toaster
-                        position="top-right"
+                        position="bottom-center"
+                        duration={2000}
                         style={{
-                            top: "max(var(--tg-safe-top, 0px), env(safe-area-inset-top, 0px))",
+                            // Sit above the floating bottom nav + the home indicator (§10.4, §6).
+                            bottom: "calc(env(safe-area-inset-bottom, 0px) + 88px)",
                         } as React.CSSProperties}
                         toastOptions={{
                             style: {
-                                background: "var(--color-surface-raised)",
-                                backdropFilter: "blur(16px)",
-                                border: "1px solid var(--color-border-glass)",
-                                borderRadius: "var(--radius-card)",
-                                boxShadow: "var(--shadow-glass)",
+                                background: "var(--bg-elevated)",
+                                border: "1px solid var(--border)",
+                                borderRadius: "14px",
+                                boxShadow: "var(--elevation-md)",
                                 fontFamily: "var(--font-sans)",
-                                color: "var(--color-text-primary)",
+                                color: "var(--text-primary)",
                             },
                         }}
                     />

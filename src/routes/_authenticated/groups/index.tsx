@@ -6,6 +6,8 @@ import { useTranslation } from "react-i18next";
 import WebApp from "@twa-dev/sdk";
 import { SkeletonCard } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { PullToRefresh } from "@/components/ui/pull-to-refresh";
 import { Button } from "@/components/ui/button";
 import { GroupCard } from "@/components/groups";
 import { useGroups, useTabTransition } from "@/hooks";
@@ -76,7 +78,7 @@ function GroupsPage() {
     const [size, setSize] = useState(PAGE_SIZE);
     // Single growing page — "load more" raises the page size (same endpoint, no
     // numbered pagination on a mobile list, §Groups problem 1).
-    const { data, isLoading, isFetching } = useGroups({ page: 0, size });
+    const { data, isLoading, isFetching, isError, refetch } = useGroups({ page: 0, size });
     const enterClass = useTabTransition(1);
 
     const groups = data?.content ?? [];
@@ -89,6 +91,7 @@ function GroupsPage() {
     );
 
     return (
+        <PullToRefresh onRefresh={() => refetch()}>
         <div className={enterClass}>
             <div className="mb-5">
                 <h1 className="text-zk-title text-zk font-display">{t("groups.title")}</h1>
@@ -109,7 +112,11 @@ function GroupsPage() {
                 </div>
             )}
 
-            {!isLoading && groups.length === 0 && <GroupsEmptyState />}
+            {!isLoading && isError && groups.length === 0 && (
+                <ErrorState onRetry={() => refetch()} retrying={isFetching} />
+            )}
+
+            {!isLoading && !isError && groups.length === 0 && <GroupsEmptyState />}
 
             {!isLoading && groups.length > 0 && (
                 <div className="space-y-3">
@@ -132,5 +139,6 @@ function GroupsPage() {
                 </div>
             )}
         </div>
+        </PullToRefresh>
     );
 }

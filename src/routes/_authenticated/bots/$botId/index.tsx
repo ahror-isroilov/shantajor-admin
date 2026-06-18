@@ -933,22 +933,24 @@ function BotDetailPage() {
                 </div>
             </div>
 
-            {/* Danger zone — destructive action at the bottom, separated + confirmed (§10.3) */}
-            <div className="mt-8">
-                <SectionLabel label={t("bots.detail.dangerZone")} />
-                <Card className="border-zk-danger/30">
-                    <div className="flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                            <p className="text-zk-body-md text-zk">{t("bots.detail.actions.deactivateBot")}</p>
-                            <p className="text-zk-caption text-zk-tertiary mt-0.5">{t("bots.detail.deactivateRowDesc")}</p>
+            {/* Danger zone — only in the settings tab, at the bottom, separated + confirmed (§10.3) */}
+            {tab === "settings" && (
+                <div className="mt-8">
+                    <SectionLabel label={t("bots.detail.dangerZone")} />
+                    <Card className="border-zk-danger/30">
+                        <div className="flex items-center justify-between gap-3">
+                            <div className="min-w-0">
+                                <p className="text-zk-body-md text-zk">{t("bots.detail.actions.deactivateBot")}</p>
+                                <p className="text-zk-caption text-zk-tertiary mt-0.5">{t("bots.detail.deactivateRowDesc")}</p>
+                            </div>
+                            <Button variant="danger" size="sm" onClick={() => { impact("light"); setDeleteOpen(true); }} className="shrink-0">
+                                <TrashBinMinimalistic size={14} weight="BoldDuotone" />
+                                {t("common.deactivate")}
+                            </Button>
                         </div>
-                        <Button variant="danger" size="sm" onClick={() => { impact("light"); setDeleteOpen(true); }} className="shrink-0">
-                            <TrashBinMinimalistic size={14} weight="BoldDuotone" />
-                            {t("common.deactivate")}
-                        </Button>
-                    </div>
-                </Card>
-            </div>
+                    </Card>
+                </div>
+            )}
 
             <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)} panelClassName="animate-pop">
                 <DialogHeader onClose={() => setDeleteOpen(false)}>

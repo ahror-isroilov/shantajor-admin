@@ -422,6 +422,7 @@ function LoginPage() {
                                         {...register("password")}
                                     />
                                     <button type="button" onClick={() => setShowPassword((v) => !v)}
+                                            aria-label={t("common.togglePassword")}
                                             className="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-full text-zk-tertiary active:bg-black/5 dark:active:bg-white/10 transition-colors duration-150"
                                             tabIndex={-1}>
                                         {showPassword ? <EyeOff className="w-[18px] h-[18px]" /> : <Eye className="w-[18px] h-[18px]" />}
