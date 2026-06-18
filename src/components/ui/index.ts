@@ -18,6 +18,8 @@ export {
 } from "./dropdown-menu";
 export { Skeleton, SkeletonText, SkeletonCard, SkeletonStatCard } from "./skeleton";
 export { EmptyState } from "./empty-state";
+export { FilterChip } from "./filter-chip";
+export { SwipeRow } from "./swipe-row";
 export { SectionHeader } from "./section-header";
 export { Toast, zyrakToast } from "./toast";
 export { PageHeader } from "./page-header";
